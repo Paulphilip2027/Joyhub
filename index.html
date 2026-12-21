@@ -39,6 +39,42 @@ function wireFilters(){document.querySelectorAll('.chip').forEach(b=>b.addEventL
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 document.querySelector('#theme').addEventListener('click',()=>{document.body.classList.toggle('dark');document.querySelector('#theme').textContent=document.body.classList.contains('dark')?'☀':'☾'});
 document.querySelector('#search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('.content-card').forEach(c=>c.classList.toggle('hidden',!c.innerText.toLowerCase().includes(q)))});
-let introTimer=null;\nfunction playJOYHUbSound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();const now=ctx.currentTime;[261.63,329.63,392,523.25].forEach((hz,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=hz;gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.045,now+.22+i*.08);gain.gain.exponentialRampToValueAtTime(.001,now+1.9);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+i*.08);osc.stop(now+2.05)});setTimeout(()=>ctx.close(),2400)}catch(e){}}\nfunction preview(title){const player=document.querySelector('#joyhub-player');document.querySelector('#player-title').textContent=title;player.classList.remove('playing');player.classList.add('open');playJOYHUbSound();clearTimeout(introTimer);introTimer=setTimeout(()=>player.classList.add('playing'),2200)}\nfunction closePlayer(){const player=document.querySelector('#joyhub-player');player.classList.remove('open','playing');clearTimeout(introTimer)}
+let introTimer=null;
+function playJOYHUbSound(){
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    const ctx=new AudioCtx();
+    const notes=[392.00,493.88,587.33,783.99];
+    const startAt=ctx.currentTime+0.04;
+    notes.forEach((frequency,index)=>{
+      const osc=ctx.createOscillator();
+      const gain=ctx.createGain();
+      const toneStart=startAt+index*0.17;
+      osc.type='sine';
+      osc.frequency.setValueAtTime(frequency,toneStart);
+      gain.gain.setValueAtTime(0.0001,toneStart);
+      gain.gain.exponentialRampToValueAtTime(0.035,toneStart+0.16);
+      gain.gain.exponentialRampToValueAtTime(0.0001,toneStart+1.65);
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.start(toneStart);osc.stop(toneStart+1.72);
+    });
+    setTimeout(()=>ctx.close(),2600);
+  }catch(error){/* Sound is optional when the browser blocks audio. */}
+}
+function preview(title){
+  const player=document.querySelector('#joyhub-player');
+  document.querySelector('#player-title').textContent=title;
+  player.classList.remove('playing');
+  player.classList.add('open');
+  playJOYHUbSound();
+  clearTimeout(introTimer);
+  introTimer=setTimeout(()=>player.classList.add('playing'),2500);
+}
+function closePlayer(){
+  const player=document.querySelector('#joyhub-player');
+  player.classList.remove('open','playing');
+  clearTimeout(introTimer);
+}
 wireFilters();
 </script></body></html>
