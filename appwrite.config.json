@@ -1,0 +1,14 @@
+{
+  "endpoint": "https://nyc.cloud.appwrite.io/v1",
+  "projectId": "6b1aae58003e3f98611e",
+  "databaseId": "gistme_core",
+  "databaseNote": "JoyHub uses only joyhub_-prefixed tables in this database because the current Appwrite plan permits one database in this project. Existing GistME tables are not modified.",
+  "tables": {
+    "profiles": "joyhub_profiles",
+    "channels": "joyhub_channels",
+    "media": "joyhub_media",
+    "library": "joyhub_library",
+    "follows": "joyhub_follows"
+  },
+  "platform": "joyhub-entertainment.pages.dev"
+}
