@@ -4,6 +4,8 @@ export async function onRequestGet({ request, env }) {
   if (!key) return Response.json({ error: "YouTube API key is not configured." }, { status: 503 });
   const url = new URL(request.url);
   const genre = (url.searchParams.get("genre") || "ALL").toUpperCase().slice(0, 40);
+  const cacheKey = new Request(url.toString(), { method: "GET" });
+  try { const cached = await caches.default.match(cacheKey); if (cached) return cached; } catch (e) {}
   const terms = {
     ALL: "full length feature film movie",
     NOLLYWOOD: "Nollywood full length feature film",
@@ -22,14 +24,15 @@ export async function onRequestGet({ request, env }) {
     FAMILY: "family full length feature film",
     WAR: "war full length feature film",
     WESTERN: "western full length feature film",
-    SPORTS: "sports documentary full length"
+    SPORTS: "sports feature film full length",
+    DOCUMENTARY: "full length feature documentary film"
   };
   const q = terms[genre] || terms.ALL;
   const base = new URL("https://www.googleapis.com/youtube/v3/search");
   const candidates = [];
   let pageToken = "";
-  // Search up to eight pages (400 candidates) so the catalogue can grow beyond one 25-result page.
-  for (let page = 0; page < 8; page++) {
+  // One search page per category keeps the free API quota sustainable; cache each category at the edge.
+  for (let page = 0; page < 1; page++) {
     const params = new URLSearchParams({
       part: "snippet", type: "video", maxResults: "50", q,
       videoLicense: "creativeCommon", videoEmbeddable: "true",
@@ -65,5 +68,7 @@ export async function onRequestGet({ request, env }) {
       if (thumbnail) items.push({ id, title: sn.title || "Untitled movie", channel: sn.channelTitle || "", thumbnail, minutes: Math.round(seconds / 60) });
     }
   }
-  return Response.json({ items }, { headers: { "Cache-Control": "public, max-age=3600" } });
+  const response = Response.json({ items }, { headers: { "Cache-Control": "public, max-age=3600, s-maxage=3600" } });
+  try { await caches.default.put(cacheKey, response.clone()); } catch (e) {}
+  return response;
 }
