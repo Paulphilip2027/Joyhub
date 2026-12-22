@@ -15,15 +15,9 @@ button,input{font:inherit}button{cursor:pointer}.app{max-width:1100px;margin:aut
 <body><div class="app">
 <header class="top"><div class="topline"><div class="brand"><span class="logo">☾</span>JOYHUb</div><div class="actions"><button class="round" aria-label="Search" onclick="document.querySelector('#search').focus()">⌕</button><button class="round" id="theme" aria-label="Toggle theme">☾</button></div></div><div class="search"><span>⌕</span><input id="search" placeholder="Search movies, music, books and creators…"></div><div class="chips" id="home-movie-genres"><button class="chip active" data-home-genre="ALL">ALL</button><button class="chip" data-home-genre="NOLLYWOOD">NOLLYWOOD</button><button class="chip" data-home-genre="CHANNELS">CHANNELS</button><button class="chip" data-home-genre="BOLLYWOOD">BOLLYWOOD</button><button class="chip" data-home-genre="ACTION">ACTION</button><button class="chip" data-home-genre="COMEDY">COMEDY</button><button class="chip" data-home-genre="DRAMA">DRAMA</button><button class="chip" data-home-genre="THRILLER">THRILLER</button><button class="chip" data-home-genre="ROMANCE">ROMANCE</button><button class="chip" data-home-genre="HORROR">HORROR</button><button class="chip" data-home-genre="ADVENTURE">ADVENTURE</button><button class="chip" data-home-genre="FANTASY">FANTASY</button><button class="chip" data-home-genre="SCI-FI">SCI-FI</button><button class="chip" data-home-genre="CRIME">CRIME</button><button class="chip" data-home-genre="ANIMATION">ANIMATION</button><button class="chip" data-home-genre="FAMILY">FAMILY</button><button class="chip" data-home-genre="WAR">WAR</button><button class="chip" data-home-genre="WESTERN">WESTERN</button><button class="chip" data-home-genre="DOCUMENTARY">DOCUMENTARY</button></div></header>
 <main class="main" id="view">
-<div class="section-head"><h2>Recommended</h2><span class="meta">PROMOTED TRAILERS</span></div>
-<div class="feed promoted-feed" id="home-promoted">
-<article class="content-card" data-kind="Movies" data-genre="Action" data-tags="Movies Nollywood Action"><div class="poster movie">🎬<small>PROMOTED MOVIE</small></div><div class="card-info"><span class="meta">Movie · Action · Nollywood</span><h3>Beyond the Promise</h3><p>A family drama about courage, love and second chances.</p><div class="card-bottom"><span class="price">₦500 to unlock</span><button class="locked" onclick="preview('Beyond the Promise')">▶ Watch trailer</button></div></div></article>
-<article class="content-card" data-kind="Music" data-genre="Afro music" data-tags="Music Afrobeats Afro music"><div class="poster music">♫<small>PROMOTED MUSIC</small></div><div class="card-info"><span class="meta">Music · Afrobeats</span><h3>Golden Sunrise</h3><p>A fresh sound from an independent African artist.</p><div class="card-bottom"><span class="free">Free preview</span><button class="locked" onclick="preview('Golden Sunrise')">▶ Listen preview</button></div></div></article>
-<article class="content-card" data-kind="Books" data-genre="Personal growth" data-tags="Books"><div class="poster book">📖<small>PROMOTED E-BOOK</small></div><div class="card-info"><span class="meta">E-book · Personal growth</span><h3>The Courage to Begin</h3><p>A practical guide to taking your next step.</p><div class="card-bottom"><span class="price">₦500 to unlock</span><button class="locked" onclick="preview('The Courage to Begin')">Read preview</button></div></div></article>
-<article class="content-card" data-kind="Documentaries" data-genre="Africa" data-tags="Documentaries"><div class="poster doc">🌍<small>PROMOTED DOCUMENTARY</small></div><div class="card-info"><span class="meta">Documentary · Africa</span><h3>Our Living Heritage</h3><p>Meet the people preserving stories and traditions.</p><div class="card-bottom"><span class="free">Free preview</span><button class="locked" onclick="preview('Our Living Heritage')">▶ Watch trailer</button></div></div></article>
-</div>
-<div class="section-head"><h2>Free movies from YouTube</h2><span class="meta">CREATIVE COMMONS · EMBEDDABLE</span></div><div id="youtube-status" class="notice">Checking for eligible full-length movies…</div><div class="feed regular-feed" id="youtube-regular" aria-live="polite"></div>
-<div class="section-head"><h2>More movies to discover</h2><span class="meta">KEEP DISCOVERING</span></div>
+<div class="section-head"><h2>Recommended</h2></div>
+<div id="youtube-status" class="notice hidden" aria-live="polite"></div><div class="feed regular-feed" id="youtube-regular" aria-live="polite"></div>
+<div class="section-head"><h2>More movies</h2></div>
 <div id="archive-status" class="notice">Connecting to the Internet Archive catalogue…</div>
 <div class="feed regular-feed" id="home-regular" aria-live="polite"></div>
 <div class="notice">Movie listings are fetched from Internet Archive. JoyHub only displays items with a recognised licence that permits commercial reuse. Open the Archive item page to review its licence, details and available playback options.</div>
@@ -123,16 +117,16 @@ async function loadArchiveMovies(selectedGenre='ALL',append=false){
 async function loadYouTubeMovies(genre='ALL'){
  const status=document.querySelector('#youtube-status'),feed=document.querySelector('#youtube-regular');
  if(!status||!feed)return;
- status.textContent='Searching YouTube for eligible full-length movies…';feed.innerHTML='';
+ status.textContent='';status.classList.add('hidden');feed.innerHTML='';
  try{
   const r=await fetch('/api/youtube-movies?genre='+encodeURIComponent(genre));
   const data=await r.json();if(!r.ok)throw new Error(data.error||'YouTube search failed');
   const items=data.items||[];
-  if(!items.length){status.textContent='No eligible full-length Creative Commons movies were found for this category yet.';return;}
+  if(!items.length){status.textContent='';return;}
   feed.innerHTML=items.map(x=>'<article class="content-card image-only youtube-card"><button class="poster movie archive-poster" data-youtube-id="'+iaEscape(x.id)+'" data-youtube-title="'+iaEscape(x.title)+'" style="border:0;padding:0;width:100%;cursor:pointer" aria-label="Play '+iaEscape(x.title)+'"><img src="'+iaEscape(x.thumbnail)+'" loading="lazy" alt="'+iaEscape(x.title)+'"><small>YOUTUBE · '+Math.round(x.minutes)+' MIN</small></button><div class="card-info"><span class="meta">CREATIVE COMMONS · YOUTUBE</span><h3>'+iaEscape(x.title)+'</h3><p>'+iaEscape(x.channel||'YouTube creator')+'</p></div></article>').join('');
   feed.querySelectorAll('[data-youtube-id]').forEach(b=>b.addEventListener('click',()=>playYouTubeMovie(b.dataset.youtubeId,b.dataset.youtubeTitle)));
-  status.textContent='Showing '+items.length+' eligible long-form results. YouTube availability and rights remain subject to each uploader’s licence.';
- }catch(e){status.textContent='YouTube catalogue could not load. Check that the YOUTUBE_API_KEY secret is saved and the Pages Function is deployed.';}
+  status.textContent='';
+ }catch(e){status.textContent='Movie catalogue is temporarily unavailable.';status.classList.remove('hidden');}
 }
 function playYouTubeMovie(id,title){
  const player=document.querySelector('#joyhub-player'),video=document.querySelector('#archive-video'),message=document.querySelector('#player-message');
