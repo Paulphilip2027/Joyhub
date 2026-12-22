@@ -62,7 +62,31 @@ function playableFiles(files){
  return vids;
 }
 async function enrichArchiveItem(item){
- try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(item.identifier));if(!r.ok)return null;const m=await r.json();if(!iaAllowed(m.metadata&&m.metadata.licenseurl))return null;const files=playableFiles(m.files);if(!files.length)return null;return {...item,poster:bestPoster(m.files,item.identifier),videos:files.slice(0,4).map(file=>({url:iaFileUrl(item.identifier,file.name),type:/\.webm$/i.test(file.name)?'video/webm':'video/mp4'})),licenseurl:m.metadata.licenseurl};}catch(e){return null}
+ try{
+  const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(item.identifier));
+  if(!r.ok)return null;
+  const m=await r.json(),meta=m.metadata||{};
+  if(!iaAllowed(meta.licenseurl))return null;
+  const files=playableFiles(m.files);
+  if(!files.length)return null;
+  const toSeconds=value=>{
+   const raw=iaText(value).trim().toLowerCase();
+   if(!raw)return 0;
+   const clock=raw.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/);
+   if(clock)return Number(clock[1]||0)*3600+Number(clock[2])*60+Number(clock[3]);
+   const mins=raw.match(/([\d.]+)\s*(?:min|minute)/);
+   if(mins)return Number(mins[1])*60;
+   const numeric=Number(raw);
+   return Number.isFinite(numeric)?numeric:0;
+  };
+  const runtime=toSeconds(meta.runtime);
+  const fullLengthFiles=files.filter(file=>toSeconds(file.length)>=3600);
+  if(runtime>=3600&&!fullLengthFiles.length){
+   // Some Archive records store runtime only in metadata; keep a playable file if its duration is not exposed.
+  }else if(runtime<3600&&!fullLengthFiles.length)return null;
+  const selected=fullLengthFiles.length?fullLengthFiles:files;
+  return {...item,poster:bestPoster(m.files,item.identifier),videos:selected.slice(0,4).map(file=>({url:iaFileUrl(item.identifier,file.name),type:/\.webm$/i.test(file.name)?'video/webm':'video/mp4'})),licenseurl:meta.licenseurl,runtime:runtime||toSeconds(selected[0].length)};
+ }catch(e){return null}
 }
 function archiveCard(item){
  const id=iaEscape(item.identifier),title=iaEscape(item.title||item.identifier),genre=iaGenre(item),year=iaEscape(item.year||'Year not listed'),sources=iaEscape(JSON.stringify(item.videos||[])),poster=iaEscape(item.poster||'');
@@ -106,7 +130,9 @@ async function loadArchiveMovies(selectedGenre='ALL',append=false){
     : term?' AND (subject:"'+term+'" OR title:"'+term+'" OR description:"'+term+'")':'';
   const q='mediatype:movies AND licenseurl:*'+collections+regionalClause;
   const pageSize=100;
-  const params=new URLSearchParams({q,output:'json',rows:String(pageSize),page:String(archivePage),'sort[]':'downloads desc'});
+  // Internet Archive Advanced Search paginates with "start", not "page".
+  const start=(archivePage-1)*pageSize;
+  const params=new URLSearchParams({q,output:'json',rows:String(pageSize),start:String(start),'sort[]':'downloads desc'});
   ['identifier','title','description','year','creator','licenseurl','subject','downloads','collection','runtime'].forEach(f=>params.append('fl[]',f));
   const response=await fetch(IA_SEARCH+'?'+params.toString(),{headers:{'Accept':'application/json'}});
   if(!response.ok)throw new Error('Archive search HTTP '+response.status);
