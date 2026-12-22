@@ -21,7 +21,8 @@ export async function onRequestGet({ request, env }) {
     ANIMATION: "animated full length feature film",
     FAMILY: "family full length feature film",
     WAR: "war full length feature film",
-    WESTERN: "western full length feature film"
+    WESTERN: "western full length feature film",
+    SPORTS: "sports documentary full length"
   };
   const q = terms[genre] || terms.ALL;
   const base = new URL("https://www.googleapis.com/youtube/v3/search");
