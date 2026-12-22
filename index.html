@@ -71,7 +71,7 @@ async function enrichArchiveItem(item){
 function archiveCard(item){
  const id=iaEscape(item.identifier),title=iaEscape(item.title||item.identifier),genre=iaGenre(item),year=iaEscape(item.year||'Year not listed'),creator=iaEscape(item.creator||'Archive contributor');
  const desc=iaEscape((iaText(item.description)||'A film from the Internet Archive catalogue.').replace(/<[^>]*>/g,' ').slice(0,145));
- return '<article class="content-card image-only archive-card" data-kind="Movies" data-genre="'+genre+'" data-tags="Movies '+genre+' Internet Archive"><button class="poster movie archive-poster" style="border:0;padding:0;width:100%;cursor:pointer" onclick="playArchiveMovie(\''+id+'\',\''+iaEscape(item.video)+'\',\''+iaEscape(item.videoType)+'\',\''+title+'\')" aria-label="Play '+title+' inside JoyHub"><img src="'+iaEscape(item.poster)+'" loading="lazy" alt="'+title+' poster" onerror="this.onerror=null;this.src=\'https://archive.org/services/img/'+id+'\'"><small>'+genre+'</small></button><div class="card-info"><span class="meta">'+genre+' · '+year+' · '+creator+'</span><h3>'+title+'</h3><p>'+desc+'</p><div class="card-bottom"><span class="free">Available to stream</span></div></div></article>';
+ return '<article class="content-card image-only archive-card" data-kind="Movies" data-genre="'+genre+'" data-tags="Movies '+genre+' Internet Archive"><button class="poster movie archive-poster" data-id="'+id+'" data-video="'+iaEscape(item.video)+'" data-type="'+iaEscape(item.videoType)+'" data-title="'+title+'" style="border:0;padding:0;width:100%;cursor:pointer" aria-label="Play '+title+' inside JoyHub"><img src="'+iaEscape(item.poster)+'" loading="lazy" alt="'+title+' poster"><small>'+genre+'</small></button><div class="card-info"><span class="meta">'+genre+' · '+year+' · '+creator+'</span><h3>'+title+'</h3><p>'+desc+'</p><div class="card-bottom"><span class="free">Available to stream</span></div></div></article>';
 }
 async function loadArchiveMovies(selectedGenre='ALL'){
  const token=++archiveLoadToken,status=document.querySelector('#archive-status'),feed=document.querySelector('#home-regular');
@@ -93,6 +93,8 @@ async function loadArchiveMovies(selectedGenre='ALL'){
   archiveItems=enriched;
   if(!enriched.length){status.textContent='No matching '+(selectedGenre==='ALL'?'licensed, playable':'licensed, playable '+selectedGenre.toLowerCase())+' movies were found in this Archive search. Try another category.';return}
   feed.innerHTML=enriched.map(archiveCard).join('');
+  feed.querySelectorAll('.archive-poster').forEach(button=>button.addEventListener('click',()=>playArchiveMovie(button.dataset.id,button.dataset.video,button.dataset.type,button.dataset.title)));
+  feed.querySelectorAll('.archive-poster img').forEach(img=>img.addEventListener('error',()=>{img.onerror=null;img.src='https://archive.org/services/img/'+encodeURIComponent(img.alt)}));
   status.textContent='Showing '+enriched.length+' movies with recognised commercial-use licences and playable video files. Playback opens inside JoyHub.';
  }catch(err){if(token!==archiveLoadToken)return;status.textContent='Could not load this movie category. Please check your connection and try again.'}
 }
