@@ -48,7 +48,7 @@ function iaText(v){return Array.isArray(v)?v.join(', '):(v==null?'':String(v))}
 function iaEscape(v){return iaText(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function iaAllowed(url){const u=iaText(url).toLowerCase();return IA_ALLOWED_LICENSES.some(x=>u.includes(x))}
 function iaGenre(item){const t=(iaText(item.title)+' '+iaText(item.subject)+' '+iaText(item.description)+' '+iaText(item.collection)).toLowerCase();if(t.includes('nollywood'))return'NOLLYWOOD';if(t.includes('bollywood'))return'BOLLYWOOD';if(/\b(sport|sports|football|basketball|athletics)\b/.test(t))return'SPORTS';for(const [g,term] of Object.entries(genreTerms)){if(g!=='NOLLYWOOD'&&g!=='BOLLYWOOD'&&t.includes(String(term).toLowerCase()))return g}return'OTHER'}
-function archiveMatchesGenre(item,genre){if(genre==='ALL')return true;const t=(iaText(item.title)+' '+iaText(item.subject)+' '+iaText(item.description)+' '+iaText(item.collection)).toLowerCase();const rules={NOLLYWOOD:/nollywood|nigerian film|nigeria cinema/,BOLLYWOOD:/bollywood|hindi cinema|indian film/,ACTION:/action|martial arts|adventure action/,COMEDY:/comedy|comed(y|ic)|humou?r/,DRAMA:/drama|melodrama/,THRILLER:/thriller|suspense/,ROMANCE:/romance|romantic/,HORROR:/horror|supernatural|ghost film/,ADVENTURE:/adventure|expedition/,FANTASY:/fantasy|magical/, 'SCI-FI':/science fiction|sci.fi|sci-fi/,CRIME:/crime|detective|gangster/,ANIMATION:/animation|animated/,FAMILY:/family film|children's film|family/,WAR:/war film|military/,WESTERN:/western film|cowboy/,DOCUMENTARY:/documentary/,SPORTS:/sports film|sports documentary/};return (rules[genre]||new RegExp(genre.toLowerCase())).test(t)}
+function archiveMatchesGenre(item,genre){if(genre==='ALL')return true;const t=(iaText(item.title)+' '+iaText(item.subject)+' '+iaText(item.description)+' '+iaText(item.collection)).toLowerCase();const rules={NOLLYWOOD:/nollywood|nigerian film|nigerian movie|nigerian cinema|nigeria cinema/,BOLLYWOOD:/bollywood|hindi film|hindi cinema|indian film|indian cinema/,ACTION:/action|martial arts|adventure action/,COMEDY:/comedy|comed(y|ic)|humou?r/,DRAMA:/drama|melodrama/,THRILLER:/thriller|suspense/,ROMANCE:/romance|romantic/,HORROR:/horror|supernatural|ghost film/,ADVENTURE:/adventure|expedition/,FANTASY:/fantasy|magical/, 'SCI-FI':/science fiction|sci.fi|sci-fi/,CRIME:/crime|detective|gangster/,ANIMATION:/animation|animated/,FAMILY:/family film|children's film|family/,WAR:/war film|military/,WESTERN:/western film|cowboy/,DOCUMENTARY:/documentary/,SPORTS:/sports film|sports documentary/};return (rules[genre]||new RegExp(genre.toLowerCase())).test(t)}
 function iaFileUrl(id,name){return 'https://archive.org/download/'+encodeURIComponent(id)+'/'+name.split('/').map(encodeURIComponent).join('/')}
 function bestPoster(files,id){
  const images=(files||[]).filter(f=>/\.(jpg|jpeg|png|webp)$/i.test(f.name||'')&&!/__(?:metadata|files)|\.thumbs\//i.test(f.name||''));
@@ -96,10 +96,15 @@ async function loadArchiveMovies(selectedGenre='ALL',append=false){
  status.textContent=append?'Loading more movies…':'Searching the '+selectedGenre.toLowerCase()+' catalogue…';
  try{
   const term=genreTerms[archiveGenre];
-  // Search larger film-focused collections instead of the entire mixed movie/video archive.
-  const collections='(collection:feature_films OR collection:moviesandfilms)';
-  const genreClause=term?' AND (subject:"'+term+'" OR title:"'+term+'" OR description:"'+term+'")':'';
-  const q='mediatype:movies AND '+collections+' AND licenseurl:*'+genreClause;
+  // Use the curated feature-film collections for general genres; regional cinemas and documentaries need the wider archive.
+  const wideGenres=['NOLLYWOOD','BOLLYWOOD','DOCUMENTARY'];
+  const collections=wideGenres.includes(archiveGenre)?'':' AND (collection:feature_films OR collection:moviesandfilms)';
+  const regionalClause=archiveGenre==='NOLLYWOOD'
+   ? ' AND (subject:Nollywood OR title:Nollywood OR description:Nollywood OR subject:"Nigerian film" OR title:"Nigerian movie" OR description:"Nigerian cinema")'
+   : archiveGenre==='BOLLYWOOD'
+    ? ' AND (subject:Bollywood OR title:Bollywood OR description:Bollywood OR subject:"Hindi film" OR title:"Indian film" OR description:"Indian cinema")'
+    : term?' AND (subject:"'+term+'" OR title:"'+term+'" OR description:"'+term+'")':'';
+  const q='mediatype:movies AND licenseurl:*'+collections+regionalClause;
   const pageSize=100;
   const params=new URLSearchParams({q,output:'json',rows:String(pageSize),page:String(archivePage),'sort[]':'downloads desc'});
   ['identifier','title','description','year','creator','licenseurl','subject','downloads','collection','runtime'].forEach(f=>params.append('fl[]',f));
