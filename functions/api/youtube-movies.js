@@ -56,7 +56,7 @@ export async function onRequestGet({ request, env }) {
     for (const x of batch) {
       const id = x.id.videoId, d = byId.get(id);
       if (!d || d.status.embeddable !== true || d.status.license !== "creativeCommon") continue;
-      const match = d.contentDetails.duration.match(/^PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?$/);
+      const match = d.contentDetails.duration.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
       const seconds = match ? (Number(match[1] || 0) * 3600 + Number(match[2] || 0) * 60 + Number(match[3] || 0)) : 0;
       if (seconds < 3600) continue;
       const sn = x.snippet || {};
