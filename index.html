@@ -47,7 +47,7 @@ const genreTerms={NOLLYWOOD:'Nollywood',BOLLYWOOD:'Bollywood',ACTION:'action',CO
 function iaText(v){return Array.isArray(v)?v.join(', '):(v==null?'':String(v))}
 function iaEscape(v){return iaText(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function iaAllowed(url){const u=iaText(url).toLowerCase();return IA_ALLOWED_LICENSES.some(x=>u.includes(x))}
-function iaGenre(item){const t=(iaText(item.title)+' '+iaText(item.subject)+' '+iaText(item.description)+' '+iaText(item.collection)).toLowerCase();if(t.includes('nollywood'))return'NOLLYWOOD';if(t.includes('bollywood'))return'BOLLYWOOD';if(/\\b(sport|sports|football|basketball|athletics)\\b/.test(t))return'SPORTS';for(const [g,term] of Object.entries(genreTerms)){if(g!=='NOLLYWOOD'&&g!=='BOLLYWOOD'&&t.includes(term))return g.toUpperCase()}return'OTHER'}
+function iaGenre(item){const t=(iaText(item.title)+' '+iaText(item.subject)+' '+iaText(item.description)+' '+iaText(item.collection)).toLowerCase();if(t.includes('nollywood'))return'NOLLYWOOD';if(t.includes('bollywood'))return'BOLLYWOOD';if(/\b(sport|sports|football|basketball|athletics)\b/.test(t))return'SPORTS';for(const [g,term] of Object.entries(genreTerms)){if(g!=='NOLLYWOOD'&&g!=='BOLLYWOOD'&&t.includes(term))return g.toUpperCase()}return'OTHER'}
 function iaFileUrl(id,name){return 'https://archive.org/download/'+encodeURIComponent(id)+'/'+name.split('/').map(encodeURIComponent).join('/')}
 function bestPoster(files,id){
  const images=(files||[]).filter(f=>/\.(jpg|jpeg|png|webp)$/i.test(f.name||'')&&!/__(?:metadata|files)|\.thumbs\//i.test(f.name||''));
