@@ -130,9 +130,8 @@ async function loadArchiveMovies(selectedGenre='ALL',append=false){
     : term?' AND (subject:"'+term+'" OR title:"'+term+'" OR description:"'+term+'")':'';
   const q='mediatype:movies AND licenseurl:*'+collections+regionalClause;
   const pageSize=100;
-  // Internet Archive Advanced Search paginates with "start", not "page".
-  const start=(archivePage-1)*pageSize;
-  const params=new URLSearchParams({q,output:'json',rows:String(pageSize),start:String(start),'sort[]':'downloads desc'});
+  // Internet Archive Advanced Search uses a 1-based page number; keep the page size fixed.
+  const params=new URLSearchParams({q,output:'json',rows:String(pageSize),page:String(archivePage),'sort[]':'downloads desc'});
   ['identifier','title','description','year','creator','licenseurl','subject','downloads','collection','runtime'].forEach(f=>params.append('fl[]',f));
   const response=await fetch(IA_SEARCH+'?'+params.toString(),{headers:{'Accept':'application/json'}});
   if(!response.ok)throw new Error('Archive search HTTP '+response.status);
