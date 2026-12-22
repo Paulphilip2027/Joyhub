@@ -127,7 +127,7 @@ async function loadYouTubeMovies(genre='ALL'){
  if(!status||!feed)return;
  status.textContent='';status.classList.add('hidden');feed.innerHTML='';
  try{
-  const r=await fetch('/api/youtube-movies?genre='+encodeURIComponent(genre));
+  const r=await fetch('/api/youtube-movies/?genre='+encodeURIComponent(genre));
   const data=await r.json();if(!r.ok)throw new Error(data.error||'YouTube search failed');if(token!==youtubeLoadToken)return;
   const items=data.items||[];
   youtubeItemsCount=items.length;
