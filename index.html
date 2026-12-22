@@ -10,23 +10,18 @@ button,input{font:inherit}button{cursor:pointer}.app{max-width:1100px;margin:aut
 
 /* JOYHUb cinematic identity */
 .player-overlay{position:fixed;inset:0;z-index:30;background:#080d0b;color:#fff;display:none;align-items:center;justify-content:center;padding:22px}.player-overlay.open{display:flex}.intro-stage{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 48%,#273d32 0%,#151d19 42%,#070a09 100%);animation:introGlow 2.4s ease both}.joyhub-3d{font-size:clamp(48px,13vw,94px);font-weight:950;letter-spacing:-4px;color:#c8f4d4;text-transform:none;transform:perspective(500px) rotateX(8deg);text-shadow:1px 1px 0 #9bd9ad,2px 2px 0 #78b98d,3px 3px 0 #568b69,4px 4px 0 #3b694d,5px 5px 0 #294c39,7px 9px 15px #000,0 0 28px #9ce5b477;background:linear-gradient(115deg,#e3ffe9 5%,#8de0ad 42%,#c4a0eb 78%,#f1e5ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px #8ee7b455);animation:logoReveal 1.8s cubic-bezier(.2,.8,.2,1) both}.intro-caption{position:absolute;top:calc(50% + 76px);font-size:10px;letter-spacing:4px;color:#c9d9ce;text-transform:uppercase}.movie-stage{z-index:1;width:min(100%,900px);aspect-ratio:16/9;position:relative;border-radius:16px;background:linear-gradient(145deg,#1c2d25,#111815 55%,#342543);display:grid;place-items:center;text-align:center;padding:25px;box-shadow:0 20px 80px #0009}.movie-stage h2{font-size:clamp(20px,5vw,34px);margin:0 0 8px}.movie-stage p{color:#c4d0c8;font-size:13px;max-width:420px}.movie-watermark{position:absolute;right:16px;top:14px;font-size:clamp(17px,4vw,27px);font-weight:950;letter-spacing:-1.5px;opacity:.48;transform:perspective(300px) rotateX(7deg);color:#d5f8dc;text-shadow:1px 1px 0 #8ed7a4,2px 2px 0 #497957,3px 4px 5px #000;pointer-events:none}.player-close{position:absolute;right:20px;top:20px;border:1px solid #ffffff55;background:#ffffff18;color:white;border-radius:30px;padding:9px 14px;z-index:3}.player-overlay.playing .intro-stage{animation:introOut .55s ease forwards}@keyframes logoReveal{from{opacity:0;transform:perspective(500px) rotateX(25deg) scale(.72);filter:blur(9px)}to{opacity:1;transform:perspective(500px) rotateX(8deg) scale(1);filter:blur(0)}}@keyframes introGlow{0%{opacity:0}100%{opacity:1}}@keyframes introOut{to{opacity:0;visibility:hidden}}
+
+/* Editorial movie shelves and original illustrated poster art */
+.catalogue-shelf{margin:20px 0 26px}.shelf-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 11px;padding:0 14px}.shelf-heading h2{font-size:17px;margin:0}.shelf-heading span{font-size:10px;color:var(--muted);font-weight:750;letter-spacing:.8px;text-transform:uppercase}.poster-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(145px,43vw);gap:11px;overflow-x:auto;padding:0 14px 7px;scrollbar-width:none}.poster-row::-webkit-scrollbar{display:none}.movie-tile{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:var(--shadow)}.movie-art{position:relative;aspect-ratio:2/3;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:13px;color:#fff;background:#202b32}.movie-art:before,.movie-art:after{content:"";position:absolute;pointer-events:none}.movie-art:before{width:140%;height:85%;left:-20%;bottom:-18%;border-radius:50% 50% 0 0;background:linear-gradient(145deg,#ffffff20,#0008);transform:rotate(-12deg)}.movie-art:after{width:72%;height:72%;right:-24%;top:5%;border:1px solid #ffffff55;border-radius:50%;box-shadow:0 0 0 13px #ffffff0c,0 0 0 27px #ffffff0a}.movie-art .art-kicker,.movie-art .art-title,.movie-art .art-channel{position:relative;z-index:1;text-shadow:0 2px 9px #0009}.art-kicker{font-size:8px;letter-spacing:2px;font-weight:900;opacity:.85}.art-title{font-size:clamp(19px,5vw,27px);font-weight:950;line-height:.94;letter-spacing:-1px;text-transform:uppercase;max-width:95%;margin-top:auto}.art-channel{font-size:8px;letter-spacing:1.3px;text-transform:uppercase;font-weight:800;margin-top:8px}.art-nollywood{background:radial-gradient(circle at 70% 30%,#e7a66a 0 7%,transparent 8%),linear-gradient(145deg,#42233b,#a34345 50%,#211c2e)}.art-nollywood:before{background:linear-gradient(145deg,#e5a36a88,#31192c);clip-path:polygon(0 100%,25% 25%,48% 70%,70% 10%,100% 100%);border-radius:0;transform:none}.art-bollywood{background:radial-gradient(circle at 65% 27%,#ffd77a 0 8%,transparent 9%),linear-gradient(145deg,#331b58,#a83d65 52%,#ed9652)}.art-bollywood:before{background:linear-gradient(90deg,#ffffff20,#200d3c99);clip-path:polygon(0 100%,20% 45%,45% 80%,72% 20%,100% 100%);border-radius:0;transform:none}.art-action{background:radial-gradient(circle at 60% 40%,#f7b44c 0 6%,transparent 7%),linear-gradient(145deg,#172d43,#b14c32 65%,#191c28)}.art-action:before{background:linear-gradient(130deg,#f7a34388,#101b30);clip-path:polygon(0 100%,25% 35%,48% 100%,70% 12%,100% 100%);border-radius:0;transform:none}.art-romance{background:radial-gradient(circle at 72% 28%,#f7c7d2 0 10%,transparent 11%),linear-gradient(145deg,#502b52,#bd667e 58%,#f0b58d)}.art-romance:before{background:linear-gradient(145deg,#ffcada77,#48203f);clip-path:ellipse(55% 43% at 50% 80%);border-radius:0;transform:none}.art-thriller{background:radial-gradient(circle at 48% 38%,#b8c7bd 0 3%,transparent 4%),linear-gradient(145deg,#152c2d,#3d5b55 52%,#111923)}.art-comedy{background:radial-gradient(circle at 65% 25%,#ffe17e 0 11%,transparent 12%),linear-gradient(145deg,#e47a42,#bd4e5e 58%,#50346d)}.art-drama{background:radial-gradient(circle at 65% 28%,#e2c58a 0 8%,transparent 9%),linear-gradient(145deg,#243d4d,#8e5c4c 55%,#1d2737)}.movie-tile-info{padding:9px 10px 11px}.movie-tile-info strong{display:block;font-size:12px;line-height:1.25}.movie-tile-info small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.channel-strip{display:flex;gap:9px;overflow-x:auto;padding:0 14px 6px;scrollbar-width:none}.channel-chip{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:11px 14px;min-width:145px;text-align:left;color:var(--ink)}.channel-chip b{display:block;font-size:12px}.channel-chip small{color:var(--muted);font-size:10px}.catalogue-empty{margin:12px 14px;padding:22px;border:1px dashed var(--line);border-radius:15px;color:var(--muted);font-size:13px;text-align:center}
+@media(min-width:620px){.poster-row{grid-auto-columns:180px}.movie-art{aspect-ratio:2/3}.channel-strip{padding-left:0}.shelf-heading{padding-left:0}}
+
 @media(min-width:620px){.main{padding:18px 0}.feed{grid-template-columns:1fr 1fr}.promoted-feed{grid-template-columns:repeat(4,minmax(0,1fr))}.promoted-feed .poster{height:100px;min-height:100px}.regular-feed{grid-template-columns:1fr}.hero{min-height:270px}.content-card{grid-template-columns:105px 1fr}.poster{height:112px}}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="topline"><div class="brand"><span class="logo">☾</span>JOYHUb</div><div class="actions"><button class="round" aria-label="Search" onclick="document.querySelector('#search').focus()">⌕</button><button class="round" id="theme" aria-label="Toggle theme">☾</button></div></div><div class="search"><span>⌕</span><input id="search" placeholder="Search movies, music, books and creators…"></div><div class="chips" id="home-movie-genres"><button class="chip active" data-home-genre="ALL">ALL</button><button class="chip" data-home-genre="NOLLYWOOD">NOLLYWOOD</button><button class="chip" data-home-genre="CHANNELS">CHANNELS</button><button class="chip" data-home-genre="BOLLYWOOD">BOLLYWOOD</button><button class="chip" data-home-genre="ACTION">ACTION</button><button class="chip" data-home-genre="COMEDY">COMEDY</button><button class="chip" data-home-genre="DRAMA">DRAMA</button><button class="chip" data-home-genre="THRILLER">THRILLER</button><button class="chip" data-home-genre="ROMANCE">ROMANCE</button><button class="chip" data-home-genre="HORROR">HORROR</button><button class="chip" data-home-genre="ADVENTURE">ADVENTURE</button><button class="chip" data-home-genre="FANTASY">FANTASY</button><button class="chip" data-home-genre="SCI-FI">SCI-FI</button><button class="chip" data-home-genre="CRIME">CRIME</button><button class="chip" data-home-genre="ANIMATION">ANIMATION</button><button class="chip" data-home-genre="FAMILY">FAMILY</button><button class="chip" data-home-genre="WAR">WAR</button><button class="chip" data-home-genre="WESTERN">WESTERN</button><button class="chip" data-home-genre="DOCUMENTARY">DOCUMENTARY</button></div></header>
 <main class="main" id="view">
-<div class="section-head"><h2>Recommended</h2><span class="meta">PROMOTED TRAILERS</span></div>
-<div class="feed promoted-feed" id="home-promoted">
-<article class="content-card" data-kind="Movies" data-genre="Action" data-tags="Movies Nollywood Action"><div class="poster movie">🎬<small>PROMOTED MOVIE</small></div><div class="card-info"><span class="meta">Movie · Action · Nollywood</span><h3>Beyond the Promise</h3><p>A family drama about courage, love and second chances.</p><div class="card-bottom"><span class="price">₦500 to unlock</span><button class="locked" onclick="preview('Beyond the Promise')">▶ Watch trailer</button></div></div></article>
-<article class="content-card" data-kind="Music" data-genre="Afro music" data-tags="Music Afrobeats Afro music"><div class="poster music">♫<small>PROMOTED MUSIC</small></div><div class="card-info"><span class="meta">Music · Afrobeats</span><h3>Golden Sunrise</h3><p>A fresh sound from an independent African artist.</p><div class="card-bottom"><span class="free">Free preview</span><button class="locked" onclick="preview('Golden Sunrise')">▶ Listen preview</button></div></div></article>
-<article class="content-card" data-kind="Books" data-genre="Personal growth" data-tags="Books"><div class="poster book">📖<small>PROMOTED E-BOOK</small></div><div class="card-info"><span class="meta">E-book · Personal growth</span><h3>The Courage to Begin</h3><p>A practical guide to taking your next step.</p><div class="card-bottom"><span class="price">₦500 to unlock</span><button class="locked" onclick="preview('The Courage to Begin')">Read preview</button></div></div></article>
-<article class="content-card" data-kind="Documentaries" data-genre="Africa" data-tags="Documentaries"><div class="poster doc">🌍<small>PROMOTED DOCUMENTARY</small></div><div class="card-info"><span class="meta">Documentary · Africa</span><h3>Our Living Heritage</h3><p>Meet the people preserving stories and traditions.</p><div class="card-bottom"><span class="free">Free preview</span><button class="locked" onclick="preview('Our Living Heritage')">▶ Watch trailer</button></div></div></article>
-</div>
-<div class="section-head"><h2>More movies to discover</h2><span class="meta">KEEP DISCOVERING</span></div>
-<div id="archive-status" class="notice">Connecting to the Internet Archive catalogue…</div>
-<div class="feed regular-feed" id="home-regular" aria-live="polite"></div>
-<div class="notice">Movie listings are fetched from Internet Archive. JoyHub only displays items with a recognised licence that permits commercial reuse. Open the Archive item page to review its licence, details and available playback options.</div>
-<div class="notice">Promoted listings show trailers or previews first. Regular movie listings use real Internet Archive cover images and open the original Archive item page.</div>
+<div class="section-head"><h2>Recommended</h2><span class="meta">FEATURED</span></div>
+<div id="movie-catalogue"></div>
 </main></div>
 <div class="player-overlay" id="joyhub-player" role="dialog" aria-modal="true" aria-label="JOYHUb movie player"><button class="player-close" onclick="closePlayer()">Close ✕</button><div class="intro-stage" id="joyhub-intro"><div class="joyhub-3d">JOYHUb</div></div><div class="movie-stage" id="movie-stage"><div class="movie-watermark">JOYHUb</div><video id="archive-video" controls playsinline style="display:none;width:100%;height:100%;max-height:100%;object-fit:contain;background:#000"></video><div id="player-message"><h2 id="player-title">JOYHUb movie</h2><p>Preparing this video…</p></div></div></div>
 <nav class="bottom" aria-label="Main navigation">
@@ -44,76 +39,34 @@ Short:{heading:'Short videos',sub:'Quick moments and creator clips.',genres:['AL
 function card(item,promoted,kind){const [type,emoji,genre,title,meta]=item;return '<article class="content-card '+(promoted?'':'image-only')+'" data-kind="'+kind+'" data-genre="'+genre+'" data-tags="'+kind+' '+genre+'"><div class="poster '+type+'">'+emoji+'<small>'+(promoted?'PROMOTED · PREVIEW':genre.toUpperCase())+'</small></div><div class="card-info"><span class="meta">'+(meta||genre+' · '+kind)+'</span><h3>'+title+'</h3><p>'+(promoted?'A featured creator preview. Explore the full listing on JOYHUb.':'Discover this title from JOYHUb creators.')+'</p><div class="card-bottom">'+(promoted?'<span class="free">Preview</span><button class="locked" onclick="preview(\''+title+'\')">▶ Preview</button>':'<span class="free">Explore title</span>')+'</div></div></article>'}
 
 
-const IA_SEARCH='https://archive.org/advancedsearch.php';
-const IA_ALLOWED_LICENSES=['creativecommons.org/licenses/by/','creativecommons.org/licenses/by-sa/','creativecommons.org/licenses/by-nd/','creativecommons.org/publicdomain/mark/'];
-let archiveLoadToken=0,archiveItems=[];
-const genreTerms={NOLLYWOOD:'Nollywood',BOLLYWOOD:'Bollywood',ACTION:'action',COMEDY:'comedy',DRAMA:'drama',THRILLER:'thriller',ROMANCE:'romance',HORROR:'horror',ADVENTURE:'adventure',FANTASY:'fantasy','SCI-FI':'science fiction',CRIME:'crime',ANIMATION:'animation',FAMILY:'family',WAR:'war',WESTERN:'western',DOCUMENTARY:'documentary'};
-function iaText(v){return Array.isArray(v)?v.join(', '):(v==null?'':String(v))}
-function iaEscape(v){return iaText(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function iaAllowed(url){const u=iaText(url).toLowerCase();return IA_ALLOWED_LICENSES.some(x=>u.includes(x))}
-function iaGenre(item){const t=(iaText(item.title)+' '+iaText(item.subject)+' '+iaText(item.description)+' '+iaText(item.collection)).toLowerCase();if(t.includes('nollywood'))return'NOLLYWOOD';if(t.includes('bollywood'))return'BOLLYWOOD';for(const [g,term] of Object.entries(genreTerms)){if(g!=='NOLLYWOOD'&&g!=='BOLLYWOOD'&&t.includes(term))return g.toUpperCase()}return'OTHER'}
-function iaFileUrl(id,name){return 'https://archive.org/download/'+encodeURIComponent(id)+'/'+name.split('/').map(encodeURIComponent).join('/')}
-function bestPoster(files,id){
- const images=(files||[]).filter(f=>/\.(jpg|jpeg|png|webp)$/i.test(f.name||'')&&!/__(?:metadata|files)|\.thumbs\//i.test(f.name||''));
- const score=f=>{const n=(f.name||'').toLowerCase(),fmt=(f.format||'').toLowerCase();return (/(itemimage|item_image|poster|cover|thumb|thumbnail|__ia_thumb)/.test(n)?100:0)+(/jpeg thumb|jpeg|png/.test(fmt)?20:0)-(/small|tiny|square|icon/.test(n)?15:0)};
- images.sort((a,b)=>score(b)-score(a));
- return images[0]?iaFileUrl(id,images[0].name):'https://archive.org/services/img/'+encodeURIComponent(id);
+const movieCatalogue=[
+ {title:'The Last Promise',channel:'Nollywood Gold',region:'NOLLYWOOD',genre:'DRAMA',art:'art-nollywood',tag:'A family secret changes everything'},
+ {title:'Under One Sky',channel:'Nollywood Gold',region:'NOLLYWOOD',genre:'ROMANCE',art:'art-romance',tag:'A love story across two worlds'},
+ {title:'City of Shadows',channel:'Naija Action House',region:'NOLLYWOOD',genre:'ACTION',art:'art-action',tag:'One city. One final chance.'},
+ {title:'The Silent Witness',channel:'Naija Action House',region:'NOLLYWOOD',genre:'THRILLER',art:'art-thriller',tag:'Every secret leaves a trace'},
+ {title:'A Royal Promise',channel:'Bollywood Spotlight',region:'BOLLYWOOD',genre:'ROMANCE',art:'art-bollywood',tag:'A royal story of love and destiny'},
+ {title:'The Golden Empire',channel:'Bollywood Spotlight',region:'BOLLYWOOD',genre:'DRAMA',art:'art-bollywood',tag:'Power comes at a price'},
+ {title:'Laughing Matters',channel:'Joy Comedy Club',region:'NOLLYWOOD',genre:'COMEDY',art:'art-comedy',tag:'A comedy of unexpected turns'},
+ {title:'Midnight Run',channel:'Global Cinema',region:'INTERNATIONAL',genre:'ACTION',art:'art-action',tag:'No road back'}
+];
+const movieGenres=['ALL','NOLLYWOOD','CHANNELS','BOLLYWOOD','ACTION','COMEDY','DRAMA','THRILLER','ROMANCE','HORROR','ADVENTURE','FANTASY','SCI-FI','CRIME','ANIMATION','FAMILY','WAR','WESTERN','DOCUMENTARY'];
+function moviePoster(m){return '<article class="movie-tile"><div class="movie-art '+m.art+'"><span class="art-kicker">JOYHUb ORIGINAL ARTWORK</span><span class="art-title">'+m.title+'</span><span class="art-channel">'+m.channel+'</span></div><div class="movie-tile-info"><strong>'+m.title+'</strong><small>'+m.channel+' · '+m.genre+'</small></div></article>'}
+function movieShelf(title,items,caption){if(!items.length)return '';return '<section class="catalogue-shelf"><div class="shelf-heading"><h2>'+title+'</h2><span>'+caption+'</span></div><div class="poster-row">'+items.map(moviePoster).join('')+'</div></section>'}
+function renderMovieCatalogue(filter='ALL'){
+ const root=document.querySelector('#movie-catalogue');if(!root)return;
+ const filtered=filter==='ALL'?movieCatalogue:filter==='CHANNELS'?movieCatalogue:movieCatalogue.filter(m=>m.region===filter||m.genre===filter);
+ const genres='<div class="chips" id="catalogue-genres">'+movieGenres.map(g=>'<button class="chip '+(g===filter?'active':'')+'" data-movie-filter="'+g+'">'+g+'</button>').join('')+'</div>';
+ const channels='<section class="catalogue-shelf"><div class="shelf-heading"><h2>Movie channels</h2><span>EXPLORE CREATORS</span></div><div class="channel-strip">'+[...new Set(filtered.map(m=>m.channel))].map(c=>'<button class="channel-chip" data-channel="'+c+'"><b>'+c+'</b><small>'+filtered.filter(m=>m.channel===c).length+' movie posters</small></button>').join('')+'</div></section>';
+ let shelves='';
+ if(filter==='CHANNELS'){shelves=[...new Set(filtered.map(m=>m.channel))].map(c=>movieShelf(c,filtered.filter(m=>m.channel===c),'CHANNEL')).join('');}
+ else if(filter==='ALL'){shelves=movieShelf('Nollywood movies',filtered.filter(m=>m.region==='NOLLYWOOD'),'NOLLYWOOD')+movieShelf('Bollywood movies',filtered.filter(m=>m.region==='BOLLYWOOD'),'BOLLYWOOD')+movieShelf('More movie genres',filtered.filter(m=>m.region==='INTERNATIONAL'),'DISCOVER');}
+ else {const grouped=[...new Set(filtered.map(m=>m.channel))];shelves=grouped.map(c=>movieShelf(c,filtered.filter(m=>m.channel===c),'CHANNEL')).join('');}
+ root.innerHTML=genres+channels+(shelves||'<div class="catalogue-empty">No published movies in this category yet. Creator channel listings will appear here when they are added.</div>')+'<div class="catalogue-empty">These are sample poster designs for the JoyHub layout, not real movie listings. Real titles, channel names and playback will come from verified creator uploads.</div>';
+ root.querySelectorAll('[data-movie-filter]').forEach(b=>b.addEventListener('click',()=>renderMovieCatalogue(b.dataset.movieFilter)));
+ root.querySelectorAll('[data-channel]').forEach(b=>b.addEventListener('click',()=>{const channel=b.dataset.channel;const matches=movieCatalogue.filter(m=>m.channel===channel);root.innerHTML=genres+movieShelf(channel,matches,'CHANNEL')+'<button class="locked" id="back-channels">Back to movie channels</button><div class="catalogue-empty">Sample poster designs only. Creator uploads will replace these samples.</div>';root.querySelector('#back-channels').addEventListener('click',()=>renderMovieCatalogue('CHANNELS'));}));
 }
-function playableFiles(files){
- const vids=(files||[]).filter(f=>/\.(mp4|webm)$/i.test(f.name||'')&&!/sample|preview|_512kb/i.test(f.name||''));
- vids.sort((a,b)=>{const rank=f=>{const n=(f.name||'').toLowerCase(),fmt=(f.format||'').toLowerCase();return (/\.mp4$/.test(n)?100:0)+(/mpeg4|h\.264|h264/.test(fmt)?35:0)+Math.min(Number(f.width)||0,1920)/100};return rank(b)-rank(a)});
- return vids;
-}
-async function enrichArchiveItem(item){
- try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(item.identifier));if(!r.ok)return null;const m=await r.json();if(!iaAllowed(m.metadata&&m.metadata.licenseurl))return null;const files=playableFiles(m.files);if(!files.length)return null;return {...item,poster:bestPoster(m.files,item.identifier),videos:files.slice(0,4).map(file=>({url:iaFileUrl(item.identifier,file.name),type:/\.webm$/i.test(file.name)?'video/webm':'video/mp4'})),licenseurl:m.metadata.licenseurl};}catch(e){return null}
-}
-function archiveCard(item){
- const id=iaEscape(item.identifier),title=iaEscape(item.title||item.identifier),genre=iaGenre(item),year=iaEscape(item.year||'Year not listed'),creator=iaEscape(item.creator||'Archive contributor'),sources=iaEscape(JSON.stringify(item.videos||[]));
- const desc=iaEscape((iaText(item.description)||'A film from the Internet Archive catalogue.').replace(/<[^>]*>/g,' ').slice(0,145));
- return '<article class="content-card image-only archive-card" data-kind="Movies" data-genre="'+genre+'" data-tags="Movies '+genre+' Internet Archive"><button class="poster movie archive-poster" data-id="'+id+'" data-sources="'+sources+'" data-title="'+title+'" style="border:0;padding:0;width:100%;cursor:pointer" aria-label="Play '+title+' inside JoyHub"><img src="'+iaEscape(item.poster)+'" loading="lazy" alt="'+title+' poster"><small>'+genre+'</small></button><div class="card-info"><span class="meta">'+genre+' · '+year+' · '+creator+'</span><h3>'+title+'</h3><p>'+desc+'</p><div class="card-bottom"><span class="free">Available to stream</span></div></div></article>';
-}
-async function loadArchiveMovies(selectedGenre='ALL'){
- const token=++archiveLoadToken,status=document.querySelector('#archive-status'),feed=document.querySelector('#home-regular');
- if(!status||!feed)return;
- status.textContent=selectedGenre==='ALL'?'Loading licensed movies with playable video files…':'Finding '+selectedGenre.toLowerCase()+' movies…';
- feed.innerHTML='';
- try{
-  if(selectedGenre==='CHANNELS'){status.textContent='Creator movie channels will appear here as soon as channel publishing is connected.';feed.innerHTML='<div class="empty-note">Discover movies from JOYHUb creator channels here. Channel listings are being connected.</div>';return;}
-  const term=genreTerms[selectedGenre];
-  const q=term?'mediatype:movies AND (subject:"'+term+'" OR title:"'+term+'" OR description:"'+term+'") AND licenseurl:*':'mediatype:movies AND licenseurl:*';
-  const params=new URLSearchParams({q,output:'json',rows:'100',page:'1','sort[]':'downloads desc'});
-  ['identifier','title','description','year','creator','licenseurl','subject','downloads'].forEach(f=>params.append('fl[]',f));
-  const response=await fetch(IA_SEARCH+'?'+params.toString(),{headers:{'Accept':'application/json'}});
-  if(!response.ok)throw new Error('Archive search HTTP '+response.status);
-  const data=await response.json();if(token!==archiveLoadToken)return;
-  let docs=((data.response&&data.response.docs)||[]).filter(x=>x.identifier&&iaAllowed(x.licenseurl));
-  if(selectedGenre!=='ALL')docs=docs.filter(x=>iaGenre(x)===selectedGenre);
-  const enriched=(await Promise.all(docs.slice(0,35).map(enrichArchiveItem))).filter(Boolean);
-  if(token!==archiveLoadToken)return;
-  archiveItems=enriched;
-  if(!enriched.length){status.textContent='No matching '+(selectedGenre==='ALL'?'licensed, playable':'licensed, playable '+selectedGenre.toLowerCase())+' movies were found in this Archive search. Try another category.';return}
-  feed.innerHTML=enriched.map(archiveCard).join('');
-  feed.querySelectorAll('.archive-poster').forEach(button=>button.addEventListener('click',()=>playArchiveMovie(button.dataset.id,JSON.parse(button.dataset.sources||'[]'),button.dataset.title)));
-  feed.querySelectorAll('.archive-poster').forEach(button=>{const img=button.querySelector('img');img.addEventListener('error',()=>{img.onerror=null;img.src='https://archive.org/services/img/'+encodeURIComponent(button.dataset.id)})});
-  status.textContent='Showing '+enriched.length+' movies with recognised commercial-use licences and playable video files. Playback opens inside JoyHub.';
- }catch(err){if(token!==archiveLoadToken)return;status.textContent='Could not load this movie category. Please check your connection and try again.'}
-}
-function playArchiveMovie(id,sources,title){
- const player=document.querySelector('#joyhub-player'),video=document.querySelector('#archive-video'),message=document.querySelector('#player-message');
- document.querySelector('#player-title').textContent=title;video.pause();video.removeAttribute('src');video.style.display='block';message.style.display='none';
- player.classList.remove('playing');player.classList.add('open');playJOYHUbSound();
- const candidates=(sources||[]).filter(x=>x&&x.url);let index=0;
- const showFailure=()=>{message.style.display='block';message.innerHTML='<h2>'+iaEscape(title)+'</h2><p>This video could not be played in this browser. Please try another movie.</p>';};
- const trySource=()=>{if(index>=candidates.length){showFailure();return;}const source=candidates[index++];video.onerror=()=>trySource();video.src=source.url;video.load();video.muted=true;const p=video.play();if(p&&p.then)p.then(()=>{video.pause();try{video.currentTime=0}catch(e){}}).catch(()=>{message.style.display='block';message.innerHTML='<h2>'+iaEscape(title)+'</h2><p>Tap Play to start this movie after the JOYHUb introduction.</p>';});};
- trySource();clearTimeout(introTimer);introTimer=setTimeout(()=>{player.classList.add('playing');video.muted=false;const start=video.play();if(start&&start.catch)start.catch(()=>{message.style.display='block';message.innerHTML='<h2>'+iaEscape(title)+'</h2><p>Press Play to begin the movie.</p>';});},2500);
-}
-
-function renderHome(){main.innerHTML=homeMarkup;wireHomeFilters();loadArchiveMovies()}
-function wireHomeFilters(){
- 
- const genres=main.querySelectorAll('[data-home-genre]');
- genres.forEach(b=>b.addEventListener('click',()=>{genres.forEach(x=>x.classList.remove('active'));b.classList.add('active');const g=b.dataset.homeGenre;loadArchiveMovies(g);}));
-}
+function renderHome(){main.innerHTML='<div class="section-head"><h2>Recommended</h2><span class="meta">FEATURED</span></div><div class="catalogue-empty">Featured creator trailers and promoted titles will appear here.</div>';renderMovieCatalogue('ALL')}
+function wireHomeFilters(){renderMovieCatalogue('ALL')}
 function showPage(name){
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
  if(name==='Home'){renderHome();return}
@@ -137,5 +90,4 @@ function playJOYHUbSound(){try{const AudioCtx=window.AudioContext||window.webkit
 function preview(title){const player=document.querySelector('#joyhub-player');document.querySelector('#player-title').textContent=title;player.classList.remove('playing');player.classList.add('open');playJOYHUbSound();clearTimeout(introTimer);introTimer=setTimeout(()=>player.classList.add('playing'),2500)}
 function closePlayer(){const player=document.querySelector('#joyhub-player');const video=document.querySelector('#archive-video');video.pause();video.removeAttribute('src');video.load();video.style.display='none';document.querySelector('#player-message').style.display='block';player.classList.remove('open','playing');clearTimeout(introTimer)}
 wireHomeFilters();
-loadArchiveMovies();
 </script></body></html>
