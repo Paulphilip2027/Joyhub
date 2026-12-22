@@ -22,6 +22,7 @@ button,input{font:inherit}button{cursor:pointer}.app{max-width:1100px;margin:aut
 <article class="content-card" data-kind="Books" data-genre="Personal growth" data-tags="Books"><div class="poster book">📖<small>PROMOTED E-BOOK</small></div><div class="card-info"><span class="meta">E-book · Personal growth</span><h3>The Courage to Begin</h3><p>A practical guide to taking your next step.</p><div class="card-bottom"><span class="price">₦500 to unlock</span><button class="locked" onclick="preview('The Courage to Begin')">Read preview</button></div></div></article>
 <article class="content-card" data-kind="Documentaries" data-genre="Africa" data-tags="Documentaries"><div class="poster doc">🌍<small>PROMOTED DOCUMENTARY</small></div><div class="card-info"><span class="meta">Documentary · Africa</span><h3>Our Living Heritage</h3><p>Meet the people preserving stories and traditions.</p><div class="card-bottom"><span class="free">Free preview</span><button class="locked" onclick="preview('Our Living Heritage')">▶ Watch trailer</button></div></div></article>
 </div>
+<div class="section-head"><h2>Free movies from YouTube</h2><span class="meta">CREATIVE COMMONS · EMBEDDABLE</span></div><div id="youtube-status" class="notice">Checking for eligible full-length movies…</div><div class="feed regular-feed" id="youtube-regular" aria-live="polite"></div>
 <div class="section-head"><h2>More movies to discover</h2><span class="meta">KEEP DISCOVERING</span></div>
 <div id="archive-status" class="notice">Connecting to the Internet Archive catalogue…</div>
 <div class="feed regular-feed" id="home-regular" aria-live="polite"></div>
@@ -119,6 +120,28 @@ async function loadArchiveMovies(selectedGenre='ALL',append=false){
   if(token===archiveLoadToken)status.textContent='The catalogue could not load more films. Check your connection and try again.';
  }finally{archiveLoading=false;}
 }
+async function loadYouTubeMovies(genre='ALL'){
+ const status=document.querySelector('#youtube-status'),feed=document.querySelector('#youtube-regular');
+ if(!status||!feed)return;
+ status.textContent='Searching YouTube for eligible full-length movies…';feed.innerHTML='';
+ try{
+  const r=await fetch('/api/youtube-movies?genre='+encodeURIComponent(genre));
+  const data=await r.json();if(!r.ok)throw new Error(data.error||'YouTube search failed');
+  const items=data.items||[];
+  if(!items.length){status.textContent='No eligible full-length Creative Commons movies were found for this category yet.';return;}
+  feed.innerHTML=items.map(x=>'<article class="content-card image-only youtube-card"><button class="poster movie archive-poster" data-youtube-id="'+iaEscape(x.id)+'" data-youtube-title="'+iaEscape(x.title)+'" style="border:0;padding:0;width:100%;cursor:pointer" aria-label="Play '+iaEscape(x.title)+'"><img src="'+iaEscape(x.thumbnail)+'" loading="lazy" alt="'+iaEscape(x.title)+'"><small>YOUTUBE · '+Math.round(x.minutes)+' MIN</small></button><div class="card-info"><span class="meta">CREATIVE COMMONS · YOUTUBE</span><h3>'+iaEscape(x.title)+'</h3><p>'+iaEscape(x.channel||'YouTube creator')+'</p></div></article>').join('');
+  feed.querySelectorAll('[data-youtube-id]').forEach(b=>b.addEventListener('click',()=>playYouTubeMovie(b.dataset.youtubeId,b.dataset.youtubeTitle)));
+  status.textContent='Showing '+items.length+' eligible long-form results. YouTube availability and rights remain subject to each uploader’s licence.';
+ }catch(e){status.textContent='YouTube catalogue could not load. Check that the YOUTUBE_API_KEY secret is saved and the Pages Function is deployed.';}
+}
+function playYouTubeMovie(id,title){
+ const player=document.querySelector('#joyhub-player'),video=document.querySelector('#archive-video'),message=document.querySelector('#player-message');
+ video.pause();video.style.display='none';video.removeAttribute('src');
+ let frame=document.querySelector('#youtube-player-frame');
+ if(!frame){frame=document.createElement('iframe');frame.id='youtube-player-frame';frame.title='YouTube movie player';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;frame.style.cssText='width:100%;height:100%;min-height:220px;border:0;background:#000';document.querySelector('#movie-stage').appendChild(frame);}
+ document.querySelector('#player-title').textContent=title;message.style.display='none';frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';frame.style.display='block';
+ player.classList.remove('playing');player.classList.add('open');playJOYHUbSound();clearTimeout(introTimer);introTimer=setTimeout(()=>player.classList.add('playing'),2500);
+}
 function loadMoreArchiveMovies(){
  if(archiveHasMore&&!archiveLoading&&document.querySelector('#home-regular'))loadArchiveMovies(archiveGenre,true);
 }
@@ -137,11 +160,11 @@ function playArchiveMovie(id,sources,title){
  trySource();clearTimeout(introTimer);introTimer=setTimeout(()=>{player.classList.add('playing');video.muted=false;const start=video.play();if(start&&start.catch)start.catch(()=>{message.style.display='block';message.innerHTML='<h2>'+iaEscape(title)+'</h2><p>Press Play to begin the movie.</p>';});},2500);
 }
 
-function renderHome(){main.innerHTML=homeMarkup;wireHomeFilters();loadArchiveMovies()}
+function renderHome(){main.innerHTML=homeMarkup;wireHomeFilters();loadArchiveMovies();loadYouTubeMovies('ALL')}
 function wireHomeFilters(){
  
  const genres=main.querySelectorAll('[data-home-genre]');
- genres.forEach(b=>b.addEventListener('click',()=>{genres.forEach(x=>x.classList.remove('active'));b.classList.add('active');const g=b.dataset.homeGenre;loadArchiveMovies(g);}));
+ genres.forEach(b=>b.addEventListener('click',()=>{genres.forEach(x=>x.classList.remove('active'));b.classList.add('active');const g=b.dataset.homeGenre;loadArchiveMovies(g);loadYouTubeMovies(g);}));
 }
 function showPage(name){
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
@@ -164,7 +187,7 @@ document.querySelector('#search').addEventListener('input',e=>{const q=e.target.
 let introTimer=null;
 function playJOYHUbSound(){try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;const ctx=new AudioCtx();if(ctx.state==='suspended')ctx.resume();[392,493.88,587.33,783.99].forEach((frequency,index)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime+.04+index*.17;osc.type='sine';osc.frequency.setValueAtTime(frequency,t);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.035,t+.16);gain.gain.exponentialRampToValueAtTime(.0001,t+1.65);osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+1.72)});setTimeout(()=>ctx.close(),2600)}catch(error){}}
 function preview(title){const player=document.querySelector('#joyhub-player');document.querySelector('#player-title').textContent=title;player.classList.remove('playing');player.classList.add('open');playJOYHUbSound();clearTimeout(introTimer);introTimer=setTimeout(()=>player.classList.add('playing'),2500)}
-function closePlayer(){const player=document.querySelector('#joyhub-player');const video=document.querySelector('#archive-video');video.pause();video.removeAttribute('src');video.load();video.style.display='none';document.querySelector('#player-message').style.display='block';player.classList.remove('open','playing');clearTimeout(introTimer)}
+function closePlayer(){const player=document.querySelector('#joyhub-player');const frame=document.querySelector('#youtube-player-frame');if(frame){frame.src='about:blank';frame.style.display='none'}const video=document.querySelector('#archive-video');video.pause();video.removeAttribute('src');video.load();video.style.display='none';document.querySelector('#player-message').style.display='block';player.classList.remove('open','playing');clearTimeout(introTimer)}
 wireHomeFilters();
 loadArchiveMovies();
 </script></body></html>
