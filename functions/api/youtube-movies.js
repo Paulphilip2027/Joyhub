@@ -27,8 +27,8 @@ export async function onRequestGet({ request, env }) {
   const base = new URL("https://www.googleapis.com/youtube/v3/search");
   const candidates = [];
   let pageToken = "";
-  // Search up to five pages (250 candidates) so the catalogue can grow beyond one 25-result page.
-  for (let page = 0; page < 5; page++) {
+  // Search up to eight pages (400 candidates) so the catalogue can grow beyond one 25-result page.
+  for (let page = 0; page < 8; page++) {
     const params = new URLSearchParams({
       part: "snippet", type: "video", maxResults: "50", q,
       videoLicense: "creativeCommon", videoEmbeddable: "true",
@@ -64,5 +64,5 @@ export async function onRequestGet({ request, env }) {
       if (thumbnail) items.push({ id, title: sn.title || "Untitled movie", channel: sn.channelTitle || "", thumbnail, minutes: Math.round(seconds / 60) });
     }
   }
-  return Response.json({ items }, { headers: { "Cache-Control": "public, max-age=1800" } });
+  return Response.json({ items }, { headers: { "Cache-Control": "public, max-age=3600" } });
 }
