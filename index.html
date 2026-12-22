@@ -96,27 +96,38 @@ async function loadArchiveMovies(selectedGenre='ALL',append=false){
  status.textContent=append?'Loading more movies…':'Searching the '+selectedGenre.toLowerCase()+' catalogue…';
  try{
   const term=genreTerms[archiveGenre];
-  const q=term?'mediatype:movies AND (subject:"'+term+'" OR title:"'+term+'" OR description:"'+term+'") AND licenseurl:*':'mediatype:movies AND licenseurl:*';
-  const params=new URLSearchParams({q,output:'json',rows:'40',page:String(archivePage),'sort[]':'downloads desc'});
-  ['identifier','title','description','year','creator','licenseurl','subject','downloads'].forEach(f=>params.append('fl[]',f));
+  // Search larger film-focused collections instead of the entire mixed movie/video archive.
+  const collections='(collection:feature_films OR collection:moviesandfilms)';
+  const genreClause=term?' AND (subject:"'+term+'" OR title:"'+term+'" OR description:"'+term+'")':'';
+  const q='mediatype:movies AND '+collections+' AND licenseurl:*'+genreClause;
+  const pageSize=100;
+  const params=new URLSearchParams({q,output:'json',rows:String(pageSize),page:String(archivePage),'sort[]':'downloads desc'});
+  ['identifier','title','description','year','creator','licenseurl','subject','downloads','collection','runtime'].forEach(f=>params.append('fl[]',f));
   const response=await fetch(IA_SEARCH+'?'+params.toString(),{headers:{'Accept':'application/json'}});
   if(!response.ok)throw new Error('Archive search HTTP '+response.status);
   const data=await response.json();if(token!==archiveLoadToken)return;
   archiveTotal=Number(data.response&&data.response.numFound)||0;
   const docs=((data.response&&data.response.docs)||[]).filter(x=>x.identifier&&iaAllowed(x.licenseurl));
   const genreDocs=docs.filter(x=>archiveMatchesGenre(x,archiveGenre));
-  const enriched=(await Promise.all(genreDocs.map(enrichArchiveItem))).filter(Boolean);
+  // Enrich in small batches to avoid flooding Archive metadata servers.
+  const enriched=[];
+  for(let start=0;start<genreDocs.length;start+=10){
+   if(token!==archiveLoadToken)return;
+   const batch=await Promise.all(genreDocs.slice(start,start+10).map(enrichArchiveItem));
+   enriched.push(...batch.filter(Boolean));
+  }
   if(token!==archiveLoadToken)return;
-  const accepted=enriched;
+  const seen=new Set(archiveItems.map(x=>x.identifier));
+  const accepted=enriched.filter(x=>!seen.has(x.identifier));
   archiveItems=append?archiveItems.concat(accepted):accepted;
   if(accepted.length)feed.insertAdjacentHTML('beforeend',accepted.map(archiveCard).join(''));
   bindArchiveCards(feed);
   archivePage++;
-  archiveHasMore=(Number(data.response&&data.response.start||0)+((data.response&&data.response.docs)||[]).length)<archiveTotal && ((data.response&&data.response.docs)||[]).length===40;
+  archiveHasMore=(Number(data.response&&data.response.start||0)+((data.response&&data.response.docs)||[]).length)<archiveTotal && ((data.response&&data.response.docs)||[]).length===pageSize;
   if(!archiveItems.length&&!archiveHasMore){
    status.textContent='No matching films with both a recognised commercial-use licence and playable video were found in this search.';
   }else{
-   status.textContent='Showing '+archiveItems.length.toLocaleString()+' licence-checked, playable Internet Archive films in this genre. Scroll down to load more.';
+   status.textContent='Showing '+archiveItems.length.toLocaleString()+' playable films with reuse licences checked in this genre. '+(archiveHasMore?'Scroll down to load more.':'All matching results in these collections have been checked.');
   }
  }catch(err){
   if(token===archiveLoadToken)status.textContent='The catalogue could not load more films. Check your connection and try again.';
