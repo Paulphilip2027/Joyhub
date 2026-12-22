@@ -80,7 +80,7 @@ function bindArchiveCards(root){
 async function loadArchiveMovies(selectedGenre='ALL',append=false){
  const token=append?archiveLoadToken:++archiveLoadToken,status=document.querySelector('#archive-status'),feed=document.querySelector('#home-regular');
  if(!status||!feed)return;
- if(archiveLoading){if(!append)archivePendingGenre=selectedGenre;return;}
+ if(archiveLoading){if(!append){archivePendingGenre=selectedGenre;archiveLoadToken++;const pendingStatus=document.querySelector('#archive-status');if(pendingStatus)pendingStatus.textContent='Switching to '+selectedGenre.toLowerCase()+'…';}return;}
  if(!append){
   archiveGenre=selectedGenre;archivePage=1;archiveTotal=0;archiveHasMore=true;archiveItems=[];feed.innerHTML='';
  }
@@ -103,18 +103,16 @@ async function loadArchiveMovies(selectedGenre='ALL',append=false){
   const genreDocs=docs.filter(x=>archiveMatchesGenre(x,archiveGenre));
   const enriched=(await Promise.all(genreDocs.map(enrichArchiveItem))).filter(Boolean);
   if(token!==archiveLoadToken)return;
-  const archiveTarget=Math.max(0,2000-youtubeItemsCount);
-  const remaining=Math.max(0,archiveTarget-(append?archiveItems.length:0));
-  const accepted=enriched.slice(0,remaining);
+  const accepted=enriched;
   archiveItems=append?archiveItems.concat(accepted):accepted;
   if(accepted.length)feed.insertAdjacentHTML('beforeend',accepted.map(archiveCard).join(''));
   bindArchiveCards(feed);
   archivePage++;
-  archiveHasMore=archiveItems.length<Math.max(0,2000-youtubeItemsCount) && (Number(data.response&&data.response.start||0)+docs.length)<archiveTotal && (data.response&&data.response.docs||[]).length===40;
+  archiveHasMore=(Number(data.response&&data.response.start||0)+((data.response&&data.response.docs)||[]).length)<archiveTotal && ((data.response&&data.response.docs)||[]).length===40;
   if(!archiveItems.length&&!archiveHasMore){
    status.textContent='No matching films with both a recognised commercial-use licence and playable video were found in this search.';
   }else{
-   status.textContent='Showing '+(archiveItems.length+youtubeItemsCount).toLocaleString()+' of up to 2,000 playable movies. Scroll down to load more.';
+   status.textContent='Showing '+archiveItems.length.toLocaleString()+' licence-checked, playable Internet Archive films in this genre. Scroll down to load more.';
   }
  }catch(err){
   if(token===archiveLoadToken)status.textContent='The catalogue could not load more films. Check your connection and try again.';
@@ -167,7 +165,7 @@ function renderHome(){main.innerHTML=homeMarkup;wireHomeFilters();loadArchiveMov
 function wireHomeFilters(){
  
  const genres=main.querySelectorAll('[data-home-genre]');
- genres.forEach(b=>b.addEventListener('click',()=>{genres.forEach(x=>x.classList.remove('active'));b.classList.add('active');const g=b.dataset.homeGenre;loadArchiveMovies(g);loadYouTubeMovies(g);}));
+ genres.forEach(b=>b.addEventListener('click',()=>{genres.forEach(x=>x.classList.remove('active'));b.classList.add('active');const g=b.dataset.homeGenre;const archiveFeed=document.querySelector('#home-regular');if(archiveFeed)archiveFeed.innerHTML='';const archiveStatus=document.querySelector('#archive-status');if(archiveStatus)archiveStatus.textContent='Loading '+g.toLowerCase()+' movies…';loadArchiveMovies(g);loadYouTubeMovies(g);}));
 }
 function showPage(name){
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
