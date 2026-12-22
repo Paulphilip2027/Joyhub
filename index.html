@@ -184,4 +184,5 @@ function preview(title){const player=document.querySelector('#joyhub-player');do
 function closePlayer(){const player=document.querySelector('#joyhub-player');const frame=document.querySelector('#youtube-player-frame');if(frame){frame.src='about:blank';frame.style.display='none'}const video=document.querySelector('#archive-video');video.pause();video.removeAttribute('src');video.load();video.style.display='none';document.querySelector('#player-message').style.display='block';player.classList.remove('open','playing');clearTimeout(introTimer)}
 wireHomeFilters();
 loadArchiveMovies();
+loadYouTubeMovies('ALL');
 </script></body></html>
