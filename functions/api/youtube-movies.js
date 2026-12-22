@@ -1,4 +1,5 @@
 // JoyHub YouTube Creative Commons movie catalogue endpoint.
+// Keep this Pages Function included in deployments so the /api route is published.
 export async function onRequestGet({ request, env }) {
   const key = env.YOUTUBE_API_KEY;
   if (!key) return Response.json({ error: "YouTube API key is not configured." }, { status: 503 });
