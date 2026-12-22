@@ -78,9 +78,13 @@ function bindArchiveCards(root){
  });
 }
 async function loadArchiveMovies(selectedGenre='ALL',append=false){
- const token=append?archiveLoadToken:++archiveLoadToken,status=document.querySelector('#archive-status'),feed=document.querySelector('#home-regular');
+ const status=document.querySelector('#archive-status'),feed=document.querySelector('#home-regular');
  if(!status||!feed)return;
- if(archiveLoading){if(!append){archivePendingGenre=selectedGenre;archiveLoadToken++;const pendingStatus=document.querySelector('#archive-status');if(pendingStatus)pendingStatus.textContent='Switching to '+selectedGenre.toLowerCase()+'…';}return;}
+ if(archiveLoading){
+  if(!append){archivePendingGenre=selectedGenre;archiveLoadToken++;status.textContent='Switching to '+selectedGenre.toLowerCase()+'…';}
+  return;
+ }
+ const token=append?archiveLoadToken:++archiveLoadToken;
  if(!append){
   archiveGenre=selectedGenre;archivePage=1;archiveTotal=0;archiveHasMore=true;archiveItems=[];feed.innerHTML='';
  }
@@ -116,7 +120,13 @@ async function loadArchiveMovies(selectedGenre='ALL',append=false){
   }
  }catch(err){
   if(token===archiveLoadToken)status.textContent='The catalogue could not load more films. Check your connection and try again.';
- }finally{archiveLoading=false;if(archivePendingGenre){const next=archivePendingGenre;archivePendingGenre='';if(next!==archiveGenre)loadArchiveMovies(next);}}
+ }finally{
+  archiveLoading=false;
+  if(archivePendingGenre){
+   const next=archivePendingGenre;archivePendingGenre='';
+   if(next!==archiveGenre)loadArchiveMovies(next);
+  }
+ }
 }
 async function loadYouTubeMovies(genre='ALL'){
  const token=++youtubeLoadToken;
