@@ -24,10 +24,10 @@ button,input{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto
 <article class="content-card" data-kind="Documentaries" data-genre="Africa" data-tags="Documentaries"><div class="poster doc">🌍<small>PROMOTED DOCUMENTARY</small></div><div class="card-info"><span class="meta">Documentary · Africa</span><h3>Our Living Heritage</h3><p>Meet the people preserving stories and traditions.</p><div class="card-bottom"><span class="free">Free preview</span><button class="locked" onclick="preview('Our Living Heritage')">▶ Watch trailer</button></div></div></article>
 </div>
 <div class="section-head"><h2>More movies to discover</h2><span class="meta">KEEP DISCOVERING</span></div>
-<div class="feed regular-feed" id="home-regular">
-<article class="content-card image-only" data-kind="Movies" data-genre="Action" data-tags="Movies Action"><div class="poster movie">🎞<small>ACTION</small></div><div class="card-info"><span class="meta">Action · Movies</span><h3>The Last Mission</h3><p>Discover this title and more from JOYHUb creators.</p><div class="card-bottom"><span class="free">Explore title</span></div></div></article><article class="content-card image-only" data-kind="Movies" data-genre="Comedy" data-tags="Movies Comedy"><div class="poster movie">🎭<small>COMEDY</small></div><div class="card-info"><span class="meta">Comedy · Movies</span><h3>Laughing Matters</h3><p>Discover this title and more from JOYHUb creators.</p><div class="card-bottom"><span class="free">Explore title</span></div></div></article><article class="content-card image-only" data-kind="Movies" data-genre="Romance" data-tags="Movies Romance"><div class="poster movie">❤️<small>ROMANCE</small></div><div class="card-info"><span class="meta">Romance · Movies</span><h3>A Promise in June</h3><p>Discover this title and more from JOYHUb creators.</p><div class="card-bottom"><span class="free">Explore title</span></div></div></article><article class="content-card image-only" data-kind="Movies" data-genre="Thriller" data-tags="Movies Thriller"><div class="poster movie">🕵️<small>THRILLER</small></div><div class="card-info"><span class="meta">Thriller · Movies</span><h3>The Hidden Truth</h3><p>Discover this title and more from JOYHUb creators.</p><div class="card-bottom"><span class="free">Explore title</span></div></div></article><article class="content-card image-only" data-kind="Movies" data-genre="Sci-Fi" data-tags="Movies Sci-Fi"><div class="poster movie">🚀<small>SCI-FI</small></div><div class="card-info"><span class="meta">Sci-Fi · Movies</span><h3>Beyond the Stars</h3><p>Discover this title and more from JOYHUb creators.</p><div class="card-bottom"><span class="free">Explore title</span></div></div></article><article class="content-card image-only" data-kind="Movies" data-genre="Adventure" data-tags="Movies Adventure"><div class="poster movie">🌿<small>ADVENTURE</small></div><div class="card-info"><span class="meta">Adventure · Movies</span><h3>Wild Frontier</h3><p>Discover this title and more from JOYHUb creators.</p><div class="card-bottom"><span class="free">Explore title</span></div></div></article>
-</div>
-<div class="notice">Promoted listings show trailers or previews first. The regular discovery feed uses cover images only, just like a scrolling entertainment feed. Sample titles are demonstrations until the catalogue is connected.</div>
+<div id="archive-status" class="notice">Connecting to the Internet Archive catalogue…</div>
+<div class="feed regular-feed" id="home-regular" aria-live="polite"></div>
+<div class="notice">Movie listings are fetched from Internet Archive. JoyHub only displays items with a recognised licence that permits commercial reuse. Open the Archive item page to review its licence, details and available playback options.</div>
+<div class="notice">Promoted listings show trailers or previews first. Regular movie listings use real Internet Archive cover images and open the original Archive item page.</div>
 </main></div>
 <div class="player-overlay" id="joyhub-player" role="dialog" aria-modal="true" aria-label="JOYHUb movie player"><button class="player-close" onclick="closePlayer()">Close ✕</button><div class="intro-stage" id="joyhub-intro"><div class="joyhub-3d">JOYHUb</div><div class="intro-caption">Stories begin here</div></div><div class="movie-stage"><div class="movie-watermark">JOYHUb</div><div><h2 id="player-title">JOYHUb movie</h2><p>This is the branded playback preview. The actual movie will play here once its licensed video source is connected.</p></div></div></div>
 <nav class="bottom" aria-label="Main navigation">
@@ -43,7 +43,47 @@ Documentaries:{heading:'Documentaries',sub:'Real people. Real places. Powerful s
 Short:{heading:'Short videos',sub:'Quick moments and creator clips.',genres:['ALL SHORTS','COMEDY','MUSIC','DANCE','SPORTS','LIFESTYLE','EDUCATION','OTHERS'],kind:'Short',promoted:[['movie','▶','Comedy','A Little Laugh','Short · Promoted']],items:[['movie','🎬','Comedy','Funny Moments'],['movie','💃','Dance','Move With Me'],['movie','⚽','Sports','Skills in Seconds']]}
 };
 function card(item,promoted,kind){const [type,emoji,genre,title,meta]=item;return '<article class="content-card '+(promoted?'':'image-only')+'" data-kind="'+kind+'" data-genre="'+genre+'" data-tags="'+kind+' '+genre+'"><div class="poster '+type+'">'+emoji+'<small>'+(promoted?'PROMOTED · PREVIEW':genre.toUpperCase())+'</small></div><div class="card-info"><span class="meta">'+(meta||genre+' · '+kind)+'</span><h3>'+title+'</h3><p>'+(promoted?'A featured creator preview. Explore the full listing on JOYHUb.':'Discover this title from JOYHUb creators.')+'</p><div class="card-bottom">'+(promoted?'<span class="free">Preview</span><button class="locked" onclick="preview(\''+title+'\')">▶ Preview</button>':'<span class="free">Explore title</span>')+'</div></div></article>'}
-function renderHome(){main.innerHTML=homeMarkup;wireHomeFilters()}
+
+const IA_SEARCH='https://archive.org/advancedsearch.php';
+const IA_ALLOWED_LICENSES=['creativecommons.org/licenses/by/','creativecommons.org/licenses/by-sa/','creativecommons.org/licenses/by-nd/','creativecommons.org/publicdomain/mark/'];
+let archiveLoadToken=0;
+function iaText(v){return Array.isArray(v)?v.join(', '):(v==null?'':String(v))}
+function iaEscape(v){return iaText(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function iaAllowed(url){const u=iaText(url).toLowerCase();return IA_ALLOWED_LICENSES.some(x=>u.includes(x))}
+function iaGenre(item){const t=(iaText(item.title)+' '+iaText(item.subject)).toLowerCase();if(/horror/.test(t))return'HORROR';if(/comedy|humou?r/.test(t))return'COMEDY';if(/romance|love story/.test(t))return'ROMANCE';if(/thriller|suspense/.test(t))return'THRILLER';if(/science fiction|sci-fi|space/.test(t))return'SCI-FI';if(/western|cowboy/.test(t))return'WESTERN';if(/war|military/.test(t))return'WAR';if(/crime|detective/.test(t))return'CRIME';if(/animation|animated|cartoon/.test(t))return'ANIMATION';if(/adventure/.test(t))return'ADVENTURE';if(/fantasy/.test(t))return'FANTASY';if(/documentary|history|nature|science/.test(t))return'DOCUMENTARY';if(/action/.test(t))return'ACTION';if(/drama/.test(t))return'DRAMA';return'OTHER'}
+function archiveCard(item){
+ const id=iaEscape(item.identifier),title=iaEscape(item.title||item.identifier),genre=iaGenre(item),year=iaEscape(item.year||'Year not listed'),creator=iaEscape(item.creator||'Creator not listed'),license=iaEscape(item.licenseurl||'Licence details on Archive');
+ const desc=iaEscape((iaText(item.description)||'Open the original Internet Archive item page for its description and playback options.').replace(/<[^>]*>/g,' ').slice(0,145));
+ const image='https://archive.org/services/img/'+encodeURIComponent(item.identifier);
+ return '<article class="content-card image-only archive-card" data-kind="Movies" data-genre="'+genre+'" data-tags="Movies '+genre+' Internet Archive"><a class="poster movie archive-poster" href="https://archive.org/details/'+encodeURIComponent(item.identifier)+'" target="_blank" rel="noopener" aria-label="Open '+title+' on Internet Archive"><img src="'+image+'" loading="lazy" alt="'+title+' poster" onerror="this.style.display=\'none\'"><small>INTERNET ARCHIVE</small></a><div class="card-info"><span class="meta">'+genre+' · '+year+' · '+creator+'</span><h3><a href="https://archive.org/details/'+encodeURIComponent(item.identifier)+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">'+title+'</a></h3><p>'+desc+'</p><div class="card-bottom"><span class="free">Licence: '+license+'</span></div></div></article>';
+}
+async function loadArchiveMovies(){
+ const token=++archiveLoadToken,status=document.querySelector('#archive-status'),feed=document.querySelector('#home-regular');
+ if(!status||!feed)return;
+ status.textContent='Loading real movie listings from Internet Archive…';
+ feed.innerHTML='';
+ try{
+  const params=new URLSearchParams({q:'mediatype:movies AND licenseurl:*',output:'json',rows:'100',page:'1','sort[]':'downloads desc'});
+  ['identifier','title','description','year','creator','licenseurl','subject','downloads'].forEach(f=>params.append('fl[]',f));
+  const response=await fetch(IA_SEARCH+'?'+params.toString(),{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('Archive search returned HTTP '+response.status);
+  const data=await response.json();
+  if(token!==archiveLoadToken)return;
+  const docs=(data.response&&data.response.docs)||[];
+  const approved=docs.filter(x=>x.identifier&&iaAllowed(x.licenseurl));
+  if(!approved.length){status.textContent='The Archive search returned no items with a recognised commercial-use licence. Try again later; JoyHub will not label unknown-licence films as reusable.';return}
+  feed.innerHTML=approved.map(archiveCard).join('');
+  status.textContent='Showing '+approved.length+' Internet Archive movie listings with recognised commercial-use licences. Check each item page for its exact terms and attribution requirements.';
+  const active=document.querySelector('[data-home-genre].active');
+  const g=active?active.dataset.homeGenre:'ALL';
+  feed.querySelectorAll('.content-card').forEach(x=>x.classList.toggle('hidden',g!=='ALL'&&x.dataset.genre!==g));
+ }catch(err){
+  if(token!==archiveLoadToken)return;
+  status.textContent='The Internet Archive catalogue could not load right now. Check your connection and refresh. You can still browse Archive movies directly at archive.org/details/movies.';
+ }
+}
+
+function renderHome(){main.innerHTML=homeMarkup;wireHomeFilters();loadArchiveMovies()}
 function wireHomeFilters(){
  
  const genres=main.querySelectorAll('[data-home-genre]');
@@ -72,4 +112,5 @@ function playJOYHUbSound(){try{const AudioCtx=window.AudioContext||window.webkit
 function preview(title){const player=document.querySelector('#joyhub-player');document.querySelector('#player-title').textContent=title;player.classList.remove('playing');player.classList.add('open');playJOYHUbSound();clearTimeout(introTimer);introTimer=setTimeout(()=>player.classList.add('playing'),2500)}
 function closePlayer(){const player=document.querySelector('#joyhub-player');player.classList.remove('open','playing');clearTimeout(introTimer)}
 wireHomeFilters();
+loadArchiveMovies();
 </script></body></html>
