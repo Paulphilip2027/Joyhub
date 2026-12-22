@@ -104,8 +104,8 @@ function playArchiveMovie(id,sources,title){
  player.classList.remove('playing');player.classList.add('open');playJOYHUbSound();
  const candidates=(sources||[]).filter(x=>x&&x.url);let index=0;
  const showFailure=()=>{message.style.display='block';message.innerHTML='<h2>'+iaEscape(title)+'</h2><p>This video could not be played in this browser. Please try another movie.</p>';};
- const trySource=()=>{if(index>=candidates.length){showFailure();return;}const source=candidates[index++];video.onerror=()=>trySource();video.src=source.url;video.load();video.muted=true;const p=video.play();if(p&&p.catch)p.catch(()=>{message.style.display='block';message.innerHTML='<h2>'+iaEscape(title)+'</h2><p>Tap Play to start this movie after the JOYHUb introduction.</p>';});};
- trySource();clearTimeout(introTimer);introTimer=setTimeout(()=>{player.classList.add('playing');video.muted=false;},2500);
+ const trySource=()=>{if(index>=candidates.length){showFailure();return;}const source=candidates[index++];video.onerror=()=>trySource();video.src=source.url;video.load();video.muted=true;const p=video.play();if(p&&p.then)p.then(()=>{video.pause();try{video.currentTime=0}catch(e){}}).catch(()=>{message.style.display='block';message.innerHTML='<h2>'+iaEscape(title)+'</h2><p>Tap Play to start this movie after the JOYHUb introduction.</p>';});};
+ trySource();clearTimeout(introTimer);introTimer=setTimeout(()=>{player.classList.add('playing');video.muted=false;const start=video.play();if(start&&start.catch)start.catch(()=>{message.style.display='block';message.innerHTML='<h2>'+iaEscape(title)+'</h2><p>Press Play to begin the movie.</p>';});},2500);
 }
 
 function renderHome(){main.innerHTML=homeMarkup;wireHomeFilters();loadArchiveMovies()}
