@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4fff7"><title>JOYHUb — Find your next favourite</title>
 <style>
-:root{--bg:#f4fff7;--surface:#fff;--ink:#17251e;--muted:#718078;--green:#c9f4d7;--green2:#8de0ad;--purple:#7544a8;--purple-soft:#f0e7fb;--line:#e4eee7;--shadow:0 8px 28px #254b3210}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}body.dark{--bg:#111a16;--surface:#1b2821;--ink:#f0f8f2;--muted:#a1b2a7;--green:#254a35;--green2:#397d55;--purple:#c49be9;--purple-soft:#352642;--line:#304238;--shadow:0 8px 28px #0003}
+:root{--bg:#101014;--surface:#1b1a22;--ink:#f4f1fa;--muted:#aaa4b5;--green:#34283f;--green2:#7041a6;--purple:#a879df;--purple-soft:#30243d;--line:#342f3d;--shadow:0 8px 28px #0005}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}body.dark{--bg:#09090d;--surface:#17151d;--ink:#f4f1fa;--muted:#aaa4b5;--green:#34283f;--green2:#7041a6;--purple:#b98ce8;--purple-soft:#30243d;--line:#302a38;--shadow:0 8px 28px #0006}
 button,input{font:inherit}button{cursor:pointer}.app{max-width:1100px;margin:auto;min-height:100vh;padding-bottom:90px}.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);padding:14px 16px 10px;border-bottom:1px solid var(--line)}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:9px;font-weight:850;font-size:23px;letter-spacing:-1px}.logo{width:36px;height:36px;border-radius:13px;background:linear-gradient(145deg,var(--green2),#b99ae5);display:grid;place-items:center;color:#25372b;font-size:20px}.actions{display:flex;gap:8px}.round{border:1px solid var(--line);background:var(--surface);color:var(--ink);width:39px;height:39px;border-radius:50%;font-size:18px}.search{margin-top:13px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:0 13px}.search input{border:0;outline:0;background:transparent;color:var(--ink);height:43px;width:100%}.main{padding:12px 0}.welcome{display:flex;align-items:end;justify-content:space-between;margin:4px 0 14px}.eyebrow{color:var(--purple);font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.welcome h1{font-size:25px;letter-spacing:-.8px;margin:3px 0}.welcome p{margin:0;color:var(--muted);font-size:13px}.chips{display:flex;gap:8px;overflow:auto;padding:2px 0 15px;scrollbar-width:none}.chip{white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:8px 14px;border-radius:30px;font-size:12px}.chip.active{background:var(--purple-soft);color:var(--purple);border-color:transparent;font-weight:750}.section-head{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px}.section-head h2{font-size:18px;margin:0;letter-spacing:-.4px}.see{border:0;background:none;color:var(--purple);font-size:12px;font-weight:750}.hero{position:relative;overflow:hidden;border-radius:22px;min-height:230px;background:linear-gradient(115deg,#263e32,#6e4b8c);color:white;padding:22px;display:flex;align-items:end;box-shadow:var(--shadow)}.hero:before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;right:-35px;top:-65px;background:radial-gradient(circle at 35% 35%,#d8f2c9,#a78bc7 45%,#55446b 72%);opacity:.9}.hero:after{content:"▶";position:absolute;right:25px;top:88px;width:48px;height:48px;border-radius:50%;background:#ffffffdd;color:#60437b;display:grid;place-items:center;padding-left:3px}.hero-copy{position:relative;z-index:1;max-width:75%}.tag{display:inline-block;background:#ffffff28;border:1px solid #ffffff4a;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:800;letter-spacing:.6px}.hero h2{font-size:25px;line-height:1.08;margin:11px 0 6px;letter-spacing:-.7px}.hero p{font-size:12px;color:#e7e0ec;margin:0 0 13px}.cta{background:#d9f6df;color:#233b2b;border:0;border-radius:22px;padding:9px 14px;font-weight:800;font-size:12px}.feed{display:grid;gap:13px}.image-only .poster{height:150px}.image-only{grid-template-columns:116px 1fr}.image-only .card-bottom{display:none}.promoted-feed{margin-bottom:22px;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.promoted-feed .content-card{display:flex;flex-direction:column;gap:0;padding:7px;min-width:0}.promoted-feed .poster{height:105px;min-height:105px}.promoted-feed .card-info{padding:8px 3px 3px}.promoted-feed .card-info h3{font-size:13px}.promoted-feed .card-info p{font-size:10px}.promoted-feed .card-bottom{flex-wrap:wrap}.regular-feed .content-card{display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;border-radius:0;border-left:0;border-right:0;box-shadow:none}.regular-feed .poster{width:100%;height:auto;aspect-ratio:16/9;border-radius:0; font-size:52px}.regular-feed .card-info{padding:12px 16px}.archive-poster{display:block;background:#25372b;position:relative}.archive-poster img{display:block;width:100%;height:100%;object-fit:cover}.archive-poster:after{content:'▶';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:40px;text-shadow:0 2px 12px #000;background:linear-gradient(0deg,#0005,transparent 45%);pointer-events:none}.archive-poster small{position:absolute;bottom:7px;left:7px;z-index:1}.regular-feed .card-info h3{font-size:17px}.regular-feed .card-info p{font-size:12px}.regular-feed .card-bottom{display:none}.content-card{display:grid;grid-template-columns:116px 1fr;gap:13px;background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:9px;box-shadow:var(--shadow)}.poster{height:116px;border-radius:12px;display:grid;place-items:center;font-size:34px;color:#fff;position:relative;overflow:hidden}.poster.movie{background:linear-gradient(145deg,#7b557e,#d99b81)}.poster.music{background:linear-gradient(145deg,#245d55,#a6d6a6)}.poster.book{background:linear-gradient(145deg,#6b5798,#c4a7e8)}.poster.doc{background:linear-gradient(145deg,#3d657b,#9fc6bd)}.poster small{position:absolute;bottom:7px;left:7px;background:#0008;padding:3px 6px;border-radius:8px;font-size:9px}.card-info{min-width:0;display:flex;flex-direction:column;justify-content:center}.meta{color:var(--purple);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}.card-info h3{font-size:15px;margin:4px 0 3px}.card-info p{font-size:11px;color:var(--muted);margin:0 0 8px}.card-bottom{display:flex;align-items:center;justify-content:space-between;gap:5px}.price{font-size:12px;font-weight:850}.locked{border:0;background:var(--purple-soft);color:var(--purple);border-radius:20px;padding:7px 11px;font-size:10px;font-weight:800}.free{font-size:10px;color:#23834c;font-weight:800}.page-title{font-size:24px;margin:8px 0}.empty-note{background:var(--surface);border:1px dashed var(--line);padding:24px;border-radius:18px;color:var(--muted);text-align:center}.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,760px);z-index:8;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #193b2510}.nav{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;min-width:40px}.nav .ico{font-size:19px;line-height:1.2}.nav.active{color:var(--purple);font-weight:850}.nav.short .ico{background:var(--purple);color:white;width:36px;height:36px;border-radius:13px;display:grid;place-items:center;margin-top:-16px;box-shadow:0 4px 12px #7544a844}.hidden{display:none!important}.notice{background:var(--purple-soft);color:var(--purple);padding:12px 14px;border-radius:14px;font-size:12px;margin-top:12px}
 
 /* JOYHUb cinematic identity */
@@ -46,7 +46,7 @@ function card(item,promoted,kind){const [type,emoji,genre,title,meta]=item;retur
 
 const IA_SEARCH='https://archive.org/advancedsearch.php';
 const IA_ALLOWED_LICENSES=['creativecommons.org/licenses/by/','creativecommons.org/licenses/by-sa/','creativecommons.org/licenses/by-nd/','creativecommons.org/publicdomain/mark/'];
-let archiveLoadToken=0,archiveItems=[];
+let archiveLoadToken=0,archiveItems=[],archivePage=1,archiveTotal=0,archiveHasMore=false,archiveLoading=false,archiveGenre='ALL',archiveQuery='';
 const genreTerms={NOLLYWOOD:'Nollywood',BOLLYWOOD:'Bollywood',ACTION:'action',COMEDY:'comedy',DRAMA:'drama',THRILLER:'thriller',ROMANCE:'romance',HORROR:'horror',ADVENTURE:'adventure',FANTASY:'fantasy','SCI-FI':'science fiction',CRIME:'crime',ANIMATION:'animation',FAMILY:'family',WAR:'war',WESTERN:'western',DOCUMENTARY:'documentary'};
 function iaText(v){return Array.isArray(v)?v.join(', '):(v==null?'':String(v))}
 function iaEscape(v){return iaText(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -68,36 +68,65 @@ async function enrichArchiveItem(item){
  try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(item.identifier));if(!r.ok)return null;const m=await r.json();if(!iaAllowed(m.metadata&&m.metadata.licenseurl))return null;const files=playableFiles(m.files);if(!files.length)return null;return {...item,poster:bestPoster(m.files,item.identifier),videos:files.slice(0,4).map(file=>({url:iaFileUrl(item.identifier,file.name),type:/\.webm$/i.test(file.name)?'video/webm':'video/mp4'})),licenseurl:m.metadata.licenseurl};}catch(e){return null}
 }
 function archiveCard(item){
- const id=iaEscape(item.identifier),title=iaEscape(item.title||item.identifier),genre=iaGenre(item),year=iaEscape(item.year||'Year not listed'),creator=iaEscape(item.creator||'Archive contributor'),sources=iaEscape(JSON.stringify(item.videos||[]));
+ const id=iaEscape(item.identifier),title=iaEscape(item.title||item.identifier),genre=iaGenre(item),year=iaEscape(item.year||'Year not listed'),sources=iaEscape(JSON.stringify(item.videos||[]));
  const desc=iaEscape((iaText(item.description)||'A film from the Internet Archive catalogue.').replace(/<[^>]*>/g,' ').slice(0,145));
- return '<article class="content-card image-only archive-card" data-kind="Movies" data-genre="'+genre+'" data-tags="Movies '+genre+' Internet Archive"><button class="poster movie archive-poster" data-id="'+id+'" data-sources="'+sources+'" data-title="'+title+'" style="border:0;padding:0;width:100%;cursor:pointer" aria-label="Play '+title+' inside JoyHub"><img src="'+iaEscape(item.poster)+'" loading="lazy" alt="'+title+' poster"><small>'+genre+'</small></button><div class="card-info"><span class="meta">'+genre+' · '+year+' · '+creator+'</span><h3>'+title+'</h3><p>'+desc+'</p><div class="card-bottom"><span class="free">Available to stream</span></div></div></article>';
+ return '<article class="content-card image-only archive-card" data-kind="Movies" data-genre="'+genre+'" data-tags="Movies '+genre+' Internet Archive"><button class="poster movie archive-poster" data-id="'+id+'" data-sources="'+sources+'" data-title="'+title+'" style="border:0;padding:0;width:100%;cursor:pointer" aria-label="Play '+title+' inside JoyHub"><img src="'+iaEscape(item.poster)+'" loading="lazy" alt="'+title+' official Archive artwork"><small>'+genre+'</small></button><div class="card-info"><span class="meta">'+genre+' · '+year+'</span><h3>'+title+'</h3><p>'+desc+'</p><div class="card-bottom"><span class="free">JOYHUb · Archive catalogue</span></div></div></article>';
 }
-async function loadArchiveMovies(selectedGenre='ALL'){
- const token=++archiveLoadToken,status=document.querySelector('#archive-status'),feed=document.querySelector('#home-regular');
- if(!status||!feed)return;
- status.textContent=selectedGenre==='ALL'?'Loading licensed movies with playable video files…':'Finding '+selectedGenre.toLowerCase()+' movies…';
- feed.innerHTML='';
+function bindArchiveCards(root){
+ root.querySelectorAll('.archive-poster:not([data-bound])').forEach(button=>{
+  button.dataset.bound='1';
+  button.addEventListener('click',()=>playArchiveMovie(button.dataset.id,JSON.parse(button.dataset.sources||'[]'),button.dataset.title));
+  const img=button.querySelector('img');
+  if(img)img.addEventListener('error',()=>{img.onerror=null;img.src='https://archive.org/services/img/'+encodeURIComponent(button.dataset.id)});
+ });
+}
+async function loadArchiveMovies(selectedGenre='ALL',append=false){
+ const token=append?archiveLoadToken:++archiveLoadToken,status=document.querySelector('#archive-status'),feed=document.querySelector('#home-regular');
+ if(!status||!feed||archiveLoading)return;
+ if(!append){
+  archiveGenre=selectedGenre;archivePage=1;archiveTotal=0;archiveHasMore=true;archiveItems=[];feed.innerHTML='';
+ }
+ if(selectedGenre==='CHANNELS'){
+  archiveHasMore=false;status.textContent='Creator channels will appear here when creator publishing is connected.';
+  feed.innerHTML='<div class="empty-note">Movies published by independent JoyHub creators will show their own channel profiles here.</div>';return;
+ }
+ archiveLoading=true;
+ status.textContent=append?'Loading more movies…':'Searching the '+selectedGenre.toLowerCase()+' catalogue…';
  try{
-  if(selectedGenre==='CHANNELS'){status.textContent='Creator movie channels will appear here as soon as channel publishing is connected.';feed.innerHTML='<div class="empty-note">Discover movies from JOYHUb creator channels here. Channel listings are being connected.</div>';return;}
-  const term=genreTerms[selectedGenre];
+  const term=genreTerms[archiveGenre];
   const q=term?'mediatype:movies AND (subject:"'+term+'" OR title:"'+term+'" OR description:"'+term+'") AND licenseurl:*':'mediatype:movies AND licenseurl:*';
-  const params=new URLSearchParams({q,output:'json',rows:'100',page:'1','sort[]':'downloads desc'});
+  const params=new URLSearchParams({q,output:'json',rows:'40',page:String(archivePage),'sort[]':'downloads desc'});
   ['identifier','title','description','year','creator','licenseurl','subject','downloads'].forEach(f=>params.append('fl[]',f));
   const response=await fetch(IA_SEARCH+'?'+params.toString(),{headers:{'Accept':'application/json'}});
   if(!response.ok)throw new Error('Archive search HTTP '+response.status);
   const data=await response.json();if(token!==archiveLoadToken)return;
-  let docs=((data.response&&data.response.docs)||[]).filter(x=>x.identifier&&iaAllowed(x.licenseurl));
-  if(selectedGenre!=='ALL')docs=docs.filter(x=>iaGenre(x)===selectedGenre);
-  const enriched=(await Promise.all(docs.slice(0,35).map(enrichArchiveItem))).filter(Boolean);
+  archiveTotal=Number(data.response&&data.response.numFound)||0;
+  const docs=((data.response&&data.response.docs)||[]).filter(x=>x.identifier&&iaAllowed(x.licenseurl));
+  const genreDocs=archiveGenre==='ALL'?docs:docs.filter(x=>iaGenre(x)===archiveGenre);
+  const enriched=(await Promise.all(genreDocs.map(enrichArchiveItem))).filter(Boolean);
   if(token!==archiveLoadToken)return;
-  archiveItems=enriched;
-  if(!enriched.length){status.textContent='No matching '+(selectedGenre==='ALL'?'licensed, playable':'licensed, playable '+selectedGenre.toLowerCase())+' movies were found in this Archive search. Try another category.';return}
-  feed.innerHTML=enriched.map(archiveCard).join('');
-  feed.querySelectorAll('.archive-poster').forEach(button=>button.addEventListener('click',()=>playArchiveMovie(button.dataset.id,JSON.parse(button.dataset.sources||'[]'),button.dataset.title)));
-  feed.querySelectorAll('.archive-poster').forEach(button=>{const img=button.querySelector('img');img.addEventListener('error',()=>{img.onerror=null;img.src='https://archive.org/services/img/'+encodeURIComponent(button.dataset.id)})});
-  status.textContent='Showing '+enriched.length+' movies with recognised commercial-use licences and playable video files. Playback opens inside JoyHub.';
- }catch(err){if(token!==archiveLoadToken)return;status.textContent='Could not load this movie category. Please check your connection and try again.'}
+  archiveItems=append?archiveItems.concat(enriched):enriched;
+  if(enriched.length)feed.insertAdjacentHTML('beforeend',enriched.map(archiveCard).join(''));
+  bindArchiveCards(feed);
+  archivePage++;
+  archiveHasMore=(Number(data.response&&data.response.start||0)+docs.length)<archiveTotal && (data.response&&data.response.docs||[]).length===40;
+  if(!archiveItems.length&&!archiveHasMore){
+   status.textContent='No matching films with both a recognised commercial-use licence and playable video were found in this search.';
+  }else{
+   status.textContent='Showing '+archiveItems.length+' playable, licence-checked films so far. Archive search matches: '+archiveTotal.toLocaleString()+'. Scroll down to load more.';
+  }
+ }catch(err){
+  if(token===archiveLoadToken)status.textContent='The catalogue could not load more films. Check your connection and try again.';
+ }finally{archiveLoading=false;}
 }
+function loadMoreArchiveMovies(){
+ if(archiveHasMore&&!archiveLoading&&document.querySelector('#home-regular'))loadArchiveMovies(archiveGenre,true);
+}
+window.addEventListener('scroll',()=>{
+ if(!document.querySelector('#home-regular')||!archiveHasMore||archiveLoading)return;
+ if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-700)loadMoreArchiveMovies();
+},{passive:true});
+
 function playArchiveMovie(id,sources,title){
  const player=document.querySelector('#joyhub-player'),video=document.querySelector('#archive-video'),message=document.querySelector('#player-message');
  document.querySelector('#player-title').textContent=title;video.pause();video.removeAttribute('src');video.style.display='block';message.style.display='none';
