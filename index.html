@@ -565,6 +565,7 @@ function renderMusicPage(){
 }
 
 function showPage(name){
+ document.body.dataset.jhPage=name;
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
  if(name==='Home'){document.body.classList.remove('short-mode');renderHome();return}
  if(name==='Music'){renderMusicPage();return;}
@@ -738,19 +739,24 @@ catch{showGate();}
 body.short-mode{background:#0a0710!important}
 body.short-mode .short-tabs{border-color:#49304f!important}
 
-/* JoyHub SHORT: full-screen vertical feed and polished heart control */
+/* JoyHub SHORT: dedicated vertical feed, visible tabs and polished heart */
+body[data-jh-page]:not([data-jh-page="Home"]) .top .search,
+body[data-jh-page]:not([data-jh-page="Home"]) .top #home-movie-genres,
+body[data-jh-page]:not([data-jh-page="Home"]) .top .actions button[aria-label="Search"]{display:none!important}
+body.short-mode{overflow:hidden;background:#050607}
 body.short-mode .top{display:none!important}
-body.short-mode .app{padding-top:0!important}
-body.short-mode .main{height:calc(100dvh - 62px - env(safe-area-inset-bottom))!important}
-body.short-mode .short-page{position:relative;width:100%;max-width:none;height:100%;min-height:0;margin:0;padding:0;overflow:hidden}
-body.short-mode .short-head{position:absolute;z-index:8;top:10px;left:12px;right:12px;margin:0;gap:9px}
+body.short-mode .app{max-width:none;height:100dvh;min-height:100dvh;padding:0 0 calc(62px + env(safe-area-inset-bottom));overflow:hidden}
+body.short-mode .main{height:calc(100dvh - 62px - env(safe-area-inset-bottom));min-height:0;padding:0;overflow:hidden}
+body.short-mode .bottom{width:100%;max-width:none}
+body.short-mode .short-page{position:relative;width:100%;max-width:none;height:100%;min-height:0;margin:0;padding:7px 0 0;display:flex;flex-direction:column;overflow:hidden}
+body.short-mode .short-head{position:relative;z-index:8;top:auto;left:auto;right:auto;flex:0 0 43px;margin:0 12px 3px;gap:9px}
 body.short-mode .short-search{background:#1119;border-color:#ffffff40;backdrop-filter:blur(10px)}
-body.short-mode .short-tabs{position:absolute;z-index:8;top:59px;left:0;right:0;margin:0;padding:8px 10px 10px;border:0;background:linear-gradient(#0007,transparent);backdrop-filter:none}
+body.short-mode .short-tabs{position:relative;z-index:8;top:auto;left:auto;right:auto;flex:0 0 37px;display:flex;justify-content:center;align-items:center;gap:27px;margin:0;padding:0 10px 8px;border:0;background:linear-gradient(#0007,transparent)}
 body.short-mode .short-tab{color:#ffffffbd;text-shadow:0 1px 5px #000}
 body.short-mode .short-tab.active{color:#fff}
-body.short-mode .short-tab.active:after{background:#fff!important}
-body.short-mode .short-feed{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;overflow-y:auto;scroll-snap-type:y mandatory}
-body.short-mode .short-post{width:100%;max-width:none;height:100%;min-height:100%;max-height:none;margin:0;border-radius:0;scroll-snap-align:start;scroll-snap-stop:always}
+body.short-mode .short-tab.active:after{background:#fff!important;bottom:-8px}
+body.short-mode .short-feed{position:relative;inset:auto;flex:1;min-height:0;width:100%;height:auto;padding:0;margin:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory}
+body.short-mode .short-post{position:relative;width:100%;max-width:none;height:calc(100dvh - 155px - env(safe-area-inset-bottom));min-height:calc(100dvh - 155px - env(safe-area-inset-bottom));max-height:none;margin:0 auto 8px;border-radius:0;scroll-snap-align:start;scroll-snap-stop:always}
 body.short-mode .short-post iframe,body.short-mode .short-post video{object-fit:cover}
 body.short-mode .short-post-actions{right:10px;bottom:calc(74px + env(safe-area-inset-bottom));gap:14px}
 body.short-mode .short-post-caption{left:15px;right:82px;bottom:calc(18px + env(safe-area-inset-bottom))}
@@ -759,5 +765,4 @@ body.short-mode .short-post-caption{left:15px;right:82px;bottom:calc(18px + env(
 .short-action.liked .short-heart-icon svg{fill:#ff2d55;stroke:#ff2d55;transform:scale(1.12);filter:drop-shadow(0 2px 8px #ff2d5577)}
 .short-action.liked .short-heart-icon{animation:joyhubHeartPop .28s ease}
 @keyframes joyhubHeartPop{0%{transform:scale(.72)}65%{transform:scale(1.22)}100%{transform:scale(1)}}
-@media(min-width:620px){body.short-mode .short-post{height:100%;max-width:none;border-radius:0}}
 </style><script type="module" src="/joyhub-live-features.js"></script></body></html>
