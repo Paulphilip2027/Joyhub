@@ -214,9 +214,21 @@ function playArchiveMovie(id,sources,title,poster=''){currentMovie={id,type:'arc
 
 function renderHome(){main.innerHTML=homeMarkup;wireHomeFilters();loadArchiveMovies();loadYouTubeMovies('ALL')}
 function wireHomeFilters(){
- 
- const genres=main.querySelectorAll('[data-home-genre]');
- genres.forEach(b=>b.addEventListener('click',()=>{genres.forEach(x=>x.classList.remove('active'));b.classList.add('active');const g=b.dataset.homeGenre;const archiveFeed=document.querySelector('#home-regular');if(archiveFeed)archiveFeed.innerHTML='';const archiveStatus=document.querySelector('#archive-status');if(archiveStatus)archiveStatus.textContent='Loading '+g.toLowerCase()+' movies…';loadArchiveMovies(g);loadYouTubeMovies(g);}));
+ const bar=document.querySelector('#home-movie-genres');
+ if(!bar||bar.dataset.filtersBound==='1')return;
+ bar.dataset.filtersBound='1';
+ bar.addEventListener('click',event=>{
+  const b=event.target.closest('[data-home-genre]');
+  if(!b||!bar.contains(b))return;
+  bar.querySelectorAll('[data-home-genre]').forEach(x=>x.classList.toggle('active',x===b));
+  const g=b.dataset.homeGenre;
+  const archiveFeed=document.querySelector('#home-regular');
+  if(archiveFeed)archiveFeed.innerHTML='';
+  const archiveStatus=document.querySelector('#archive-status');
+  if(archiveStatus)archiveStatus.textContent='Loading '+g.toLowerCase()+' movies…';
+  loadArchiveMovies(g);
+  loadYouTubeMovies(g);
+ });
 }
 function showPage(name){
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
