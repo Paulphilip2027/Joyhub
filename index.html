@@ -39,6 +39,22 @@ button,input{font:inherit}button{cursor:pointer}.app{max-width:1100px;margin:aut
 .short-caption b{display:block;font-size:13px;margin-bottom:4px}
 .short-caption p{font-size:12px;margin:0}
 @media(min-width:620px){.short-page{padding-top:14px}.short-empty{min-height:62vh}}
+/* SHORT is a separate full-screen destination */
+body.short-mode .top{display:none!important}
+body.short-mode .app{max-width:none;min-height:100dvh;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+body.short-mode .main{padding:0;min-height:calc(100dvh - 66px - env(safe-area-inset-bottom))}
+body.short-mode .bottom{width:100%;max-width:none}
+.short-page{max-width:760px;margin:0 auto;padding:10px 12px 28px;min-height:calc(100dvh - 66px - env(safe-area-inset-bottom))}
+.short-head{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.short-search{flex:1;display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:0 14px;min-width:0}
+.short-search input{height:42px;min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);font-size:13px}
+.short-head .round{flex:0 0 40px}
+.short-tabs{display:flex;justify-content:center;gap:27px;border-bottom:1px solid var(--line);margin:0 -12px 12px;padding:0 12px 11px}
+.short-tab{font-size:13px}
+.short-feed{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 160px);padding-bottom:20px}
+.short-empty{min-height:calc(100dvh - 205px);border:0;border-radius:0;background:transparent;box-shadow:none;padding:24px 18px}
+.short-empty p{line-height:1.6}
+.short-follow{background:#20c968;color:#062b17}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="topline"><div class="brand"><span class="logo">☾</span>JOYHUb</div><div class="actions"><button class="round" aria-label="Search" onclick="document.querySelector('#search').focus()">⌕</button><button class="round" id="theme" aria-label="Toggle theme">☾</button></div></div><div class="search"><span>⌕</span><input id="search" placeholder="Search movies, music, books and creators…"></div><div class="chips" id="home-movie-genres"><button class="chip active" data-home-genre="ALL">ALL</button><button class="chip" data-home-genre="NOLLYWOOD">NOLLYWOOD</button><button class="chip" data-home-genre="CHANNELS">CHANNELS</button><button class="chip" data-home-genre="BOLLYWOOD">BOLLYWOOD</button><button class="chip" data-home-genre="ACTION">ACTION</button><button class="chip" data-home-genre="COMEDY">COMEDY</button><button class="chip" data-home-genre="DRAMA">DRAMA</button><button class="chip" data-home-genre="THRILLER">THRILLER</button><button class="chip" data-home-genre="ROMANCE">ROMANCE</button><button class="chip" data-home-genre="HORROR">HORROR</button><button class="chip" data-home-genre="ADVENTURE">ADVENTURE</button><button class="chip" data-home-genre="FANTASY">FANTASY</button><button class="chip" data-home-genre="SCI-FI">SCI-FI</button><button class="chip" data-home-genre="CRIME">CRIME</button><button class="chip" data-home-genre="ANIMATION">ANIMATION</button><button class="chip" data-home-genre="FAMILY">FAMILY</button><button class="chip" data-home-genre="WAR">WAR</button><button class="chip" data-home-genre="WESTERN">WESTERN</button><button class="chip" data-home-genre="DOCUMENTARY">DOCUMENTARY</button><button class="chip" data-home-genre="SPORTS">SPORTS</button></div></header>
@@ -288,8 +304,12 @@ function showPage(name){
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
  if(name==='Home'){renderHome();return}
  if(name==='Short'){
- main.innerHTML='<section class="short-page"><div class="short-head"><div class="short-brand">SHORT <span style="color:var(--purple)">✦</span></div><button class="round" aria-label="Create a post" title="Create a post">＋</button></div><div class="short-tabs"><button class="short-tab active" type="button">For You</button><button class="short-tab" type="button">Following</button></div><div class="short-empty"><div class="short-empty-mark">▶</div><h2>Your SHORT feed starts here</h2><p>Watch creator videos, discover moments from YouTube and the Internet Archive, and share your own posts.</p><div class="short-profile-row"><div class="short-avatar">J</div><div class="short-profile-copy"><b>JoyHub creators</b><small>Discover and follow creators</small></div><button class="short-follow" type="button"><span class="heart">♡</span> Follow</button></div><p style="margin-top:15px;font-size:11px">The live video feed and social actions are still being connected.</p></div></section>';
- const tabs=main.querySelectorAll('.short-tab');tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===t));}));
+ document.body.classList.add('short-mode');
+ main.innerHTML='<section class="short-page"><div class="short-head"><label class="short-search"><span aria-hidden="true">⌕</span><input id="short-search" type="search" placeholder="Search videos, movies and creators…" autocomplete="off"></label><button class="round" id="short-create" aria-label="Create a post" title="Create a post">＋</button></div><div class="short-tabs"><button class="short-tab active" type="button" data-short-tab="For You">For You</button><button class="short-tab" type="button" data-short-tab="Following">Following</button><button class="short-tab" type="button" data-short-tab="Followers">Followers</button></div><div class="short-feed" id="short-feed"><div class="short-empty"><div class="short-empty-mark">▶</div><h2>Welcome to SHORT</h2><p>Discover videos, short movies and posts from JoyHub creators. Your SHORT feed is separate from Home.</p><div class="short-profile-row"><div class="short-avatar">J</div><div class="short-profile-copy"><b>JoyHub creators</b><small>Creator community</small></div><button class="short-follow" type="button"><span class="heart">♡</span> Follow</button></div><p style="margin-top:15px;font-size:11px">Creator videos and social actions are being connected.</p></div></div></section>';
+ const tabs=main.querySelectorAll('[data-short-tab]');
+ tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===t));const empty=main.querySelector('.short-empty');if(empty){const labels={'For You':'Discover videos, short movies and posts from across JoyHub.','Following':'Videos and posts from creators you follow will appear here.','Followers':'Your creator community and follower activity will appear here.'};empty.querySelector('p').textContent=labels[t.dataset.shortTab];}}));
+ const search=main.querySelector('#short-search');
+ search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();main.querySelectorAll('.short-post').forEach(post=>post.classList.toggle('hidden',!post.innerText.toLowerCase().includes(q)));});
  return;
  }
  const data=pageData[name];
@@ -305,7 +325,7 @@ function showPage(name){
  const descriptions={Library:'Your saved and unlocked content will appear here.',Account:'Sign in to your JOYHUb account, or create an optional creator channel.'};
  main.innerHTML='<div class="eyebrow">JOYHUb</div><h1 class="page-title">'+name+'</h1><div class="empty-note">'+(descriptions[name]||'This section is coming soon.')+'<br><br>This section will connect to the JOYHUb account and content system as development continues.</div>'+(name==='Account'?'<div class="notice"><b>Creator channel</b><br>Create a separate channel when you are ready to publish your own movies, music, books or documentaries.<br><br><button class="locked" onclick="preview(\'Create a channel\')">Create a channel</button></div><div class="notice">Affiliate programme: Coming Soon</div>':'');
 }
-document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.page!=='Short')document.body.classList.remove('short-mode');showPage(b.dataset.page);}));
 document.querySelector('#theme').addEventListener('click',()=>{document.body.classList.toggle('dark');document.querySelector('#theme').textContent=document.body.classList.contains('dark')?'☀':'☾'});
 document.querySelector('#search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('.content-card').forEach(c=>c.classList.toggle('hidden',!c.innerText.toLowerCase().includes(q)))});
 let introTimer=null;
