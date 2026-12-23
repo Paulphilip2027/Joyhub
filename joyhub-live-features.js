@@ -127,15 +127,6 @@ function applyStyles(){
 }
 applyStyles();
 document.addEventListener("click",async e=>{
-  const navButton=e.target.closest(".bottom [data-page]");
-  if(navButton){const name=navButton.dataset.page;setPage(name);
-    if(name==="Home"){document.body.removeAttribute("data-jh-page");return;}
-    if(name==="Account"){e.preventDefault();e.stopImmediatePropagation();renderAccount();return;}
-    if(name==="Short"){e.preventDefault();e.stopImmediatePropagation();renderShorts();return;}
-    if(name==="Books"){e.preventDefault();e.stopImmediatePropagation();renderBooks();return;}
-    if(name==="Affiliate"||name==="News"){return;}
-    if(name==="Music"){return;}
-  }
   const gift=e.target.closest("[data-short-gift]");
   if(gift){e.preventDefault();e.stopImmediatePropagation();openGiftPanel(gift.dataset.shortGift);}
   const create=e.target.closest("#top-create");
