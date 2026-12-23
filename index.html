@@ -461,7 +461,7 @@ function renderChannelDashboard(){
 }
 
 
-<script id="JOYHUB_SPOTIFY_MUSIC_V1">
+
 const musicGenres=['ALL MUSIC','AFROBEATS','GOSPEL','HIP-HOP','RAP','HIGHLIFE','R&B','REGGAE','AMAPIANO','FUJI','JAZZ','WORSHIP','CLASSICAL','SOUNDTRACKS','OLDIES'];
 const musicGenreTerms={'ALL MUSIC':'music OR song OR album','AFROBEATS':'afrobeats OR afrobeat','GOSPEL':'gospel music OR worship song','HIP-HOP':'hip hop OR hip-hop','RAP':'rap music','HIGHLIFE':'highlife music','R&B':'rhythm and blues OR R&B','REGGAE':'reggae music','AMAPIANO':'amapiano','FUJI':'fuji music Nigeria','JAZZ':'jazz music','WORSHIP':'worship music OR praise song','CLASSICAL':'classical music','SOUNDTRACKS':'film soundtrack','OLDIES':'oldies OR classic songs'};
 let musicGenre='ALL MUSIC',musicLoadId=0,musicTracks=[],musicAudio=null,musicCurrent=null;
@@ -535,7 +535,7 @@ function renderMusicPage(){
  const search=document.querySelector('#music-search');search.addEventListener('keydown',e=>{if(e.key==='Enter'){const q=search.value.trim().toLowerCase();const matches=musicTracks.filter(t=>(t.title+' '+t.artist+' '+t.album).toLowerCase().includes(q));const root=document.querySelector('#music-results');root.innerHTML=matches.length?'<section class="music-section"><div class="music-section-head"><h2>Search results</h2><small>'+matches.length+' matches</small></div><div class="music-track-list">'+matches.map(musicRenderTrack).join('')+'</div></section>':'<div class="music-empty">No matching songs in the loaded catalogue. Try a music style above.</div>';musicBind(root)}});
  musicFetch('ALL MUSIC');
 }
-</script>
+
 function showPage(name){
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
  if(name==='Home'){document.body.classList.remove('short-mode');renderHome();return}
