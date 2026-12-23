@@ -18,7 +18,7 @@ button,input{font:inherit}button{cursor:pointer}.app{max-width:1100px;margin:aut
 <div class="section-head"><h2>Recommended</h2></div>
 <div id="recommended-feed" class="feed promoted-feed hidden" aria-live="polite"></div>
 <div id="youtube-status" class="notice hidden" aria-live="polite"></div>
-<div class="section-head"><h2>More movies</h2></div><div class="feed regular-feed" id="youtube-regular" aria-live="polite"></div>
+<div class="section-head"><h2>More movies</h2></div><div class="feed regular-feed" id="youtube-regular" aria-live="polite"></div><div class="load-more-wrap" id="youtube-more-wrap" hidden><button class="secondary-button" id="youtube-load-more" type="button">Load more YouTube movies</button></div>
 <div id="archive-status" class="notice">Connecting to the Internet Archive catalogue…</div>
 <div class="feed regular-feed" id="home-regular" aria-live="polite"></div>
 <div class="notice">Movie listings are fetched from Internet Archive. JoyHub only displays items with a recognised licence that permits commercial reuse. Open the Archive item page to review its licence, details and available playback options.</div>
@@ -169,22 +169,48 @@ async function loadArchiveMovies(selectedGenre='ALL',append=false){
   }
  }
 }
+let youtubePageToken='';
+let youtubeSeenIds=new Set();
+let youtubeGenreActive='ALL';
+let youtubeLoadedCount=0;
+let youtubeMoreLoading=false;
 async function loadYouTubeMovies(genre='ALL'){
  const token=++youtubeLoadToken;
- if(genre==='CHANNELS'){const f=document.querySelector('#youtube-regular'),st=document.querySelector('#youtube-status');if(f)f.innerHTML='';if(st){st.textContent='Creator channel movies will appear here when creator publishing is connected.';st.classList.remove('hidden');}youtubeItemsCount=0;return;}
- const status=document.querySelector('#youtube-status'),feed=document.querySelector('#youtube-regular');
+ youtubeGenreActive=genre;youtubePageToken='';youtubeSeenIds=new Set();youtubeLoadedCount=0;youtubeMoreLoading=false;
+ const feed=document.querySelector('#youtube-regular'),status=document.querySelector('#youtube-status'),wrap=document.querySelector('#youtube-more-wrap'),more=document.querySelector('#youtube-load-more');
+ if(genre==='CHANNELS'){if(feed)feed.innerHTML='';if(wrap)wrap.hidden=true;if(status){status.textContent='Creator channel movies will appear here when creator publishing is connected.';status.classList.remove('hidden');}youtubeItemsCount=0;return;}
  if(!status||!feed)return;
- status.textContent='';status.classList.add('hidden');feed.innerHTML='';
+ feed.innerHTML='';status.textContent='Loading YouTube movie results…';status.classList.remove('hidden');if(wrap)wrap.hidden=true;
+ if(more)more.onclick=()=>loadMoreYouTubeMovies();
+ await fetchYouTubeMoviePage(token,'');
+}
+async function loadMoreYouTubeMovies(){
+ if(youtubeMoreLoading||!youtubePageToken||youtubeLoadedCount>=3000)return;
+ youtubeMoreLoading=true;
+ const token=youtubeLoadToken,more=document.querySelector('#youtube-load-more'),status=document.querySelector('#youtube-status');
+ if(more){more.disabled=true;more.textContent='Loading…';}
+ await fetchYouTubeMoviePage(token,youtubePageToken);
+ youtubeMoreLoading=false;
+ if(more){more.disabled=false;more.textContent='Load more YouTube movies';}
+}
+async function fetchYouTubeMoviePage(token,pageToken){
+ const status=document.querySelector('#youtube-status'),feed=document.querySelector('#youtube-regular'),wrap=document.querySelector('#youtube-more-wrap'),more=document.querySelector('#youtube-load-more');
  try{
-  const r=await fetch('/api/youtube-movies/?genre='+encodeURIComponent(genre));
+  const query=new URLSearchParams({genre:youtubeGenreActive});if(pageToken)query.set('pageToken',pageToken);
+  const r=await fetch('/api/youtube-movies/?'+query.toString());
   const data=await r.json();if(!r.ok)throw new Error(data.error||'YouTube search failed');if(token!==youtubeLoadToken)return;
-  const items=data.items||[];
-  youtubeItemsCount=items.length;
-  if(!items.length){status.textContent='';return;}
-  feed.innerHTML=items.map(x=>'<article class="content-card image-only youtube-card"><button class="poster movie archive-poster" data-youtube-id="'+iaEscape(x.id)+'" data-youtube-title="'+iaEscape(x.title)+'" style="border:0;padding:0;width:100%;cursor:pointer" aria-label="Play '+iaEscape(x.title)+'"><img src="'+iaEscape(x.thumbnail)+'" loading="lazy" alt="'+iaEscape(x.title)+'"><small>YOUTUBE · '+Math.round(x.minutes)+' MIN</small></button><div class="card-info"><span class="meta">CREATIVE COMMONS · YOUTUBE</span><h3>'+iaEscape(x.title)+'</h3><p>'+iaEscape(x.channel||'YouTube creator')+'</p></div></article>').join('');
-  feed.querySelectorAll('[data-youtube-id]').forEach(b=>b.addEventListener('click',()=>playYouTubeMovie(b.dataset.youtubeId,b.dataset.youtubeTitle,b.querySelector('img')?.src,b.closest('.content-card')?.querySelector('.card-info p')?.textContent)));
-  status.textContent='';
- }catch(e){status.textContent='Movie catalogue is temporarily unavailable.';status.classList.remove('hidden');}
+  const items=(data.items||[]).filter(x=>x&&x.id&&!youtubeSeenIds.has(x.id));
+  items.forEach(x=>youtubeSeenIds.add(x.id));
+  youtubeLoadedCount+=items.length;youtubeItemsCount=youtubeLoadedCount;
+  if(items.length){
+   feed.insertAdjacentHTML('beforeend',items.map(x=>'<article class="content-card image-only youtube-card"><button class="poster movie archive-poster" data-youtube-id="'+iaEscape(x.id)+'" data-youtube-title="'+iaEscape(x.title)+'" style="border:0;padding:0;width:100%;cursor:pointer" aria-label="Play '+iaEscape(x.title)+'"><img src="'+iaEscape(x.thumbnail)+'" loading="lazy" alt="'+iaEscape(x.title)+'"><small>YOUTUBE · '+Math.round(x.minutes)+' MIN</small></button><div class="card-info"><span class="meta">CREATIVE COMMONS · YOUTUBE</span><h3>'+iaEscape(x.title)+'</h3><p>'+iaEscape(x.channel||'YouTube creator')+'</p></div></article>').join(''));
+   feed.querySelectorAll('[data-youtube-id]').forEach(b=>{if(b.dataset.bound==='1')return;b.dataset.bound='1';b.addEventListener('click',()=>playYouTubeMovie(b.dataset.youtubeId,b.dataset.youtubeTitle,b.querySelector('img')?.src,b.closest('.content-card')?.querySelector('.card-info p')?.textContent));});
+  }
+  youtubePageToken=data.nextPageToken||'';
+  const hasMore=!!youtubePageToken&&youtubeLoadedCount<3000;
+  if(wrap)wrap.hidden=!hasMore;
+  if(status){status.textContent=items.length?('Loaded '+youtubeLoadedCount+' eligible YouTube movies. '+(hasMore?'More results can be loaded.':'No further eligible results are available from this search.')):(youtubeLoadedCount?'No new eligible movies on this page.':'No eligible full-length Creative Commons movies found for this genre.');status.classList.remove('hidden');}
+ }catch(e){if(token===youtubeLoadToken&&status){status.textContent='YouTube movie catalogue is temporarily unavailable. Please try again later.';status.classList.remove('hidden');}if(wrap)wrap.hidden=true;}
 }
 function setPlayerTools(type,id,title,downloadUrl){const tools=document.querySelector('#player-tools');const saveButton=tools.querySelector('[data-player-action="save"]');saveButton.disabled=false;saveButton.textContent='＋ Save to Library';tools.querySelector('[data-player-action="download"]').classList.toggle('hidden',!downloadUrl);tools.querySelector('[data-player-action="youtube"]').classList.toggle('hidden',type!=='youtube');tools.dataset.type=type;tools.dataset.id=id||'';tools.dataset.title=title||'';tools.dataset.download=downloadUrl||'';}
 function playYouTubeMovie(id,title,poster='',channel=''){currentMovie={id,type:'youtube',title,poster,channel,url:'https://www.youtube.com/watch?v='+encodeURIComponent(id),sources:[]};
