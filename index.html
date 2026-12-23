@@ -484,8 +484,8 @@ async function musicFetch(genre='ALL MUSIC'){
  try{
   const term=musicGenreTerms[genre]||'music';
   const q=genre==='ALL MUSIC'
-   ? 'mediatype:audio AND licenseurl:* AND (collection:opensource_audio OR collection:netlabels OR collection:audio_music OR subject:music)'
-   : 'mediatype:audio AND licenseurl:* AND (title:"'+term+'" OR subject:"'+term+'" OR description:"'+term+'")';
+   ? 'mediatype:audio AND licenseurl:* AND collection:netlabels'
+   : 'mediatype:audio AND licenseurl:* AND collection:netlabels AND (title:"'+term+'" OR subject:"'+term+'" OR description:"'+term+'")';
   const p=new URLSearchParams({q,output:'json',rows:'100',page:'1','sort[]':'date desc'});
   ['identifier','title','creator','date','year','licenseurl','subject','downloads','collection'].forEach(x=>p.append('fl[]',x));
   const r=await fetch('https://archive.org/advancedsearch.php?'+p.toString(),{headers:{Accept:'application/json'}});
@@ -505,7 +505,8 @@ async function musicFetch(genre='ALL MUSIC'){
      files.sort((a,b)=>((Number(b.length)||0)-(Number(a.length)||0)));
      const f=files[0],title=iaText(meta.title||item.title||item.identifier),artist=iaText(meta.creator||item.creator||'Internet Archive artist');
      const date=iaText(meta.date||meta.year||item.date||item.year||'');
-     const tags=(iaText(meta.subject)+' '+title+' '+artist).toLowerCase();
+     const tags=(iaText(meta.subject)+' '+title+' '+artist+' '+iaText(meta.collection)).toLowerCase();
+     if(/\\b(podcast|news|radio|talk show|sermon|bible|quran|juz|ephesians|informativo|noticias|weather|lecture|audiobook|spoken word|interview|broadcast|press conference)\\b/.test(tags))return null;
      if(genre!=='ALL MUSIC'&&genre!=='OLDIES'){
       const words=(musicGenreTerms[genre]||genre).toLowerCase().split(' OR ').filter(Boolean);
       if(!words.some(w=>tags.includes(w)))return null;
