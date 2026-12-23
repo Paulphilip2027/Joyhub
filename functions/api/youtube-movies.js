@@ -30,24 +30,18 @@ export async function onRequestGet({ request, env }) {
   };
   const q = terms[genre] || terms.ALL;
   const base = new URL("https://www.googleapis.com/youtube/v3/search");
-  const candidates = [];
-  let pageToken = "";
-  // One search page per category keeps the free API quota sustainable; cache each category at the edge.
-  for (let page = 0; page < 1; page++) {
-    const params = new URLSearchParams({
-      part: "snippet", type: "video", maxResults: "50", q,
-      videoLicense: "creativeCommon", videoEmbeddable: "true",
-      videoDuration: "long", key
-    });
-    if (pageToken) params.set("pageToken", pageToken);
-    const search = await fetch(new URL(base.toString() + "?" + params.toString()));
-    if (!search.ok) return Response.json({ error: "YouTube search request failed." }, { status: search.status === 403 ? 503 : search.status });
-    const result = await search.json();
-    candidates.push(...(result.items || []));
-    pageToken = result.nextPageToken || "";
-    if (!pageToken) break;
-  }
-  const unique = [...new Map(candidates.filter(x => x.id && x.id.videoId).map(x => [x.id.videoId, x])).values()];
+  // Fetch one page per request. The browser asks for the next page only when the visitor requests more.
+  const requestedPageToken = url.searchParams.get("pageToken") || "";
+  const params = new URLSearchParams({
+    part: "snippet", type: "video", maxResults: "50", q,
+    videoLicense: "creativeCommon", videoEmbeddable: "true",
+    videoDuration: "long", key
+  });
+  if (requestedPageToken) params.set("pageToken", requestedPageToken);
+  const search = await fetch(new URL(base.toString() + "?" + params.toString()));
+  if (!search.ok) return Response.json({ error: "YouTube search request failed." }, { status: search.status === 403 ? 503 : search.status });
+  const result = await search.json();
+  const unique = [...new Map((result.items || []).filter(x => x.id && x.id.videoId).map(x => [x.id.videoId, x])).values()];
   const items = [];
   for (let offset = 0; offset < unique.length; offset += 50) {
     const batch = unique.slice(offset, offset + 50);
@@ -69,7 +63,7 @@ export async function onRequestGet({ request, env }) {
       if (thumbnail) items.push({ id, title: sn.title || "Untitled movie", channel: sn.channelTitle || "", thumbnail, minutes: Math.round(seconds / 60) });
     }
   }
-  const response = Response.json({ items }, { headers: { "Cache-Control": "public, max-age=3600, s-maxage=3600" } });
+  const response = Response.json({ items, nextPageToken: result.nextPageToken || null }, { headers: { "Cache-Control": "public, max-age=3600, s-maxage=3600" } });
   try { await caches.default.put(cacheKey, response.clone()); } catch (e) {}
   return response;
 }
