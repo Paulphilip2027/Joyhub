@@ -134,3 +134,141 @@ document.addEventListener("click",async e=>{
 },{capture:true});
 document.addEventListener("input",e=>{if(e.target.id==="search"&&document.body.dataset.jhPage&&document.body.dataset.jhPage!=="Home")e.stopImmediatePropagation();},true);
 // Authentication is requested only when a protected action is used; public pages remain browsable.
+
+
+// JOYHUB REAL CHAT + NOTIFICATIONS (Appwrite)
+const jhMsgStyle = document.createElement("style");
+jhMsgStyle.id="jh-messaging-styles";
+jhMsgStyle.textContent=`
+.jhm-overlay{position:fixed;inset:0;z-index:15000;background:#100b16;color:#faf5ff;display:none;flex-direction:column}
+.jhm-overlay.open{display:flex}.jhm-head{height:60px;flex:0 0 60px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid #49304f;background:#201326}
+.jhm-back{width:38px;height:38px;border:1px solid #49304f;border-radius:50%;background:#100b16;color:#fff;font-size:20px}
+.jhm-head h2{font-size:18px;margin:0;flex:1}.jhm-content{flex:1;min-height:0;overflow:auto;padding:14px}
+.jhm-search,.jhm-compose input{width:100%;height:44px;padding:0 14px;border-radius:13px;border:1px solid #49304f;background:#201326;color:#fff;font:inherit;outline:none}
+.jhm-row{padding:13px;border:1px solid #49304f;background:#201326;border-radius:14px;margin:9px 0;display:flex;align-items:center;gap:11px;color:#fff;width:100%;text-align:left}
+.jhm-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#c12c61,#8e5be8);font-weight:900}
+.jhm-copy{min-width:0;flex:1}.jhm-copy b,.jhm-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jhm-copy small{color:#b9a9c5;font-size:11px;margin-top:4px}
+.jhm-empty{padding:28px 14px;text-align:center;color:#b9a9c5;line-height:1.6}
+.jhm-chatlog{display:flex;flex-direction:column;gap:9px;padding-bottom:14px}
+.jhm-bubble{max-width:82%;padding:10px 13px;border-radius:16px;background:#291d33;align-self:flex-start;overflow-wrap:anywhere}
+.jhm-bubble.mine{align-self:flex-end;background:linear-gradient(120deg,#8e285b,#603b91)}
+.jhm-bubble small{display:block;font-size:9px;opacity:.72;margin-top:5px;text-align:right}
+.jhm-compose{display:flex;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #49304f;background:#201326}
+.jhm-compose input{flex:1;min-width:0}.jhm-send{border:0;border-radius:13px;padding:0 17px;background:linear-gradient(120deg,#c12c61,#8e5be8);color:#fff;font-weight:800}
+.jhm-result{width:100%;text-align:left}.jhm-unread{width:9px;height:9px;border-radius:50%;background:#c12c61}
+.jh-notify-dot{display:none}.jh-notify-dot.active{display:block}
+`;
+document.head.appendChild(jhmMsgStyle);
+let jhmUser=null,jhmProfile=null,jhmSelected=null,jhmPoll=null,jhmProfiles=[];
+const jhmEsc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const jhmPerms=(ids)=>[...new Set(ids)].flatMap(id=>[Permission.read(Role.user(id)),Permission.update(Role.user(id))]);
+function jhmEnsureOverlay(){
+ let el=document.getElementById("jhm-overlay");if(el)return el;
+ el=document.createElement("section");el.id="jhm-overlay";el.className="jhm-overlay";el.innerHTML='<header class="jhm-head"><button class="jhm-back" id="jhm-back" aria-label="Back">‹</button><h2 id="jhm-title">Chat</h2><button class="jhm-back" id="jhm-new" aria-label="New chat">＋</button></header><div class="jhm-content" id="jhm-content"></div><form class="jhm-compose" id="jhm-compose" hidden><input id="jhm-message" maxlength="4000" placeholder="Write a message…" autocomplete="off"><button class="jhm-send" type="submit">Send</button></form>';
+ document.body.appendChild(el);
+ el.querySelector("#jhm-back").onclick=()=>{if(jhmSelected){jhmSelected=null;jhmRenderInbox()}else jhmClose()};
+ el.querySelector("#jhm-new").onclick=()=>jhmRenderNew();
+ el.querySelector("#jhm-compose").onsubmit=jhmSendMessage;
+ return el;
+}
+function jhmClose(){const el=document.getElementById("jhm-overlay");el?.classList.remove("open");if(jhmPoll){clearInterval(jhmPoll);jhmPoll=null}jhmSelected=null}
+async function jhmInit(){
+ jhmUser=await signedIn();if(!jhmUser)return false;
+ try{
+  const r=await tables.listRows({databaseId:DB,tableId:"profiles",queries:['equal("user_id", ["'+jhmUser.$id+'"])','limit(1)']});
+  jhmProfile=r.rows?.[0]||null;
+  if(!jhmProfile){
+   const base=(jhmUser.name||"member").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,24)||"member";
+   const handle=base+"_"+jhmUser.$id.slice(-6).toLowerCase();
+   jhmProfile=await tables.createRow({databaseId:DB,tableId:"profiles",rowId:ID.unique(),data:{user_id:jhmUser.$id,handle,display_name:jhmUser.name||"JoyHub member",bio:"",followers_count:0,created_at:new Date().toISOString()},permissions:[Permission.read(Role.users()),Permission.update(Role.user(jhmUser.$id)),Permission.delete(Role.user(jhmUser.$id))]});
+  }
+  return true;
+ }catch(e){toast("Chat setup could not access your profile: "+(e.message||"Please try again."));return false}
+}
+async function jhmOpen(kind){
+ if(!await jhmInit())return;
+ const el=jhmEnsureOverlay();el.classList.add("open");
+ if(jhmPoll){clearInterval(jhmPoll);jhmPoll=null}
+ if(kind==="notifications"){await jhmRenderNotifications();return}
+ await jhmRenderInbox();
+ jhmPoll=setInterval(()=>{if(el.classList.contains("open")){if(jhmSelected)jhmRenderConversation(jhmSelected,true);else jhmRenderInbox(true)}},6000);
+}
+async function jhmRenderInbox(quiet=false){
+ const el=jhmEnsureOverlay(),body=el.querySelector("#jhm-content"),form=el.querySelector("#jhm-compose");
+ el.querySelector("#jhm-title").textContent="Chat";form.hidden=true;
+ if(!quiet)body.innerHTML='<div class="jhm-empty">Loading your conversations…</div>';
+ try{
+  const r=await tables.listRows({databaseId:DB,tableId:"joyhub_messages",queries:['orderDesc("created_at")','limit(100)']});
+  const rows=(r.rows||[]).filter(x=>x.sender_id===jhmUser.$id||x.recipient_id===jhmUser.$id);
+  const map=new Map();
+  rows.forEach(x=>{const other=x.sender_id===jhmUser.$id?x.recipient_id:x.sender_id;if(!map.has(other))map.set(other,x)});
+  const people=await Promise.all([...map.entries()].map(async([id,msg])=>{
+   let p=jhmProfiles.find(x=>x.user_id===id);
+   if(!p){try{const z=await tables.listRows({databaseId:DB,tableId:"profiles",queries:['equal("user_id", ["'+id+'"])','limit(1)']});p=z.rows?.[0];if(p)jhmProfiles.push(p)}catch{}}
+   return {id,msg,p};
+  }));
+  if(!people.length){body.innerHTML='<div class="jhm-empty"><div style="font-size:38px">💬</div><b>No conversations yet</b><p>Tap ＋ to find a JoyHub member and start a private conversation.</p></div>';return}
+  body.innerHTML=people.map(x=>'<button class="jhm-row" data-jhm-person="'+jhmEsc(x.id)+'"><span class="jhm-avatar">'+jhmEsc((x.p?.display_name||"J").slice(0,1).toUpperCase())+'</span><span class="jhm-copy"><b>'+jhmEsc(x.p?.display_name||"JoyHub member")+'</b><small>@'+jhmEsc(x.p?.handle||"member")+' · '+jhmEsc(x.msg.body)+'</small></span></button>').join("");
+  body.querySelectorAll("[data-jhm-person]").forEach(b=>b.onclick=()=>jhmRenderConversation(b.dataset.jhmPerson));
+ }catch(e){body.innerHTML='<div class="jhm-empty">Could not load conversations.<br>'+jhmEsc(e.message)+'</div>'}
+}
+async function jhmRenderNew(){
+ const el=jhmEnsureOverlay(),body=el.querySelector("#jhm-content");el.querySelector("#jhm-title").textContent="New chat";el.querySelector("#jhm-compose").hidden=true;
+ body.innerHTML='<input class="jhm-search" id="jhm-find" placeholder="Search JoyHub members by name or username"><div id="jhm-results" class="jhm-empty">Search for a member to start a conversation.</div>';
+ const input=body.querySelector("#jhm-find");
+ input.oninput=async()=>{
+  const q=input.value.trim().toLowerCase(),out=body.querySelector("#jhm-results");if(q.length<2){out.className="jhm-empty";out.textContent="Type at least 2 letters.";return}
+  out.className="jhm-empty";out.textContent="Searching members…";
+  try{
+   const r=await tables.listRows({databaseId:DB,tableId:"profiles",queries:['limit(100)']});
+   jhmProfiles=r.rows||[];
+   const found=jhmProfiles.filter(p=>p.user_id!==jhmUser.$id&&((p.display_name||"").toLowerCase().includes(q)||(p.handle||"").toLowerCase().includes(q)));
+   if(!found.length){out.className="jhm-empty";out.textContent="No matching JoyHub members found. They may need to create an account first.";return}
+   out.className="";out.innerHTML=found.map(p=>'<button class="jhm-row jhm-result" data-jhm-start="'+jhmEsc(p.user_id)+'"><span class="jhm-avatar">'+jhmEsc((p.display_name||"J").slice(0,1).toUpperCase())+'</span><span class="jhm-copy"><b>'+jhmEsc(p.display_name)+'</b><small>@'+jhmEsc(p.handle)+'</small></span></button>').join("");
+   out.querySelectorAll("[data-jhm-start]").forEach(b=>b.onclick=()=>jhmRenderConversation(b.dataset.jhmStart));
+  }catch(e){out.className="jhm-empty";out.textContent="Member search is unavailable: "+e.message}
+ };
+}
+async function jhmRenderConversation(otherId,quiet=false){
+ const el=jhmEnsureOverlay(),body=el.querySelector("#jhm-content"),form=el.querySelector("#jhm-compose");
+ jhmSelected=otherId;form.hidden=false;el.querySelector("#jhm-title").textContent="Conversation";
+ if(!quiet)body.innerHTML='<div class="jhm-empty">Loading messages…</div>';
+ try{
+  const r=await tables.listRows({databaseId:DB,tableId:"joyhub_messages",queries:['orderAsc("created_at")','limit(100)']});
+  const rows=(r.rows||[]).filter(x=>(x.sender_id===jhmUser.$id&&x.recipient_id===otherId)||(x.sender_id===otherId&&x.recipient_id===jhmUser.$id));
+  const p=jhmProfiles.find(x=>x.user_id===otherId);
+  el.querySelector("#jhm-title").textContent=p?.display_name||"JoyHub chat";
+  body.innerHTML='<div class="jhm-chatlog">'+(rows.length?rows.map(m=>'<div class="jhm-bubble '+(m.sender_id===jhmUser.$id?'mine':'')+'">'+jhmEsc(m.body)+'<small>'+new Date(m.created_at).toLocaleString()+(m.sender_id===jhmUser.$id?(m.read_at?' · Read':' · Sent'):'')+'</small></div>').join(""):'<div class="jhm-empty">This is the beginning of your conversation. Say hello.</div>')+'</div>';
+  body.scrollTop=body.scrollHeight;
+  const unread=rows.filter(m=>m.sender_id===otherId&&!m.read_at);
+  for(const m of unread){try{await tables.updateRow({databaseId:DB,tableId:"joyhub_messages",rowId:m.$id,data:{read_at:new Date().toISOString()}})}catch{}}
+ }catch(e){body.innerHTML='<div class="jhm-empty">Could not load messages: '+jhmEsc(e.message)+'</div>'}
+}
+async function jhmSendMessage(e){
+ e.preventDefault();const input=document.getElementById("jhm-message"),body=input.value.trim();if(!body||!jhmSelected)return;
+ const btn=e.submitter;btn.disabled=true;
+ try{
+  const now=new Date().toISOString();
+  await tables.createRow({databaseId:DB,tableId:"joyhub_messages",rowId:ID.unique(),data:{conversation_id:[jhmUser.$id,jhmSelected].sort().join("_"),sender_id:jhmUser.$id,recipient_id:jhmSelected,body,created_at:now},permissions:jhmPerms([jhmUser.$id,jhmSelected])});
+  try{await tables.createRow({databaseId:DB,tableId:"joyhub_notifications",rowId:ID.unique(),data:{recipient_id:jhmSelected,actor_id:jhmUser.$id,event_type:"message",title:"New message",body:(jhmUser.name||"A JoyHub member")+" sent you a message.",target_id:jhmUser.$id,created_at:now},permissions:[Permission.read(Role.user(jhmSelected)),Permission.update(Role.user(jhmSelected))]})}catch{}
+  input.value="";await jhmRenderConversation(jhmSelected);
+ }catch(err){toast("Message was not sent: "+(err.message||"Please try again."))}
+ finally{btn.disabled=false}
+}
+async function jhmRenderNotifications(){
+ const el=jhmEnsureOverlay(),body=el.querySelector("#jhm-content");el.querySelector("#jhm-title").textContent="Notifications";el.querySelector("#jhm-compose").hidden=true;
+ body.innerHTML='<div class="jhm-empty">Loading notifications…</div>';
+ try{
+  const r=await tables.listRows({databaseId:DB,tableId:"joyhub_notifications",queries:['equal("recipient_id", ["'+jhmUser.$id+'"])','orderDesc("created_at")','limit(100)']});
+  const rows=r.rows||[],unread=rows.filter(x=>!x.read_at).length;
+  document.querySelectorAll(".jh-notify-dot").forEach(d=>d.classList.toggle("active",unread>0));
+  if(!rows.length){body.innerHTML='<div class="jhm-empty"><div style="font-size:38px">🔔</div><b>You are all caught up</b><p>Likes, follows, messages and JoyHub announcements will appear here when events happen.</p></div>';return}
+  body.innerHTML=rows.map(n=>'<article class="jhm-row" style="opacity:'+(n.read_at?'0.72':'1')+'"><span class="jhm-avatar">'+(n.event_type==="message"?"✉":"🔔")+'</span><span class="jhm-copy"><b>'+jhmEsc(n.title)+'</b><small>'+jhmEsc(n.body||"")+' · '+jhmEsc(new Date(n.created_at).toLocaleString())+'</small></span>'+(n.read_at?'':'<i class="jhm-unread"></i>')+'</article>').join("");
+  for(const n of rows.filter(x=>!x.read_at)){try{await tables.updateRow({databaseId:DB,tableId:"joyhub_notifications",rowId:n.$id,data:{read_at:new Date().toISOString()}})}catch{}}
+  document.querySelectorAll(".jh-notify-dot").forEach(d=>d.classList.remove("active"));
+ }catch(e){body.innerHTML='<div class="jhm-empty">Could not load notifications: '+jhmEsc(e.message)+'</div>'}
+}
+document.addEventListener("click",e=>{
+ const chat=e.target.closest("#short-inbox");if(chat){e.preventDefault();e.stopImmediatePropagation();jhmOpen("chat");return}
+ const note=e.target.closest("#short-notifications");if(note){e.preventDefault();e.stopImmediatePropagation();jhmOpen("notifications");return}
+},true);
