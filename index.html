@@ -61,7 +61,7 @@ body.short-mode{overflow:hidden;background:#050607}
 body.short-mode .app{max-width:none;height:100dvh;min-height:100dvh;padding:0 0 calc(62px + env(safe-area-inset-bottom));overflow:hidden}
 body.short-mode .main{height:calc(100dvh - 62px - env(safe-area-inset-bottom));min-height:0;padding:0;overflow:hidden}
 body.short-mode .bottom{width:100%;max-width:none}
-.short-page{height:100%;max-width:760px;margin:0 auto;padding:8px 10px 0;display:flex;flex-direction:column;overflow:hidden}
+.short-page{height:100%;width:100%;max-width:none;margin:0 auto;padding:8px 0 0;display:flex;flex-direction:column;overflow:hidden}
 .short-head{display:flex;align-items:center;gap:10px;flex:0 0 auto;margin:0 0 7px}
 .short-search{flex:1;min-width:0;height:40px;border-radius:22px;background:#191a1d;border:1px solid #303236;padding:0 13px}
 .short-search input{height:38px;color:#fff}
@@ -73,7 +73,7 @@ body.short-mode .bottom{width:100%;max-width:none}
 .short-tab.active:after{background:#20c968;bottom:-8px;height:2px}
 .short-feed{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scrollbar-width:none;padding:0 0 8px}
 .short-feed::-webkit-scrollbar{display:none}
-.short-post{position:relative;width:100%;height:calc(100dvh - 174px - env(safe-area-inset-bottom));min-height:360px;max-height:780px;max-width:430px;margin:0 auto 10px;scroll-snap-align:start;scroll-snap-stop:always;border-radius:17px;overflow:hidden;background:#08090b;color:#fff;isolation:isolate}
+.short-post{position:relative;width:100%;height:calc(100dvh - 174px - env(safe-area-inset-bottom));min-height:360px;max-height:none;max-width:none;margin:0 auto 10px;scroll-snap-align:start;scroll-snap-stop:always;border-radius:0;overflow:hidden;background:#08090b;color:#fff;isolation:isolate}
 .short-post iframe,.short-post video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;background:#000}
 .short-post:after{content:"";position:absolute;inset:45% 0 0;z-index:1;pointer-events:none;background:linear-gradient(transparent,#0009)}
 .short-post-caption{position:absolute;z-index:2;left:13px;right:78px;bottom:15px;color:#fff;text-shadow:0 1px 5px #000}
@@ -557,17 +557,27 @@ function musicPlay(index){
  musicAudio.play().catch(()=>{const msg=player.querySelector('small');if(msg)msg.textContent='Tap play to start audio. Playback may depend on the source file.'});
 }
 function renderMusicPage(){
- document.body.classList.remove('short-mode');
+ document.body.classList.remove('short-mode');document.body.classList.add('music-mode');document.body.classList.remove('books-mode');
  main.innerHTML='<div class="music-page"><div class="music-topline"><div><div class="eyebrow">JOYHUb MUSIC</div><h1 class="page-title" style="margin:4px 0">Music for every mood</h1></div><span style="font-size:24px;color:var(--purple)">♫</span></div><label class="music-search"><span>⌕</span><input id="music-search" type="search" placeholder="Search songs, artists and styles…"></label><div class="music-chips" id="music-chips">'+musicGenres.map((g,i)=>'<button class="'+(i===0?'active':'')+'" data-music-genre="'+musicEsc(g)+'">'+musicEsc(g)+'</button>').join('')+'</div><section class="music-feature"><div><small>JOYHUb SOUNDTRACK</small><h2>Find your next favourite song.</h2><p>Explore new discoveries, familiar sounds and music from different generations.</p></div><div class="music-feature-art">♫</div></section><div class="section-head" style="padding:0 16px"><h2>Recommended for you</h2></div><div class="music-empty" id="music-promoted-note">Promoted music from JoyHub creators will appear here when creators feature their songs. No sponsored tracks are being invented.</div><div id="music-status" class="music-empty">Loading music…</div><div id="music-results"></div></div>';
  const chips=document.querySelector('#music-chips');chips.addEventListener('click',e=>{const b=e.target.closest('[data-music-genre]');if(!b)return;chips.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));musicFetch(b.dataset.musicGenre)});
  const search=document.querySelector('#music-search');search.addEventListener('keydown',e=>{if(e.key==='Enter'){const q=search.value.trim().toLowerCase();const matches=musicTracks.filter(t=>(t.title+' '+t.artist+' '+t.album).toLowerCase().includes(q));const root=document.querySelector('#music-results');root.innerHTML=matches.length?'<section class="music-section"><div class="music-section-head"><h2>Search results</h2><small>'+matches.length+' matches</small></div><div class="music-track-list">'+matches.map(musicRenderTrack).join('')+'</div></section>':'<div class="music-empty">No matching songs in the loaded catalogue. Try a music style above.</div>';musicBind(root)}});
  musicFetch('ALL MUSIC');
 }
 
+function renderBooksPage(){
+ document.body.classList.remove('short-mode');document.body.classList.remove('music-mode');document.body.classList.add('books-mode');
+ const data=pageData.Books;
+ main.innerHTML='<section class="dedicated-library-page"><div class="eyebrow">JOYHUb E-BOOKS</div><h1 class="page-title">Books</h1><p class="dedicated-subtitle">Stories, knowledge and inspiration, all in one place.</p><label class="dedicated-search">⌕ <input id="books-search" type="search" placeholder="Search books and authors…"></label><div class="chips" id="books-genres">'+data.genres.map((g,i)=>'<button class="chip '+(i===0?'active':'')+'" data-book-genre="'+g+'">'+g+'</button>').join('')+'</div><div class="section-head"><h2>Explore books</h2></div><div class="feed regular-feed" id="books-results">'+data.items.map(x=>card(x,false,'Books')).join('')+'</div><div class="dedicated-empty">Creator books and downloadable e-books will appear here as they are connected.</div></section>';
+ const chips=document.querySelector('#books-genres'),results=document.querySelector('#books-results');
+ chips.addEventListener('click',e=>{const b=e.target.closest('[data-book-genre]');if(!b)return;chips.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));const g=b.dataset.bookGenre;results.querySelectorAll('.content-card').forEach(c=>c.classList.toggle('hidden',g!=='ALL BOOKS'&&c.dataset.genre.toUpperCase()!==g));});
+ document.querySelector('#books-search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();results.querySelectorAll('.content-card').forEach(c=>c.classList.toggle('hidden',!c.innerText.toLowerCase().includes(q)));});
+}
 function showPage(name){
+ document.body.classList.toggle('music-mode',name==='Music');document.body.classList.toggle('books-mode',name==='Books');
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
  if(name==='Home'){document.body.classList.remove('short-mode');renderHome();return}
  if(name==='Music'){renderMusicPage();return;}
+ if(name==='Books'){renderBooksPage();return;}
  if(name==='Short'){document.body.classList.add('short-mode');renderShortPage();return;}
  if(name==='Affiliate'){main.innerHTML='<section class="joyhub-coming"><div class="coming-mark">◇</div><div class="eyebrow">JOYHUb PARTNERS</div><h1 class="page-title">Affiliate</h1><p>Share JoyHub with your audience and earn rewards when the programme launches.</p><span class="coming-pill">COMING SOON</span></section>';return;}
  if(name==='News'){main.innerHTML='<section class="joyhub-coming"><div class="coming-mark">▤</div><div class="eyebrow">JOYHUb UPDATES</div><h1 class="page-title">News</h1><p>News and important updates will appear here.</p><span class="coming-pill">COMING SOON</span></section>';return;}
@@ -593,7 +603,9 @@ document.querySelector('#top-create')?.addEventListener('click',openShortUploade
 shortUpload.addEventListener('change',()=>{const file=shortUpload.files?.[0];if(!file)return;if(file.size>50000000){alert('Short videos must be 50 MB or smaller.');shortUpload.value='';return;}document.body.classList.add('short-mode');showPage('Short');const feed=document.querySelector('#short-feed');if(feed){const url=URL.createObjectURL(file),card=document.createElement('article');card.className='short-post';card.innerHTML='<video controls playsinline autoplay muted></video><div class="short-post-caption"><strong>Your Short · local preview</strong><p>'+shortEsc(file.name)+' — publishing requires account and storage connection.</p></div>';card.querySelector('video').src=url;feed.prepend(card);shortToast('Local preview only. Publishing is not connected yet.');}shortUpload.value='';});
 function openJoyInbox(){let chats=[];try{chats=JSON.parse(localStorage.getItem('joyhub-inbox')||'[]')}catch(e){}const panel=document.createElement('section');panel.className='joy-inbox';panel.innerHTML='<div class="joy-inbox-header"><button class="round" id="inbox-back">←</button><div><h2>Inbox</h2><small>Private conversations</small></div><button class="round" id="new-chat">＋</button></div><div class="joy-inbox-list">'+(chats.length?chats.map((c,i)=>'<button class="joy-chat-row" data-chat="'+i+'"><span class="joy-chat-avatar">'+shortEsc((c.name||'U').charAt(0).toUpperCase())+'</span><span><b>'+shortEsc(c.name)+'</b><small>'+shortEsc((c.messages||[]).slice(-1)[0]?.body||'Start a conversation')+'</small></span></button>').join(''):'<div class="account-video-empty">Your messages will appear here. Start a new chat with someone on JoyHub.</div>')+'</div><div class="joy-inbox-foot">Messaging preview · stored only on this device until account messaging is connected.</div>';document.body.appendChild(panel);panel.querySelector('#inbox-back').onclick=()=>panel.remove();panel.querySelector('#new-chat').onclick=()=>{const name=prompt('Enter the JoyHub username to chat with:');if(!name||!name.trim())return;chats.push({name:name.trim().replace(/^@/,''),messages:[]});localStorage.setItem('joyhub-inbox',JSON.stringify(chats));panel.remove();openJoyInbox();};panel.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.chat),c=chats[i];panel.innerHTML='<div class="joy-inbox-header"><button class="round" id="chat-back">←</button><div><h2>@'+shortEsc(c.name)+'</h2><small>Conversation</small></div></div><div class="joy-chat-messages">'+(c.messages||[]).map(m=>'<div class="joy-message">'+shortEsc(m.body)+'</div>').join('')+'</div><form class="joy-chat-compose" id="chat-form"><input id="chat-text" placeholder="Write a message…"><button>Send</button></form><div class="joy-inbox-foot">Local preview only · not yet delivered to another account.</div>';panel.querySelector('#chat-back').onclick=()=>{panel.remove();openJoyInbox()};panel.querySelector('#chat-form').onsubmit=e=>{e.preventDefault();const body=panel.querySelector('#chat-text').value.trim();if(!body)return;c.messages=c.messages||[];c.messages.push({body,at:Date.now()});localStorage.setItem('joyhub-inbox',JSON.stringify(chats));panel.remove();openJoyInbox();};});}
 document.querySelector('#top-inbox')?.addEventListener('click',openJoyInbox);
-document.querySelector('#theme').addEventListener('click',()=>{document.body.classList.toggle('dark');document.querySelector('#theme').textContent=document.body.classList.contains('dark')?'☀':'☾'});
+function joySetTheme(theme){document.body.classList.toggle('light',theme==='light');document.body.classList.toggle('dark',theme==='dark');localStorage.setItem('joyhub-theme',theme);const t=document.querySelector('#theme');if(t){t.textContent=theme==='light'?'☾':'☀';t.setAttribute('aria-label',theme==='light'?'Switch to dark mode':'Switch to light mode');t.title=theme==='light'?'Switch to dark mode':'Switch to light mode';}}
+const savedJoyTheme=localStorage.getItem('joyhub-theme');joySetTheme(savedJoyTheme==='light'?'light':'dark');
+document.querySelector('#theme').addEventListener('click',()=>joySetTheme(document.body.classList.contains('light')?'dark':'light'));
 document.querySelector('#search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('.content-card').forEach(c=>c.classList.toggle('hidden',!c.innerText.toLowerCase().includes(q)))});
 let introTimer=null;
 function playJOYHUbSound(){try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;const ctx=new AudioCtx();if(ctx.state==='suspended')ctx.resume();[392,493.88,587.33,783.99].forEach((frequency,index)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime+.04+index*.17;osc.type='sine';osc.frequency.setValueAtTime(frequency,t);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.035,t+.16);gain.gain.exponentialRampToValueAtTime(.0001,t+1.65);osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+1.72)});setTimeout(()=>ctx.close(),2600)}catch(error){}}
@@ -741,4 +753,50 @@ catch{showGate();}
 .short-action.saved .action-icon{color:#b58aff!important}
 body.short-mode{background:#0a0710!important}
 body.short-mode .short-tabs{border-color:#49304f!important}
-</style></body></html>
+
+/* JoyHub dedicated pages and real light theme */
+body.light{--bg:#f7f4fa;--surface:#ffffff;--ink:#21172a;--muted:#685d70;--green:#e7f4eb;--green2:#c12c61;--purple:#7844bb;--purple-soft:#f0e7f8;--line:#ded3e5;--shadow:0 8px 24px #32104412;background:var(--bg);color:var(--ink)}
+body.light .top,body.light .bottom{background:#fffF}
+body.light .round,body.light .search,body.light .chip{background:#fff;color:var(--ink)}
+body.light .short-mode{background:#050607}
+body.music-mode .top .search,body.books-mode .top .search{display:none!important}
+body.music-mode .main,body.books-mode .main{padding-top:0}
+body.music-mode .music-page,body.books-mode .dedicated-library-page{min-height:calc(100dvh - 150px);padding:20px 14px 34px;background:var(--bg)}
+body.music-mode .music-page{max-width:100%;width:100%}
+.dedicated-library-page{max-width:100%;width:100%;margin:0 auto}
+.dedicated-subtitle{color:var(--muted);font-size:13px;margin:4px 0 15px}
+.dedicated-search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:0 13px;background:var(--surface);height:45px}
+.dedicated-search input{width:100%;border:0;outline:0;background:transparent;color:var(--ink)}
+.dedicated-empty{margin:18px 0;padding:16px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:12px}
+body.short-mode .short-page{max-width:none;width:100%;padding-left:0;padding-right:0}
+body.short-mode .short-post{border-radius:0}
+.short-post-caption{left:14px;right:82px}
+.short-post-actions{right:12px}
+.short-gift-modal{position:fixed;inset:0;z-index:120;background:#05030bd9;display:none;align-items:flex-end;justify-content:center;padding:14px}
+.short-gift-modal.open{display:flex}
+.short-gift-sheet{width:min(100%,560px);background:#21152b;color:#fff;border:1px solid #75416f;border-radius:22px;padding:18px;box-shadow:0 20px 60px #0009}
+.short-gift-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.short-gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}
+.short-gift-choice{background:#321e3d;color:#fff;border:1px solid #68456e;border-radius:14px;padding:12px 5px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.short-gift-choice .gift-emoji{font-size:30px}.short-gift-choice small{color:#d8c7e4;font-size:10px}
+.short-coin-balance{background:#120b19;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center}
+.short-coin-dashboard{position:fixed;z-index:15;top:72px;left:12px;background:#24142d;border:1px solid #75416f;color:#fff;border-radius:22px;padding:7px 12px;font-size:11px;font-weight:800}
+.gift-animation{position:absolute;z-index:8;inset:0;pointer-events:none;display:grid;place-items:center;font-size:76px;text-shadow:0 5px 24px #000;animation:giftBurst 1.6s ease-out forwards}
+@keyframes giftBurst{0%{opacity:0;transform:scale(.2) rotate(-20deg)}20%{opacity:1;transform:scale(1.25) rotate(8deg)}65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.6) translateY(-90px)}}
+@media(min-width:620px){body.short-mode .short-post{max-width:none;width:100%}}
+</style>
+<script id="joyhub-short-gifts-v1">
+(()=>{
+ const gifts=[{id:'heart',name:'Big Heart',emoji:'💖',coins:1000},{id:'lion',name:'Lion',emoji:'🦁',coins:5000},{id:'motorcycle',name:'Motorcycle',emoji:'🏍️',coins:10000},{id:'car',name:'Car',emoji:'🚗',coins:50000},{id:'plane',name:'Aeroplane',emoji:'✈️',coins:100000},{id:'axe',name:'Axe · Gift Box Breaker',emoji:'🪓',coins:1000000}];
+ const getBalance=()=>Number(localStorage.getItem('joyhub-jcoin-balance')||0);
+ function modal(){let el=document.querySelector('.short-gift-modal');if(el)return el;el=document.createElement('div');el.className='short-gift-modal';el.innerHTML='<section class="short-gift-sheet"><div class="short-gift-head"><div><b>Send a JoyHub Gift</b><div style="font-size:11px;color:#cbbbd5">Support this creator with J Coins</div></div><button class="round" data-gift-close>×</button></div><div class="short-coin-balance"><span>J Coin balance</span><b id="gift-balance">🪙 '+getBalance().toLocaleString()+'</b></div><div class="short-gift-grid">'+gifts.map(g=>'<button class="short-gift-choice" data-gift="'+g.id+'"><span class="gift-emoji">'+g.emoji+'</span><b>'+g.name+'</b><small>'+g.coins.toLocaleString()+' J Coins</small></button>').join('')+'</div><div style="font-size:11px;line-height:1.5;color:#cbbbd5">Gift prices are configured. Coin purchases, transfers, creator earnings and withdrawals still require a secure wallet and payment integration. No coins will be charged in this preview.</div></section>';document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-gift-close]'))el.classList.remove('open');const b=e.target.closest('[data-gift]');if(b){const g=gifts.find(x=>x.id===b.dataset.gift);const current=Number(localStorage.getItem('joyhub-jcoin-balance')||0);if(current<g.coins){shortToast('Not enough J Coins. Coin top-up is not connected yet.');return;}shortToast('Gift payments are not enabled yet. No coins were deducted.');}});return el}
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-short-gift]');if(!b)return;const m=modal();m.querySelector('#gift-balance').textContent='🪙 '+getBalance().toLocaleString();m.classList.add('open');});
+ const oldRender=window.shortRenderItems;
+ document.addEventListener('click',e=>{const a=e.target.closest('[data-short-post]');if(!a)return;});
+ const observer=new MutationObserver(()=>{if(!document.body.classList.contains('short-mode'))return;let dash=document.querySelector('.short-coin-dashboard');if(!dash){dash=document.createElement('div');dash.className='short-coin-dashboard';dash.textContent='🪙 '+getBalance().toLocaleString()+' J Coins';document.body.appendChild(dash);}});
+ observer.observe(document.body,{childList:true,subtree:true});
+ const originalShow=window.showPage;
+ document.querySelectorAll('.nav[data-page]').forEach(n=>n.addEventListener('click',()=>{setTimeout(()=>{if(n.dataset.page==='Short'){let d=document.querySelector('.short-coin-dashboard');if(!d){d=document.createElement('div');d.className='short-coin-dashboard';document.body.appendChild(d)}d.textContent='🪙 '+getBalance().toLocaleString()+' J Coins'}else document.querySelector('.short-coin-dashboard')?.remove()},80)}));
+})();
+</script>
+</body></html>
