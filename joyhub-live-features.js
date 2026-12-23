@@ -143,7 +143,7 @@ jhMsgStyle.textContent=`
 .jhm-overlay{position:fixed;inset:0;z-index:15000;background:#100b16;color:#faf5ff;display:none;flex-direction:column}
 .jhm-overlay.open{display:flex}.jhm-head{height:60px;flex:0 0 60px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid #49304f;background:#201326}
 .jhm-back{width:38px;height:38px;border:1px solid #49304f;border-radius:50%;background:#100b16;color:#fff;font-size:20px}
-.jhm-head h2{font-size:18px;margin:0;flex:1}.jhm-content{flex:1;min-height:0;overflow:auto;padding:14px}
+.jhm-head h2{font-size:18px;margin:0;flex:1}.jhm-content{flex:1;min-height:0;overflow:auto;padding:14px}.jhm-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 13px;padding:5px;background:#201326;border-radius:13px;position:sticky;top:0;z-index:2}.jhm-tab{border:0;border-radius:9px;padding:10px 3px;background:transparent;color:#b9a9c5;font-size:12px;font-weight:800}.jhm-tab span{display:block;font-size:18px;margin-bottom:3px}.jhm-tab.active{background:linear-gradient(120deg,#8e285b,#603b91);color:#fff}
 .jhm-search,.jhm-compose input{width:100%;height:44px;padding:0 14px;border-radius:13px;border:1px solid #49304f;background:#201326;color:#fff;font:inherit;outline:none}
 .jhm-row{padding:13px;border:1px solid #49304f;background:#201326;border-radius:14px;margin:9px 0;display:flex;align-items:center;gap:11px;color:#fff;width:100%;text-align:left}
 .jhm-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#c12c61,#8e5be8);font-weight:900}
@@ -166,7 +166,7 @@ function jhmEnsureOverlay(){
  let el=document.getElementById("jhm-overlay");if(el)return el;
  el=document.createElement("section");el.id="jhm-overlay";el.className="jhm-overlay";el.innerHTML='<header class="jhm-head"><button class="jhm-back" id="jhm-back" aria-label="Back">‹</button><h2 id="jhm-title">Chat</h2><button class="jhm-back" id="jhm-new" aria-label="New chat">＋</button></header><div class="jhm-content" id="jhm-content"></div><form class="jhm-compose" id="jhm-compose" hidden><input id="jhm-message" maxlength="4000" placeholder="Write a message…" autocomplete="off"><button class="jhm-send" type="submit">Send</button></form>';
  document.body.appendChild(el);
- el.querySelector("#jhm-back").onclick=()=>{if(jhmSelected){jhmSelected=null;jhmRenderInbox()}else jhmClose()};
+ el.querySelector("#jhm-back").onclick=()=>{if(jhmSelected){jhmSelected=null;jhmRenderInbox("Friends")}else jhmClose()};
  el.querySelector("#jhm-new").onclick=()=>jhmRenderNew();
  el.querySelector("#jhm-compose").onsubmit=jhmSendMessage;
  return el;
@@ -203,29 +203,54 @@ async function jhmOpen(kind){
   return;
  }
  if(kind==="notifications"){await jhmRenderNotifications();return}
- await jhmRenderInbox();
- jhmPoll=setInterval(()=>{if(el.classList.contains("open")){if(jhmSelected)jhmRenderConversation(jhmSelected,true);else jhmRenderInbox(true)}},6000);
+ await jhmRenderInbox("Friends");
+ jhmPoll=setInterval(()=>{if(el.classList.contains("open")){if(jhmSelected)jhmRenderConversation(jhmSelected,true);else jhmRenderInbox("Friends",true)}},6000);
 }
-async function jhmRenderInbox(quiet=false){
+async function jhmRenderInbox(tab="Friends",quiet=false){
  const el=jhmEnsureOverlay(),body=el.querySelector("#jhm-content"),form=el.querySelector("#jhm-compose");
  el.querySelector("#jhm-title").textContent="Chat";form.hidden=true;
- if(!quiet)body.innerHTML='<div class="jhm-empty">Loading your conversations…</div>';
+ const tabs='<div class="jhm-tabs">'+[['Unread','✉'],['Read','✓'],['Friends','♧'],['Calls','☎']].map(([name,ico])=>'<button type="button" class="jhm-tab '+(tab===name?'active':'')+'" data-jhm-tab="'+name+'"><span>'+ico+'</span>'+name+'</button>').join("")+'</div>';
+ const search='<input class="jhm-search" id="jhm-friend-search" placeholder="Search friends…" autocomplete="off">';
+ if(!quiet)body.innerHTML=tabs+(tab==="Friends"?search:"")+'<div id="jhm-list"><div class="jhm-empty">Loading…</div></div>';
+ else {const existing=body.querySelector(".jhm-tabs");if(existing)existing.outerHTML=tabs;}
+ body.querySelectorAll("[data-jhm-tab]").forEach(b=>b.onclick=()=>jhmRenderInbox(b.dataset.jhmTab));
+ if(tab==="Calls"){
+  body.querySelector("#jhm-list").innerHTML='<div class="jhm-empty"><div style="font-size:42px">☎</div><b>Calls</b><p>Your call history will appear here. Voice and video calling need a separate secure calling connection, which is not yet configured.</p></div>';
+  return;
+ }
  try{
-  const r=await tables.listRows({databaseId:DB,tableId:"joyhub_messages",queries:['orderDesc("created_at")','limit(100)']});
-  const rows=(r.rows||[]).filter(x=>x.sender_id===jhmUser.$id||x.recipient_id===jhmUser.$id);
-  const map=new Map();
-  rows.forEach(x=>{const other=x.sender_id===jhmUser.$id?x.recipient_id:x.sender_id;if(!map.has(other))map.set(other,x)});
-  const people=await Promise.all([...map.entries()].map(async([id,msg])=>{
-   let p=jhmProfiles.find(x=>x.user_id===id);
-   if(!p){try{const z=await tables.listRows({databaseId:DB,tableId:"profiles",queries:['equal("user_id", ["'+id+'"])','limit(1)']});p=z.rows?.[0];if(p)jhmProfiles.push(p)}catch{}}
-   return {id,msg,p};
-  }));
-  if(!people.length){body.innerHTML='<div class="jhm-empty"><div style="font-size:38px">💬</div><b>No conversations yet</b><p>Tap ＋ to find a JoyHub member and start a private conversation.</p></div>';return}
-  body.innerHTML=people.map(x=>'<button class="jhm-row" data-jhm-person="'+jhmEsc(x.id)+'"><span class="jhm-avatar">'+jhmEsc((x.p?.display_name||"J").slice(0,1).toUpperCase())+'</span><span class="jhm-copy"><b>'+jhmEsc(x.p?.display_name||"JoyHub member")+'</b><small>@'+jhmEsc(x.p?.handle||"member")+' · '+jhmEsc(x.msg.body)+'</small></span></button>').join("");
-  body.querySelectorAll("[data-jhm-person]").forEach(b=>b.onclick=()=>jhmRenderConversation(b.dataset.jhmPerson));
- }catch(e){body.innerHTML='<div class="jhm-empty">Could not load conversations.<br>'+jhmEsc(e.message)+'</div>'}
-}
-async function jhmRenderNew(){
+  const [mr,fr,pr]=await Promise.all([
+   tables.listRows({databaseId:DB,tableId:"joyhub_messages",queries:['orderDesc("created_at")','limit(200)']}),
+   tables.listRows({databaseId:DB,tableId:"follows",queries:['limit(500)']}),
+   tables.listRows({databaseId:DB,tableId:"profiles",queries:['limit(500)']})
+  ]);
+  const messages=(mr.rows||[]).filter(x=>x.sender_id===jhmUser.$id||x.recipient_id===jhmUser.$id);
+  jhmProfiles=pr.rows||[];
+  const byId=new Map(jhmProfiles.map(p=>[p.user_id,p]));
+  const followRows=fr.rows||[];
+  const friendIds=new Set();
+  followRows.forEach(f=>{if(f.follower_id===jhmUser.$id)friendIds.add(f.creator_id);if(f.creator_id===jhmUser.$id)friendIds.add(f.follower_id)});
+  const latest=new Map();
+  messages.forEach(m=>{const other=m.sender_id===jhmUser.$id?m.recipient_id:m.sender_id;if(!latest.has(other))latest.set(other,m)});
+  let items=[];
+  if(tab==="Friends"){
+   items=[...friendIds].filter(id=>id&&id!==jhmUser.$id).map(id=>({id,p:byId.get(id),msg:latest.get(id)}));
+  }else{
+   const grouped=new Map();
+   messages.forEach(m=>{const other=m.sender_id===jhmUser.$id?m.recipient_id:m.sender_id;if(!grouped.has(other))grouped.set(other,[]);grouped.get(other).push(m)});
+   items=[...grouped.entries()].map(([id,rows])=>({id,p:byId.get(id),msg:rows[0],rows}));
+   items=items.filter(x=>tab==="Unread"?x.rows.some(m=>m.sender_id===x.id&&m.recipient_id===jhmUser.$id&&!m.read_at):x.rows.every(m=>m.sender_id===jhmUser.$id||!!m.read_at));
+  }
+  items.sort((a,b)=>String(b.msg?.created_at||"").localeCompare(String(a.msg?.created_at||"")));
+  const render=arr=>{
+   const list=body.querySelector("#jhm-list");if(!list)return;
+   list.innerHTML=arr.length?arr.map(x=>'<button class="jhm-row" data-jhm-person="'+jhmEsc(x.id)+'"><span class="jhm-avatar">'+jhmEsc((x.p?.display_name||"J").slice(0,1).toUpperCase())+'</span><span class="jhm-copy"><b>'+jhmEsc(x.p?.display_name||"JoyHub member")+'</b><small>'+jhmEsc(x.p?.handle?"@"+x.p.handle:"Friend")+(x.msg?" · "+jhmEsc(x.msg.body):" · Start a conversation")+'</small></span>'+(x.rows?.some(m=>m.sender_id===x.id&&m.recipient_id===jhmUser.$id&&!m.read_at)?'<i class="jhm-unread"></i>':'')+'</button>').join(""):'<div class="jhm-empty">'+(tab==="Friends"?"Follow someone or get followed to add them to your friends list.":tab==="Unread"?"No unread messages.":"No read conversations yet.")+'</div>';
+   list.querySelectorAll("[data-jhm-person]").forEach(b=>b.onclick=()=>jhmRenderConversation(b.dataset.jhmPerson));
+  };
+  render(items);
+  const input=body.querySelector("#jhm-friend-search");if(input)input.oninput=()=>render(items.filter(x=>((x.p?.display_name||"")+" "+(x.p?.handle||"")).toLowerCase().includes(input.value.toLowerCase())));
+ }catch(e){body.querySelector("#jhm-list").innerHTML='<div class="jhm-empty">Chat list could not load: '+jhmEsc(e.message)+'</div>'}
+}async function jhmRenderNew(){
  const el=jhmEnsureOverlay(),body=el.querySelector("#jhm-content");el.querySelector("#jhm-title").textContent="New chat";el.querySelector("#jhm-compose").hidden=true;
  body.innerHTML='<input class="jhm-search" id="jhm-find" placeholder="Search JoyHub members by name or username"><div id="jhm-results" class="jhm-empty">Search for a member to start a conversation.</div>';
  const input=body.querySelector("#jhm-find");
