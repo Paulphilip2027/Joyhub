@@ -482,4 +482,119 @@ document.querySelectorAll('[data-player-action]').forEach(button=>button.addEven
 wireHomeFilters();
 loadArchiveMovies();
 loadYouTubeMovies('ALL');
-</script></body></html>
+</script>
+<style id="joyhub-auth-styles">
+#joyhub-auth-gate{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 20% 0%,#254d3b 0%,#111a16 42%,#090b0a 100%);color:#f4fff7;display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#joyhub-auth-gate.visible{display:flex}
+.jh-auth-card{width:min(100%,420px);border:1px solid #ffffff20;border-radius:24px;background:#111a16f2;box-shadow:0 24px 80px #0009;padding:25px 22px}
+.jh-auth-logo{font-size:28px;font-weight:950;letter-spacing:-1.5px;color:#c8f4d4}.jh-auth-sub{color:#b7c9bd;font-size:13px;line-height:1.55;margin:7px 0 20px}
+.jh-auth-tabs{display:flex;gap:8px;margin-bottom:18px}.jh-auth-tabs button,.jh-auth-mode button{flex:1;border:1px solid #ffffff20;background:#1c2821;color:#dcebe0;border-radius:12px;padding:11px;font-weight:750}.jh-auth-tabs button.active,.jh-auth-mode button.active{background:#20c968;color:#062313;border-color:#20c968}
+.jh-auth-card label{display:block;color:#d9e9df;font-size:12px;margin:12px 0 6px}.jh-auth-card input{width:100%;height:47px;border:1px solid #ffffff25;border-radius:12px;background:#080e0b;color:#fff;padding:0 13px;font-size:15px;outline:none}.jh-auth-card input:focus{border-color:#20c968}
+.jh-auth-submit{width:100%;height:48px;border:0;border-radius:13px;background:linear-gradient(100deg,#20c968,#9b78d1);color:#07170d;font-weight:900;margin-top:18px;font-size:15px}
+.jh-auth-switch{border:0;background:none;color:#bda5ef;text-decoration:underline;padding:13px 0 0;width:100%}.jh-auth-status{min-height:20px;color:#ffd59b;font-size:12px;line-height:1.5;margin-top:10px}.jh-auth-mode{display:flex;gap:8px;margin-bottom:12px}.jh-auth-note{color:#9baea2;font-size:11px;line-height:1.5;margin-top:13px}
+</style>
+<div id="joyhub-auth-gate" aria-modal="true" role="dialog" aria-label="JoyHub sign in">
+ <div class="jh-auth-card">
+  <div class="jh-auth-logo">JOYHUb</div>
+  <div class="jh-auth-sub">Sign in or create your account to continue. Your account gives you access to Shorts, Music, E-books, channels and messages.</div>
+  <div class="jh-auth-tabs"><button type="button" class="active" id="jh-login-tab">Log in</button><button type="button" id="jh-signup-tab">Create account</button></div>
+  <div class="jh-auth-mode"><button type="button" class="active" id="jh-email-mode">Email</button><button type="button" id="jh-phone-mode">Phone</button></div>
+  <form id="jh-email-form">
+   <label for="jh-name" id="jh-name-label" hidden>Your name</label><input id="jh-name" autocomplete="name" placeholder="Your name" hidden>
+   <label for="jh-email">Email address</label><input id="jh-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+   <label for="jh-password">Password</label><input id="jh-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+   <button class="jh-auth-submit" type="submit" id="jh-email-submit">Log in</button>
+  </form>
+  <form id="jh-phone-form" hidden>
+   <label for="jh-phone">Phone number</label><input id="jh-phone" type="tel" autocomplete="tel" placeholder="+2348012345678">
+   <div id="jh-otp-wrap" hidden><label for="jh-otp">SMS verification code</label><input id="jh-otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter the code sent to your phone"></div>
+   <button class="jh-auth-submit" type="submit" id="jh-phone-submit">Send verification code</button>
+  </form>
+  <button class="jh-auth-switch" id="jh-auth-switch" type="button">Forgot password?</button>
+  <div class="jh-auth-status" id="jh-auth-status" role="status"></div>
+  <div class="jh-auth-note">Phone sign-in uses a one-time SMS code. SMS delivery must be enabled for the project and may incur a charge. Email sign-in uses your email address and password.</div>
+ </div>
+</div>
+<script type="module" id="JOYHUB_APPWRITE_AUTH_GATE_V1">
+import { Client, Account, ID } from "https://esm.sh/appwrite@17.0.0";
+const client = new Client().setEndpoint("https://cloud.appwrite.io/v1").setProject("joyhub-social");
+const account = new Account(client);
+const gate = document.getElementById("joyhub-auth-gate");
+const status = document.getElementById("jh-auth-status");
+const loginTab = document.getElementById("jh-login-tab");
+const signupTab = document.getElementById("jh-signup-tab");
+const emailMode = document.getElementById("jh-email-mode");
+const phoneMode = document.getElementById("jh-phone-mode");
+const emailForm = document.getElementById("jh-email-form");
+const phoneForm = document.getElementById("jh-phone-form");
+const nameInput = document.getElementById("jh-name");
+const nameLabel = document.getElementById("jh-name-label");
+const emailInput = document.getElementById("jh-email");
+const passwordInput = document.getElementById("jh-password");
+const emailSubmit = document.getElementById("jh-email-submit");
+const phoneInput = document.getElementById("jh-phone");
+const otpInput = document.getElementById("jh-otp");
+const otpWrap = document.getElementById("jh-otp-wrap");
+const phoneSubmit = document.getElementById("jh-phone-submit");
+const switchButton = document.getElementById("jh-auth-switch");
+let mode = "login", method = "email", phoneToken = null;
+function message(value, bad=true){status.textContent=value;status.style.color=bad?"#ffd59b":"#9af0b5";}
+function refreshForm(){
+ loginTab.classList.toggle("active",mode==="login");signupTab.classList.toggle("active",mode==="signup");
+ emailMode.classList.toggle("active",method==="email");phoneMode.classList.toggle("active",method==="phone");
+ emailForm.hidden=method!=="email";phoneForm.hidden=method!=="phone";
+ nameInput.hidden=mode!=="signup"||method!=="email";nameLabel.hidden=nameInput.hidden;
+ emailSubmit.textContent=mode==="signup"?"Create account":"Log in";
+ switchButton.hidden=mode==="signup"||method!=="email";
+ phoneSubmit.textContent=phoneToken?"Verify and continue":"Send verification code";
+ otpWrap.hidden=!phoneToken;
+}
+function showGate(){gate.classList.add("visible");document.body.style.overflow="hidden";}
+function hideGate(){gate.classList.remove("visible");document.body.style.overflow="";}
+loginTab.addEventListener("click",()=>{mode="login";phoneToken=null;message("");refreshForm()});
+signupTab.addEventListener("click",()=>{mode="signup";method="email";phoneToken=null;message("");refreshForm()});
+emailMode.addEventListener("click",()=>{method="email";phoneToken=null;message("");refreshForm()});
+phoneMode.addEventListener("click",()=>{method="phone";phoneToken=null;message("");refreshForm()});
+emailForm.addEventListener("submit",async e=>{
+ e.preventDefault();emailSubmit.disabled=true;message("Please wait…",false);
+ try{
+  const email=emailInput.value.trim(),password=passwordInput.value;
+  if(mode==="signup"){
+   await account.create({userId:ID.unique(),email,password,name:nameInput.value.trim()||"JoyHub User"});
+  }
+  await account.createEmailPasswordSession({email,password});
+  const user=await account.get();
+  localStorage.setItem("joyhub-auth-user",JSON.stringify({id:user.$id,name:user.name,email:user.email}));
+  hideGate();message("Signed in",false);
+ }catch(err){message(err?.message||"Unable to sign in. Check your details and try again.");}
+ finally{emailSubmit.disabled=false;}
+});
+phoneForm.addEventListener("submit",async e=>{
+ e.preventDefault();phoneSubmit.disabled=true;message("Please wait…",false);
+ try{
+  if(!phoneToken){
+   const phone=phoneInput.value.trim();
+   if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error("Enter your full international phone number, for example +2348012345678.");
+   phoneToken=await account.createPhoneToken({userId:ID.unique(),phone});
+   message("Verification code requested. Enter the SMS code to continue.",false);
+  }else{
+   await account.createSession({userId:phoneToken.userId,secret:otpInput.value.trim()});
+   const user=await account.get();
+   localStorage.setItem("joyhub-auth-user",JSON.stringify({id:user.$id,name:user.name,phone:user.phone}));
+   hideGate();message("Signed in",false);
+  }
+  refreshForm();
+ }catch(err){message(err?.message||"Phone verification could not be completed. Check SMS authentication settings.");}
+ finally{phoneSubmit.disabled=false;}
+});
+switchButton.addEventListener("click",async()=>{
+ const email=emailInput.value.trim();if(!email){message("Enter your email address first.");return;}
+ try{await account.createRecovery({email,url:location.origin+location.pathname});message("Password reset instructions requested. Check your email.",false);}
+ catch(err){message(err?.message||"Password recovery could not be started.");}
+});
+refreshForm();
+try{await account.get();hideGate();}
+catch{showGate();}
+</script>
+
+</body></html>
