@@ -133,4 +133,4 @@ document.addEventListener("click",async e=>{
   if(create){e.preventDefault();e.stopImmediatePropagation();if(!state.user){await signedIn();}if(state.user){setPage("Short");renderShorts().then(openShortUpload);}}
 },{capture:true});
 document.addEventListener("input",e=>{if(e.target.id==="search"&&document.body.dataset.jhPage&&document.body.dataset.jhPage!=="Home")e.stopImmediatePropagation();},true);
-document.addEventListener("DOMContentLoaded",async()=>{await signedIn();const u=state.user;if(u){await loadMyChannel().catch(()=>{});}});
+// Authentication is requested only when a protected action is used; public pages remain browsable.
