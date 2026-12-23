@@ -262,8 +262,20 @@ async function jhmRenderInbox(tab="Friends",quiet=false){
    jhmProfiles=r.rows||[];
    const found=jhmProfiles.filter(p=>p.user_id!==jhmUser.$id&&((p.display_name||"").toLowerCase().includes(q)||(p.handle||"").toLowerCase().includes(q)));
    if(!found.length){out.className="jhm-empty";out.textContent="No matching JoyHub members found. They may need to create an account first.";return}
-   out.className="";out.innerHTML=found.map(p=>'<button class="jhm-row jhm-result" data-jhm-start="'+jhmEsc(p.user_id)+'"><span class="jhm-avatar">'+jhmEsc((p.display_name||"J").slice(0,1).toUpperCase())+'</span><span class="jhm-copy"><b>'+jhmEsc(p.display_name)+'</b><small>@'+jhmEsc(p.handle)+'</small></span></button>').join("");
+   const rel=await tables.listRows({databaseId:DB,tableId:"follows",queries:['equal("follower_id", ["'+jhmUser.$id+'"])','limit(500)']}).catch(()=>({rows:[]}));
+   const following=new Set((rel.rows||[]).map(x=>x.creator_id));
+   out.className="";out.innerHTML=found.map(p=>'<div class="jhm-row jhm-result"><span class="jhm-avatar">'+jhmEsc((p.display_name||"J").slice(0,1).toUpperCase())+'</span><span class="jhm-copy"><b>'+jhmEsc(p.display_name)+'</b><small>@'+jhmEsc(p.handle)+'</small></span><button type="button" class="jhm-send" data-jhm-follow="'+jhmEsc(p.user_id)+'">'+(following.has(p.user_id)?"Following":"Follow")+'</button><button type="button" class="jhm-send" data-jhm-start="'+jhmEsc(p.user_id)+'">Message</button></div>').join("");
    out.querySelectorAll("[data-jhm-start]").forEach(b=>b.onclick=()=>jhmRenderConversation(b.dataset.jhmStart));
+   out.querySelectorAll("[data-jhm-follow]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.jhmFollow;if(b.textContent==="Following")return;
+    b.disabled=true;
+    try{
+     await tables.createRow({databaseId:DB,tableId:"follows",rowId:ID.unique(),data:{follower_id:jhmUser.$id,creator_id:id,created_at:new Date().toISOString()},permissions:[Permission.read(Role.any()),Permission.update(Role.user(jhmUser.$id)),Permission.delete(Role.user(jhmUser.$id))]});
+     b.textContent="Following";
+     try{await tables.createRow({databaseId:DB,tableId:"joyhub_notifications",rowId:ID.unique(),data:{recipient_id:id,actor_id:jhmUser.$id,event_type:"follow",title:"New follower",body:(jhmUser.name||"A JoyHub member")+" started following you.",target_id:jhmUser.$id,created_at:new Date().toISOString()},permissions:[Permission.read(Role.user(id)),Permission.update(Role.user(id))]})}catch{}
+     toast("Following "+(found.find(x=>x.user_id===id)?.display_name||"member")+". They are now in your Friends list.");
+    }catch(err){b.disabled=false;toast("Could not follow this member: "+(err.message||"Please try again."))}
+   });
   }catch(e){out.className="jhm-empty";out.textContent="Member search is unavailable: "+e.message}
  };
 }
