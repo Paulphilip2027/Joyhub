@@ -609,6 +609,7 @@ loadYouTubeMovies('ALL');
 #joyhub-auth-gate{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 20% 0%,#254d3b 0%,#111a16 42%,#090b0a 100%);color:#f4fff7;display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
 #joyhub-auth-gate.visible{display:flex}
 .jh-auth-card{width:min(100%,420px);border:1px solid #ffffff20;border-radius:24px;background:#111a16f2;box-shadow:0 24px 80px #0009;padding:25px 22px}
+#jh-auth-close{float:right;width:34px;height:34px;border:1px solid #ffffff35;border-radius:50%;background:#ffffff12;color:#fff;font-size:25px;line-height:1;cursor:pointer}
 .jh-auth-logo{font-size:28px;font-weight:950;letter-spacing:-1.5px;color:#c8f4d4}.jh-auth-sub{color:#b7c9bd;font-size:13px;line-height:1.55;margin:7px 0 20px}
 .jh-auth-tabs{display:flex;gap:8px;margin-bottom:18px}.jh-auth-tabs button,.jh-auth-mode button{flex:1;border:1px solid #ffffff20;background:#1c2821;color:#dcebe0;border-radius:12px;padding:11px;font-weight:750}.jh-auth-tabs button.active,.jh-auth-mode button.active{background:#20c968;color:#062313;border-color:#20c968}
 .jh-auth-card label{display:block;color:#d9e9df;font-size:12px;margin:12px 0 6px}.jh-auth-card input{width:100%;height:47px;border:1px solid #ffffff25;border-radius:12px;background:#080e0b;color:#fff;padding:0 13px;font-size:15px;outline:none}.jh-auth-card input:focus{border-color:#20c968}
@@ -617,6 +618,7 @@ loadYouTubeMovies('ALL');
 </style>
 <div id="joyhub-auth-gate" aria-modal="true" role="dialog" aria-label="JoyHub sign in">
  <div class="jh-auth-card">
+  <button type="button" id="jh-auth-close" aria-label="Close sign in" title="Close sign in">×</button>
   <div class="jh-auth-logo">JOYHUb</div>
   <div class="jh-auth-sub">Sign in or create your account to continue. Your account gives you access to Shorts, Music, E-books, channels and messages.</div>
   <div class="jh-auth-tabs"><button type="button" class="active" id="jh-login-tab">Log in</button><button type="button" id="jh-signup-tab">Create account</button></div>
@@ -673,6 +675,9 @@ function refreshForm(){
 }
 function showGate(){gate.classList.add("visible");document.body.style.overflow="hidden";}
 function hideGate(){gate.classList.remove("visible");document.body.style.overflow="";}
+document.getElementById("jh-auth-close").addEventListener("click",hideGate);
+gate.addEventListener("click",e=>{if(e.target===gate)hideGate()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&gate.classList.contains("visible"))hideGate()});
 loginTab.addEventListener("click",()=>{mode="login";phoneToken=null;message("");refreshForm()});
 signupTab.addEventListener("click",()=>{mode="signup";method="email";phoneToken=null;message("");refreshForm()});
 emailMode.addEventListener("click",()=>{method="email";phoneToken=null;message("");refreshForm()});
@@ -716,7 +721,7 @@ switchButton.addEventListener("click",async()=>{
 });
 refreshForm();
 try{await account.get();hideGate();}
-catch{showGate();}
+catch{hideGate();}
 </script>
 
 <style id="joyhub-premium-theme-final">
