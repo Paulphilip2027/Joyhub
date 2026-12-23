@@ -186,9 +186,22 @@ async function jhmInit(){
  }catch(e){toast("Chat setup could not access your profile: "+(e.message||"Please try again."));return false}
 }
 async function jhmOpen(kind){
- if(!await jhmInit())return;
- const el=jhmEnsureOverlay();el.classList.add("open");
+ const el=jhmEnsureOverlay(),body=el.querySelector("#jhm-content"),form=el.querySelector("#jhm-compose");
+ el.classList.add("open");
  if(jhmPoll){clearInterval(jhmPoll);jhmPoll=null}
+ el.querySelector("#jhm-title").textContent=kind==="notifications"?"Notifications":"Chat";
+ form.hidden=true;
+ body.innerHTML='<div class="jhm-empty">Checking your JoyHub account…</div>';
+ try{jhmUser=await account.get();}
+ catch{
+  body.innerHTML='<div class="jhm-empty"><div style="font-size:38px">'+(kind==="notifications"?'🔔':'💬')+'</div><b>'+(kind==="notifications"?'Your notifications':'Your private chats')+'</b><p>Sign in to your JoyHub account to view '+(kind==="notifications"?'notifications':'messages')+' and use this feature.</p><button class="jhm-send" id="jhm-login" type="button">Sign in to JoyHub</button></div>';
+  body.querySelector("#jhm-login").onclick=()=>{jhmClose();document.querySelector("#joyhub-auth-gate")?.classList.add("visible")};
+  return;
+ }
+ if(!await jhmInit()){
+  body.innerHTML='<div class="jhm-empty">Your account could not be prepared for '+(kind==="notifications"?'notifications':'chat')+'. Please close this panel and try again.</div>';
+  return;
+ }
  if(kind==="notifications"){await jhmRenderNotifications();return}
  await jhmRenderInbox();
  jhmPoll=setInterval(()=>{if(el.classList.contains("open")){if(jhmSelected)jhmRenderConversation(jhmSelected,true);else jhmRenderInbox(true)}},6000);
