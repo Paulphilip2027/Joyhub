@@ -622,8 +622,8 @@ loadYouTubeMovies('ALL');
   <div class="jh-auth-mode"><button type="button" class="active" id="jh-email-mode">Email</button><button type="button" id="jh-phone-mode">Phone</button></div>
   <form id="jh-email-form">
    <label for="jh-name" id="jh-name-label" hidden>Your name</label><input id="jh-name" autocomplete="name" placeholder="Your name" hidden>
-   <label for="jh-email">Email address</label><input id="jh-email" type="email" autocomplete="email" placeholder="you@example.com" required>
-   <label for="jh-password">Password</label><input id="jh-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+   <label for="jh-email">Email address</label><input id="jh-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+   <label for="jh-password">Password</label><input id="jh-password" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
    <button class="jh-auth-submit" type="submit" id="jh-email-submit">Log in</button>
   </form>
   <form id="jh-phone-form" hidden>
@@ -679,7 +679,11 @@ phoneMode.addEventListener("click",()=>{method="phone";phoneToken=null;message("
 emailForm.addEventListener("submit",async e=>{
  e.preventDefault();emailSubmit.disabled=true;message("Please wait…",false);
  try{
-  const email=emailInput.value.trim(),password=passwordInput.value;
+  const formData=new FormData(emailForm);
+  const email=String(formData.get("email")||emailInput.value||"").trim();
+  const password=String(formData.get("password")||passwordInput.value||"");
+  if(!email)throw new Error("Please enter your email address. If your phone autofilled it, tap the email box and select the address again.");
+  if(!password)throw new Error("Please enter your password.");
   if(mode==="signup"){
    await account.create({userId:ID.unique(),email,password,name:nameInput.value.trim()||"JoyHub User"});
   }
