@@ -683,7 +683,7 @@ emailForm.addEventListener("submit",async e=>{
   if(mode==="signup"){
    await account.create({userId:ID.unique(),email,password,name:nameInput.value.trim()||"JoyHub User"});
   }
-  await account.createEmailPasswordSession({email,password});
+  await account.createEmailPasswordSession(email,password);
   const user=await account.get();
   localStorage.setItem("joyhub-auth-user",JSON.stringify({id:user.$id,name:user.name,email:user.email}));
   hideGate();message("Signed in",false);
