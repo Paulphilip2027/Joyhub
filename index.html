@@ -162,6 +162,34 @@ body.short-mode .bottom .nav{color:#d0d0d0}body.short-mode .bottom .nav.active{c
 .joyhub-3d{font-size:clamp(58px,16vw,116px)!important;font-weight:1000!important;letter-spacing:-5px!important;text-transform:uppercase!important;background:linear-gradient(110deg,#ff527f 0%,#e02e67 30%,#b56aff 68%,#e5c2ff 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:1px 1px 0 #a51f54,2px 2px 0 #79235f,4px 5px 0 #451a55,7px 10px 22px #000,0 0 34px #c04dba88!important;filter:drop-shadow(0 0 18px #d33b8588)!important;animation:logoReveal 1.35s ease-out both}
 .intro-caption{position:static!important;color:#e8c6f5!important;font-size:10px!important;font-weight:800;letter-spacing:5px!important;text-shadow:0 2px 12px #000}
 .movie-watermark{display:none!important}
+
+/* Targeted Shorts tab alignment fix: keep all three tabs fully visible on narrow phones */
+@media(max-width:480px){
+  body.short-mode .short-tabs{
+    width:100%;
+    min-width:0;
+    box-sizing:border-box;
+    display:flex!important;
+    justify-content:space-evenly!important;
+    align-items:center!important;
+    gap:0!important;
+    margin-left:0!important;
+    margin-right:0!important;
+    padding-left:14px!important;
+    padding-right:14px!important;
+    overflow:visible!important;
+    transform:none!important;
+  }
+  body.short-mode .short-tabs .short-tab{
+    flex:0 0 auto!important;
+    min-width:0!important;
+    white-space:nowrap!important;
+    text-align:center!important;
+    padding-left:5px!important;
+    padding-right:5px!important;
+  }
+}
+
 </style>
 </style></head>
 <body><div class="app">
