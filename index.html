@@ -622,7 +622,7 @@ loadYouTubeMovies('ALL');
   <div class="jh-auth-mode"><button type="button" class="active" id="jh-email-mode">Email</button><button type="button" id="jh-phone-mode">Phone</button></div>
   <form id="jh-email-form">
    <label for="jh-name" id="jh-name-label" hidden>Your name</label><input id="jh-name" autocomplete="name" placeholder="Your name" hidden>
-   <label for="jh-email">Email address</label><input id="jh-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+   <label for="jh-email">Email address</label><input id="jh-email" name="email" type="email" autocomplete="email" value="paulochochephilip2027@gmail.com" placeholder="you@example.com" required>
    <label for="jh-password">Password</label><input id="jh-password" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
    <button class="jh-auth-submit" type="submit" id="jh-email-submit">Log in</button>
   </form>
@@ -685,9 +685,9 @@ emailForm.addEventListener("submit",async e=>{
   if(!email)throw new Error("Please enter your email address. If your phone autofilled it, tap the email box and select the address again.");
   if(!password)throw new Error("Please enter your password.");
   if(mode==="signup"){
-   await account.create({userId:ID.unique(),email,password,name:nameInput.value.trim()||"JoyHub User"});
+   await account.create(ID.unique(),email,password,nameInput.value.trim()||"JoyHub User");
   }
-  await account.createEmailPasswordSession({email,password});
+  await account.createEmailPasswordSession(email,password);
   const user=await account.get();
   localStorage.setItem("joyhub-auth-user",JSON.stringify({id:user.$id,name:user.name,email:user.email}));
   hideGate();message("Signed in",false);
