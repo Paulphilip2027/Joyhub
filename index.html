@@ -451,7 +451,8 @@ function showPage(name){
  if(name==='Home'){renderHome();return}
  if(name==='Short'){document.body.classList.add('short-mode');renderShortPage();return;}
  const data=pageData[name];
- if(name==='Account'){renderJoyAccount();return;}\n if(data){
+ if(name==='Account'){renderJoyAccount();return;}
+ if(data){
  const chips=data.genres.map((g,i)=>'<button class="chip '+(i===0?'active':'')+'" data-page-genre="'+g+'">'+g+'</button>').join('');
  const promoted=data.promoted.map(x=>card(x,true,data.kind)).join('');
  const regular=data.items.map(x=>card(x,false,data.kind)).join('');
