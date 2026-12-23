@@ -437,7 +437,7 @@ function shortRenderItems(items,append=false){
  const feed=document.querySelector('#short-feed');if(!feed)return;
  if(!append)feed.innerHTML='';
  if(!items.length&&!append){feed.innerHTML='<div class="short-empty">No videos found right now. Try again shortly.</div>';return}
- feed.insertAdjacentHTML('beforeend',items.map(shortCard).join(''));
+ feed.insertAdjacentHTML('beforeend',items.map(shortCard).join(''));document.dispatchEvent(new CustomEvent('joyhub:short-feed-rendered'));
 }
 async function shortLoadPage(append=false){
  if(shortLoading)return;const token=shortPageToken;if(!append){shortItems=[];shortSeen=new Set();shortNextPage='';const feed=document.querySelector('#short-feed');if(feed)feed.innerHTML='<div class="short-loading">Loading videos…<br><small>Finding embeddable Creative Commons clips</small></div>'}
@@ -875,6 +875,7 @@ const observer=new MutationObserver(()=>{
  const home=document.querySelector("#youtube-regular");if(home&&!home.dataset.jhBound){home.dataset.jhBound="1";loadChannelFeed("movie",home)}
 });
 observer.observe(document.body,{childList:true,subtree:true});
+document.addEventListener("joyhub:short-feed-rendered",()=>loadPublicShorts());
 window.JoyHubPublisher={createChannel,openChannelUpload,publishShort,loadPublicShorts};
 </script>
 </body></html>
