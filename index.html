@@ -475,7 +475,7 @@ function musicRenderSections(){
  const latest=[...musicTracks].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const oldies=[...musicTracks].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  const popular=[...musicTracks].sort((a,b)=>(b.downloads||0)-(a.downloads||0));
- root.innerHTML='<section class="music-section"><div class="music-section-head"><h2>Popular right now</h2><small>Most listened catalogue picks</small></div><div class="music-album-row">'+popular.slice(0,12).map(musicRenderAlbum).join('')+'</div></section><section class="music-section"><div class="music-section-head"><h2>Latest releases</h2><small>Newest catalogue additions</small></div><div class="music-track-list">'+latest.slice(0,18).map(musicRenderTrack).join('')+'</div></section><section class="music-section"><div class="music-section-head"><h2>Old-school favourites</h2><small>Earlier recordings and classics</small></div><div class="music-album-row">'+oldies.slice(0,12).map(musicRenderAlbum).join('')+'</div></section><section class="music-section"><div class="music-section-head"><h2>All music</h2><small>'+musicTracks.length+' tracks found</small></div><div class="music-track-list">'+musicTracks.map(musicRenderTrack).join('')+'</div></section>';
+ root.innerHTML='<section class="music-section"><div class="music-section-head"><h2>Popular right now</h2><small>Popular in the music catalogue</small></div><div class="music-album-row">'+popular.slice(0,12).map(musicRenderAlbum).join('')+'</div></section><section class="music-section"><div class="music-section-head"><h2>Latest releases</h2><small>Latest catalogue additions</small></div><div class="music-track-list">'+latest.slice(0,18).map(musicRenderTrack).join('')+'</div></section><section class="music-section"><div class="music-section-head"><h2>Old-school favourites</h2><small>Earlier recordings and classics</small></div><div class="music-album-row">'+oldies.slice(0,12).map(musicRenderAlbum).join('')+'</div></section><section class="music-section"><div class="music-section-head"><h2>All music</h2><small>'+musicTracks.length+' tracks found</small></div><div class="music-track-list">'+musicTracks.map(musicRenderTrack).join('')+'</div></section>';
  musicBind(root);
 }
 async function musicFetch(genre='ALL MUSIC'){
@@ -483,8 +483,10 @@ async function musicFetch(genre='ALL MUSIC'){
  root.innerHTML='<div class="music-skeleton"></div><div class="music-skeleton"></div><div class="music-skeleton"></div>';status.textContent='Finding music and checking available playback files…';musicTracks=[];
  try{
   const term=musicGenreTerms[genre]||'music';
-  const q='mediatype:audio AND licenseurl:* AND (title:('+term+') OR subject:('+term+') OR description:('+term+'))';
-  const p=new URLSearchParams({q,output:'json',rows:'60',page:'1','sort[]':'downloads desc'});
+  const q=genre==='ALL MUSIC'
+   ? 'mediatype:audio AND licenseurl:* AND (collection:opensource_audio OR collection:netlabels OR collection:audio_music OR subject:music)'
+   : 'mediatype:audio AND licenseurl:* AND (title:"'+term+'" OR subject:"'+term+'" OR description:"'+term+'")';
+  const p=new URLSearchParams({q,output:'json',rows:'100',page:'1','sort[]':'date desc'});
   ['identifier','title','creator','date','year','licenseurl','subject','downloads','collection'].forEach(x=>p.append('fl[]',x));
   const r=await fetch('https://archive.org/advancedsearch.php?'+p.toString(),{headers:{Accept:'application/json'}});
   if(!r.ok)throw new Error('Music catalogue request failed ('+r.status+')');
