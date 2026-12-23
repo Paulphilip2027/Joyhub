@@ -61,7 +61,7 @@ body.short-mode{overflow:hidden;background:#050607}
 body.short-mode .app{max-width:none;height:100dvh;min-height:100dvh;padding:0 0 calc(62px + env(safe-area-inset-bottom));overflow:hidden}
 body.short-mode .main{height:calc(100dvh - 62px - env(safe-area-inset-bottom));min-height:0;padding:0;overflow:hidden}
 body.short-mode .bottom{width:100%;max-width:none}
-.short-page{height:100%;width:100%;max-width:none;margin:0 auto;padding:8px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.short-page{height:100%;max-width:760px;margin:0 auto;padding:8px 10px 0;display:flex;flex-direction:column;overflow:hidden}
 .short-head{display:flex;align-items:center;gap:10px;flex:0 0 auto;margin:0 0 7px}
 .short-search{flex:1;min-width:0;height:40px;border-radius:22px;background:#191a1d;border:1px solid #303236;padding:0 13px}
 .short-search input{height:38px;color:#fff}
@@ -73,7 +73,7 @@ body.short-mode .bottom{width:100%;max-width:none}
 .short-tab.active:after{background:#20c968;bottom:-8px;height:2px}
 .short-feed{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scrollbar-width:none;padding:0 0 8px}
 .short-feed::-webkit-scrollbar{display:none}
-.short-post{position:relative;width:100%;height:calc(100dvh - 174px - env(safe-area-inset-bottom));min-height:360px;max-height:none;max-width:none;margin:0 auto 10px;scroll-snap-align:start;scroll-snap-stop:always;border-radius:0;overflow:hidden;background:#08090b;color:#fff;isolation:isolate}
+.short-post{position:relative;width:100%;height:calc(100dvh - 174px - env(safe-area-inset-bottom));min-height:360px;max-height:780px;max-width:430px;margin:0 auto 10px;scroll-snap-align:start;scroll-snap-stop:always;border-radius:17px;overflow:hidden;background:#08090b;color:#fff;isolation:isolate}
 .short-post iframe,.short-post video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;background:#000}
 .short-post:after{content:"";position:absolute;inset:45% 0 0;z-index:1;pointer-events:none;background:linear-gradient(transparent,#0009)}
 .short-post-caption{position:absolute;z-index:2;left:13px;right:78px;bottom:15px;color:#fff;text-shadow:0 1px 5px #000}
@@ -163,19 +163,6 @@ body.short-mode .bottom .nav{color:#d0d0d0}body.short-mode .bottom .nav.active{c
 .intro-caption{position:static!important;color:#e8c6f5!important;font-size:10px!important;font-weight:800;letter-spacing:5px!important;text-shadow:0 2px 12px #000}
 .movie-watermark{display:none!important}
 </style>
-
-.jh-publish-modal{position:fixed;inset:0;z-index:300;background:#05030bdc;display:none;align-items:center;justify-content:center;padding:14px}
-.jh-publish-modal.open{display:flex}
-.jh-publish-card{width:min(100%,520px);max-height:90dvh;overflow:auto;background:#21152b;color:#fff;border:1px solid #75416f;border-radius:20px;padding:18px}
-.jh-publish-card label{display:block;font-size:12px;margin:12px 0;color:#eadcf2}
-.jh-publish-card input,.jh-publish-card textarea,.jh-publish-card select{display:block;width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid #68456e;background:#100b16;color:#fff}
-.jh-publish-card button{border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(110deg,#c12c61,#8e5be8);color:#fff;font-weight:800}
-.jh-published-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
-.jh-published-item{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.jh-published-item img,.jh-published-item video{width:100%;aspect-ratio:16/10;object-fit:cover;background:#09060d}
-.jh-published-item .meta{padding:9px;font-size:12px}
-.jh-published-item audio{width:100%;max-width:100%}
-.jh-upload-status{font-size:12px;color:#f3c8e2;margin:10px 0}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="topline"><div class="brand"><span class="logo">☾</span>JOYHUb</div><div class="actions"><button class="round top-create" id="top-create" aria-label="Upload a Short video">＋</button><button class="round" id="top-inbox" aria-label="Inbox">▤</button><button class="round" aria-label="Search" onclick="document.querySelector('#search').focus()">⌕</button><button class="round" id="theme" aria-label="Toggle theme">☾</button></div></div><div class="search"><span>⌕</span><input id="search" placeholder="Search movies, music, books and creators…"></div><div class="chips" id="home-movie-genres"><button class="chip active" data-home-genre="ALL">ALL</button><button class="chip" data-home-genre="NOLLYWOOD">NOLLYWOOD</button><button class="chip" data-home-genre="CHANNELS">CHANNELS</button><button class="chip" data-home-genre="BOLLYWOOD">BOLLYWOOD</button><button class="chip" data-home-genre="ACTION">ACTION</button><button class="chip" data-home-genre="COMEDY">COMEDY</button><button class="chip" data-home-genre="DRAMA">DRAMA</button><button class="chip" data-home-genre="THRILLER">THRILLER</button><button class="chip" data-home-genre="ROMANCE">ROMANCE</button><button class="chip" data-home-genre="HORROR">HORROR</button><button class="chip" data-home-genre="ADVENTURE">ADVENTURE</button><button class="chip" data-home-genre="FANTASY">FANTASY</button><button class="chip" data-home-genre="SCI-FI">SCI-FI</button><button class="chip" data-home-genre="CRIME">CRIME</button><button class="chip" data-home-genre="ANIMATION">ANIMATION</button><button class="chip" data-home-genre="FAMILY">FAMILY</button><button class="chip" data-home-genre="WAR">WAR</button><button class="chip" data-home-genre="WESTERN">WESTERN</button><button class="chip" data-home-genre="DOCUMENTARY">DOCUMENTARY</button><button class="chip" data-home-genre="SPORTS">SPORTS</button></div></header>
@@ -437,7 +424,7 @@ function shortRenderItems(items,append=false){
  const feed=document.querySelector('#short-feed');if(!feed)return;
  if(!append)feed.innerHTML='';
  if(!items.length&&!append){feed.innerHTML='<div class="short-empty">No videos found right now. Try again shortly.</div>';return}
- feed.insertAdjacentHTML('beforeend',items.map(shortCard).join(''));document.dispatchEvent(new CustomEvent('joyhub:short-feed-rendered'));
+ feed.insertAdjacentHTML('beforeend',items.map(shortCard).join(''));
 }
 async function shortLoadPage(append=false){
  if(shortLoading)return;const token=shortPageToken;if(!append){shortItems=[];shortSeen=new Set();shortNextPage='';const feed=document.querySelector('#short-feed');if(feed)feed.innerHTML='<div class="short-loading">Loading videos…<br><small>Finding embeddable Creative Commons clips</small></div>'}
@@ -470,7 +457,7 @@ function renderShortPage(){
   const like=e.target.closest('[data-short-like]');if(like){const id=like.dataset.shortLike;let a=shortStore('likes',[]);a=a.includes(id)?a.filter(v=>v!==id):[...a,id];shortSave('likes',a);like.classList.toggle('liked',a.includes(id));shortToast(a.includes(id)?'Liked on this device':'Like removed');return}
   const follow=e.target.closest('[data-short-follow]');if(follow){const name=follow.dataset.shortFollow;let a=shortStore('follows',[]);a=a.includes(name)?a.filter(v=>v!==name):[...a,name];shortSave('follows',a);follow.textContent=a.includes(name)?'Following':'Follow';shortToast(a.includes(name)?'Following '+name:'Unfollowed '+name);return}
   const save=e.target.closest('[data-short-save]');if(save){const id=save.dataset.shortSave;let a=shortStore('saved',[]);const item=shortItems.find(x=>x.id===id);if(a.some(v=>v.id===id)){a=a.filter(v=>v.id!==id);save.classList.remove('saved');shortToast('Removed from Saved')}else{if(item)a.push({id:item.id,title:item.title,channel:item.channel,url:'https://www.youtube.com/watch?v='+id});save.classList.add('saved');shortToast('Saved to JoyHub SHORT library')}shortSave('saved',a);return}
-  const gift=e.target.closest('[data-short-gift]');if(gift){return}
+  const gift=e.target.closest('[data-short-gift]');if(gift){shortToast('Gifts are coming soon. Sending gifts will be enabled after creator wallets and payments are connected.');return}
   const comment=e.target.closest('[data-short-comment]');if(comment){const id=comment.dataset.shortComment;const body=prompt('Write a comment:');if(body&&body.trim()){const all=shortStore('comments',{});all[id]=[...(all[id]||[]),{body:body.trim(),at:Date.now()}];shortSave('comments',all);shortToast('Comment saved on this phone. Public comments need account connection.')}return}
   const share=e.target.closest('[data-short-share]');if(share){const id=share.dataset.shortShare,url='https://www.youtube.com/watch?v='+id;try{if(navigator.share)await navigator.share({title:'Watch on JoyHub SHORT',url});else{await navigator.clipboard.writeText(url);shortToast('Video link copied')}}catch(err){}}
  });
@@ -570,27 +557,17 @@ function musicPlay(index){
  musicAudio.play().catch(()=>{const msg=player.querySelector('small');if(msg)msg.textContent='Tap play to start audio. Playback may depend on the source file.'});
 }
 function renderMusicPage(){
- document.body.classList.remove('short-mode');document.body.classList.add('music-mode');document.body.classList.remove('books-mode');
+ document.body.classList.remove('short-mode');
  main.innerHTML='<div class="music-page"><div class="music-topline"><div><div class="eyebrow">JOYHUb MUSIC</div><h1 class="page-title" style="margin:4px 0">Music for every mood</h1></div><span style="font-size:24px;color:var(--purple)">♫</span></div><label class="music-search"><span>⌕</span><input id="music-search" type="search" placeholder="Search songs, artists and styles…"></label><div class="music-chips" id="music-chips">'+musicGenres.map((g,i)=>'<button class="'+(i===0?'active':'')+'" data-music-genre="'+musicEsc(g)+'">'+musicEsc(g)+'</button>').join('')+'</div><section class="music-feature"><div><small>JOYHUb SOUNDTRACK</small><h2>Find your next favourite song.</h2><p>Explore new discoveries, familiar sounds and music from different generations.</p></div><div class="music-feature-art">♫</div></section><div class="section-head" style="padding:0 16px"><h2>Recommended for you</h2></div><div class="music-empty" id="music-promoted-note">Promoted music from JoyHub creators will appear here when creators feature their songs. No sponsored tracks are being invented.</div><div id="music-status" class="music-empty">Loading music…</div><div id="music-results"></div></div>';
  const chips=document.querySelector('#music-chips');chips.addEventListener('click',e=>{const b=e.target.closest('[data-music-genre]');if(!b)return;chips.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));musicFetch(b.dataset.musicGenre)});
  const search=document.querySelector('#music-search');search.addEventListener('keydown',e=>{if(e.key==='Enter'){const q=search.value.trim().toLowerCase();const matches=musicTracks.filter(t=>(t.title+' '+t.artist+' '+t.album).toLowerCase().includes(q));const root=document.querySelector('#music-results');root.innerHTML=matches.length?'<section class="music-section"><div class="music-section-head"><h2>Search results</h2><small>'+matches.length+' matches</small></div><div class="music-track-list">'+matches.map(musicRenderTrack).join('')+'</div></section>':'<div class="music-empty">No matching songs in the loaded catalogue. Try a music style above.</div>';musicBind(root)}});
  musicFetch('ALL MUSIC');
 }
 
-function renderBooksPage(){
- document.body.classList.remove('short-mode');document.body.classList.remove('music-mode');document.body.classList.add('books-mode');
- const data=pageData.Books;
- main.innerHTML='<section class="dedicated-library-page"><div class="eyebrow">JOYHUb E-BOOKS</div><h1 class="page-title">Books</h1><p class="dedicated-subtitle">Stories, knowledge and inspiration, all in one place.</p><label class="dedicated-search">⌕ <input id="books-search" type="search" placeholder="Search books and authors…"></label><div class="chips" id="books-genres">'+data.genres.map((g,i)=>'<button class="chip '+(i===0?'active':'')+'" data-book-genre="'+g+'">'+g+'</button>').join('')+'</div><div class="section-head"><h2>Explore books</h2></div><div class="feed regular-feed" id="books-results">'+data.items.map(x=>card(x,false,'Books')).join('')+'</div><div class="dedicated-empty">Creator books and downloadable e-books will appear here as they are connected.</div></section>';
- const chips=document.querySelector('#books-genres'),results=document.querySelector('#books-results');
- chips.addEventListener('click',e=>{const b=e.target.closest('[data-book-genre]');if(!b)return;chips.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));const g=b.dataset.bookGenre;results.querySelectorAll('.content-card').forEach(c=>c.classList.toggle('hidden',g!=='ALL BOOKS'&&c.dataset.genre.toUpperCase()!==g));});
- document.querySelector('#books-search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();results.querySelectorAll('.content-card').forEach(c=>c.classList.toggle('hidden',!c.innerText.toLowerCase().includes(q)));});
-}
 function showPage(name){
- document.body.classList.toggle('music-mode',name==='Music');document.body.classList.toggle('books-mode',name==='Books');
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
  if(name==='Home'){document.body.classList.remove('short-mode');renderHome();return}
  if(name==='Music'){renderMusicPage();return;}
- if(name==='Books'){renderBooksPage();return;}
  if(name==='Short'){document.body.classList.add('short-mode');renderShortPage();return;}
  if(name==='Affiliate'){main.innerHTML='<section class="joyhub-coming"><div class="coming-mark">◇</div><div class="eyebrow">JOYHUb PARTNERS</div><h1 class="page-title">Affiliate</h1><p>Share JoyHub with your audience and earn rewards when the programme launches.</p><span class="coming-pill">COMING SOON</span></section>';return;}
  if(name==='News'){main.innerHTML='<section class="joyhub-coming"><div class="coming-mark">▤</div><div class="eyebrow">JOYHUb UPDATES</div><h1 class="page-title">News</h1><p>News and important updates will appear here.</p><span class="coming-pill">COMING SOON</span></section>';return;}
@@ -616,9 +593,7 @@ document.querySelector('#top-create')?.addEventListener('click',openShortUploade
 shortUpload.addEventListener('change',()=>{const file=shortUpload.files?.[0];if(!file)return;if(file.size>50000000){alert('Short videos must be 50 MB or smaller.');shortUpload.value='';return;}document.body.classList.add('short-mode');showPage('Short');const feed=document.querySelector('#short-feed');if(feed){const url=URL.createObjectURL(file),card=document.createElement('article');card.className='short-post';card.innerHTML='<video controls playsinline autoplay muted></video><div class="short-post-caption"><strong>Your Short · local preview</strong><p>'+shortEsc(file.name)+' — publishing requires account and storage connection.</p></div>';card.querySelector('video').src=url;feed.prepend(card);shortToast('Local preview only. Publishing is not connected yet.');}shortUpload.value='';});
 function openJoyInbox(){let chats=[];try{chats=JSON.parse(localStorage.getItem('joyhub-inbox')||'[]')}catch(e){}const panel=document.createElement('section');panel.className='joy-inbox';panel.innerHTML='<div class="joy-inbox-header"><button class="round" id="inbox-back">←</button><div><h2>Inbox</h2><small>Private conversations</small></div><button class="round" id="new-chat">＋</button></div><div class="joy-inbox-list">'+(chats.length?chats.map((c,i)=>'<button class="joy-chat-row" data-chat="'+i+'"><span class="joy-chat-avatar">'+shortEsc((c.name||'U').charAt(0).toUpperCase())+'</span><span><b>'+shortEsc(c.name)+'</b><small>'+shortEsc((c.messages||[]).slice(-1)[0]?.body||'Start a conversation')+'</small></span></button>').join(''):'<div class="account-video-empty">Your messages will appear here. Start a new chat with someone on JoyHub.</div>')+'</div><div class="joy-inbox-foot">Messaging preview · stored only on this device until account messaging is connected.</div>';document.body.appendChild(panel);panel.querySelector('#inbox-back').onclick=()=>panel.remove();panel.querySelector('#new-chat').onclick=()=>{const name=prompt('Enter the JoyHub username to chat with:');if(!name||!name.trim())return;chats.push({name:name.trim().replace(/^@/,''),messages:[]});localStorage.setItem('joyhub-inbox',JSON.stringify(chats));panel.remove();openJoyInbox();};panel.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.chat),c=chats[i];panel.innerHTML='<div class="joy-inbox-header"><button class="round" id="chat-back">←</button><div><h2>@'+shortEsc(c.name)+'</h2><small>Conversation</small></div></div><div class="joy-chat-messages">'+(c.messages||[]).map(m=>'<div class="joy-message">'+shortEsc(m.body)+'</div>').join('')+'</div><form class="joy-chat-compose" id="chat-form"><input id="chat-text" placeholder="Write a message…"><button>Send</button></form><div class="joy-inbox-foot">Local preview only · not yet delivered to another account.</div>';panel.querySelector('#chat-back').onclick=()=>{panel.remove();openJoyInbox()};panel.querySelector('#chat-form').onsubmit=e=>{e.preventDefault();const body=panel.querySelector('#chat-text').value.trim();if(!body)return;c.messages=c.messages||[];c.messages.push({body,at:Date.now()});localStorage.setItem('joyhub-inbox',JSON.stringify(chats));panel.remove();openJoyInbox();};});}
 document.querySelector('#top-inbox')?.addEventListener('click',openJoyInbox);
-function joySetTheme(theme){document.body.classList.toggle('light',theme==='light');document.body.classList.toggle('dark',theme==='dark');localStorage.setItem('joyhub-theme',theme);const t=document.querySelector('#theme');if(t){t.textContent=theme==='light'?'☾':'☀';t.setAttribute('aria-label',theme==='light'?'Switch to dark mode':'Switch to light mode');t.title=theme==='light'?'Switch to dark mode':'Switch to light mode';}}
-const savedJoyTheme=localStorage.getItem('joyhub-theme');joySetTheme(savedJoyTheme==='light'?'light':'dark');
-document.querySelector('#theme').addEventListener('click',()=>joySetTheme(document.body.classList.contains('light')?'dark':'light'));
+document.querySelector('#theme').addEventListener('click',()=>{document.body.classList.toggle('dark');document.querySelector('#theme').textContent=document.body.classList.contains('dark')?'☀':'☾'});
 document.querySelector('#search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('.content-card').forEach(c=>c.classList.toggle('hidden',!c.innerText.toLowerCase().includes(q)))});
 let introTimer=null;
 function playJOYHUbSound(){try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;const ctx=new AudioCtx();if(ctx.state==='suspended')ctx.resume();[392,493.88,587.33,783.99].forEach((frequency,index)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime+.04+index*.17;osc.type='sine';osc.frequency.setValueAtTime(frequency,t);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.035,t+.16);gain.gain.exponentialRampToValueAtTime(.0001,t+1.65);osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+1.72)});setTimeout(()=>ctx.close(),2600)}catch(error){}}
@@ -647,8 +622,8 @@ loadYouTubeMovies('ALL');
   <div class="jh-auth-mode"><button type="button" class="active" id="jh-email-mode">Email</button><button type="button" id="jh-phone-mode">Phone</button></div>
   <form id="jh-email-form">
    <label for="jh-name" id="jh-name-label" hidden>Your name</label><input id="jh-name" autocomplete="name" placeholder="Your name" hidden>
-   <label for="jh-email">Email address</label><input id="jh-email" name="email" type="email" autocomplete="email" value="paulochochephilip2027@gmail.com" placeholder="you@example.com" required>
-   <label for="jh-password">Password</label><input id="jh-password" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+   <label for="jh-email">Email address</label><input id="jh-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+   <label for="jh-password">Password</label><input id="jh-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
    <button class="jh-auth-submit" type="submit" id="jh-email-submit">Log in</button>
   </form>
   <form id="jh-phone-form" hidden>
@@ -704,15 +679,11 @@ phoneMode.addEventListener("click",()=>{method="phone";phoneToken=null;message("
 emailForm.addEventListener("submit",async e=>{
  e.preventDefault();emailSubmit.disabled=true;message("Please wait…",false);
  try{
-  const formData=new FormData(emailForm);
-  const email=String(formData.get("email")||emailInput.value||"").trim();
-  const password=String(formData.get("password")||passwordInput.value||"");
-  if(!email)throw new Error("Please enter your email address. If your phone autofilled it, tap the email box and select the address again.");
-  if(!password)throw new Error("Please enter your password.");
+  const email=emailInput.value.trim(),password=passwordInput.value;
   if(mode==="signup"){
-   await account.create(ID.unique(),email,password,nameInput.value.trim()||"JoyHub User");
+   await account.create({userId:ID.unique(),email,password,name:nameInput.value.trim()||"JoyHub User"});
   }
-  await account.createEmailPasswordSession(email,password);
+  await account.createEmailPasswordSession({email,password});
   const user=await account.get();
   localStorage.setItem("joyhub-auth-user",JSON.stringify({id:user.$id,name:user.name,email:user.email}));
   hideGate();message("Signed in",false);
@@ -766,116 +737,4 @@ catch{showGate();}
 .short-action.saved .action-icon{color:#b58aff!important}
 body.short-mode{background:#0a0710!important}
 body.short-mode .short-tabs{border-color:#49304f!important}
-
-/* JoyHub dedicated pages and real light theme */
-body.light{--bg:#f7f4fa;--surface:#ffffff;--ink:#21172a;--muted:#685d70;--green:#e7f4eb;--green2:#c12c61;--purple:#7844bb;--purple-soft:#f0e7f8;--line:#ded3e5;--shadow:0 8px 24px #32104412;background:var(--bg);color:var(--ink)}
-body.light .top,body.light .bottom{background:#fffF}
-body.light .round,body.light .search,body.light .chip{background:#fff;color:var(--ink)}
-body.light .short-mode{background:#050607}
-body.music-mode .top .search,body.books-mode .top .search{display:none!important}
-body.music-mode .main,body.books-mode .main{padding-top:0}
-body.music-mode .music-page,body.books-mode .dedicated-library-page{min-height:calc(100dvh - 150px);padding:20px 14px 34px;background:var(--bg)}
-body.music-mode .music-page{max-width:100%;width:100%}
-.dedicated-library-page{max-width:100%;width:100%;margin:0 auto}
-.dedicated-subtitle{color:var(--muted);font-size:13px;margin:4px 0 15px}
-.dedicated-search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:0 13px;background:var(--surface);height:45px}
-.dedicated-search input{width:100%;border:0;outline:0;background:transparent;color:var(--ink)}
-.dedicated-empty{margin:18px 0;padding:16px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:12px}
-body.short-mode .short-page{max-width:none;width:100%;padding-left:0;padding-right:0}
-body.short-mode .short-post{border-radius:0}
-.short-post-caption{left:14px;right:82px}
-.short-post-actions{right:12px}
-.short-gift-modal{position:fixed;inset:0;z-index:120;background:#05030bd9;display:none;align-items:flex-end;justify-content:center;padding:14px}
-.short-gift-modal.open{display:flex}
-.short-gift-sheet{width:min(100%,560px);background:#21152b;color:#fff;border:1px solid #75416f;border-radius:22px;padding:18px;box-shadow:0 20px 60px #0009}
-.short-gift-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.short-gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}
-.short-gift-choice{background:#321e3d;color:#fff;border:1px solid #68456e;border-radius:14px;padding:12px 5px;display:flex;flex-direction:column;align-items:center;gap:5px}
-.short-gift-choice .gift-emoji{font-size:30px}.short-gift-choice small{color:#d8c7e4;font-size:10px}
-.short-coin-balance{background:#120b19;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center}
-.short-coin-dashboard{position:fixed;z-index:15;top:72px;left:12px;background:#24142d;border:1px solid #75416f;color:#fff;border-radius:22px;padding:7px 12px;font-size:11px;font-weight:800}
-.gift-animation{position:absolute;z-index:8;inset:0;pointer-events:none;display:grid;place-items:center;font-size:76px;text-shadow:0 5px 24px #000;animation:giftBurst 1.6s ease-out forwards}
-@keyframes giftBurst{0%{opacity:0;transform:scale(.2) rotate(-20deg)}20%{opacity:1;transform:scale(1.25) rotate(8deg)}65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.6) translateY(-90px)}}
-@media(min-width:620px){body.short-mode .short-post{max-width:none;width:100%}}
-</style>
-<script id="joyhub-short-gifts-v1">
-(()=>{
- const gifts=[{id:'heart',name:'Big Heart',emoji:'💖',coins:1000},{id:'lion',name:'Lion',emoji:'🦁',coins:5000},{id:'motorcycle',name:'Motorcycle',emoji:'🏍️',coins:10000},{id:'car',name:'Car',emoji:'🚗',coins:50000},{id:'plane',name:'Aeroplane',emoji:'✈️',coins:100000},{id:'axe',name:'Axe · Gift Box Breaker',emoji:'🪓',coins:1000000}];
- const getBalance=()=>Number(localStorage.getItem('joyhub-jcoin-balance')||0);
- function modal(){let el=document.querySelector('.short-gift-modal');if(el)return el;el=document.createElement('div');el.className='short-gift-modal';el.innerHTML='<section class="short-gift-sheet"><div class="short-gift-head"><div><b>Send a JoyHub Gift</b><div style="font-size:11px;color:#cbbbd5">Support this creator with J Coins</div></div><button class="round" data-gift-close>×</button></div><div class="short-coin-balance"><span>J Coin balance</span><b id="gift-balance">🪙 '+getBalance().toLocaleString()+'</b></div><div class="short-gift-grid">'+gifts.map(g=>'<button class="short-gift-choice" data-gift="'+g.id+'"><span class="gift-emoji">'+g.emoji+'</span><b>'+g.name+'</b><small>'+g.coins.toLocaleString()+' J Coins</small></button>').join('')+'</div><div style="font-size:11px;line-height:1.5;color:#cbbbd5">Gift prices are configured. Coin purchases, transfers, creator earnings and withdrawals still require a secure wallet and payment integration. No coins will be charged in this preview.</div></section>';document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-gift-close]'))el.classList.remove('open');const b=e.target.closest('[data-gift]');if(b){const g=gifts.find(x=>x.id===b.dataset.gift);const current=Number(localStorage.getItem('joyhub-jcoin-balance')||0);if(current<g.coins){shortToast('Not enough J Coins. Coin top-up is not connected yet.');return;}shortToast('Gift payments are not enabled yet. No coins were deducted.');}});return el}
- document.addEventListener('click',e=>{const b=e.target.closest('[data-short-gift]');if(!b)return;const m=modal();m.querySelector('#gift-balance').textContent='🪙 '+getBalance().toLocaleString();m.classList.add('open');});
- const oldRender=window.shortRenderItems;
- document.addEventListener('click',e=>{const a=e.target.closest('[data-short-post]');if(!a)return;});
- const observer=new MutationObserver(()=>{if(!document.body.classList.contains('short-mode'))return;let dash=document.querySelector('.short-coin-dashboard');if(!dash){dash=document.createElement('div');dash.className='short-coin-dashboard';dash.textContent='🪙 '+getBalance().toLocaleString()+' J Coins';document.body.appendChild(dash);}});
- observer.observe(document.body,{childList:true,subtree:true});
- const originalShow=window.showPage;
- document.querySelectorAll('.nav[data-page]').forEach(n=>n.addEventListener('click',()=>{setTimeout(()=>{if(n.dataset.page==='Short'){let d=document.querySelector('.short-coin-dashboard');if(!d){d=document.createElement('div');d.className='short-coin-dashboard';document.body.appendChild(d)}d.textContent='🪙 '+getBalance().toLocaleString()+' J Coins'}else document.querySelector('.short-coin-dashboard')?.remove()},80)}));
-})();
-</script>
-
-<script type="module" id="JOYHUB_PUBLISHING_V1">
-import {Client,Account,Storage,TablesDB,ID,Permission,Role,Query} from "https://esm.sh/appwrite@17.0.0";
-const client=new Client().setEndpoint("https://cloud.appwrite.io/v1").setProject("joyhub-social");
-const account=new Account(client),storage=new Storage(client),db=new TablesDB(client);
-const DB="joyhub_social_db",BUCKET="joyhub_short_media";
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const perms=(uid)=>[Permission.read(Role.any()),Permission.update(Role.user(uid)),Permission.delete(Role.user(uid))];
-async function me(){try{return await account.get()}catch{throw new Error("Please sign in to JoyHub before publishing.")}}
-function toast(t){if(typeof window.shortToast==="function")window.shortToast(t);else alert(t)}
-function modal(html){let m=document.getElementById("jh-publish-modal");if(!m){m=document.createElement("div");m.id="jh-publish-modal";m.className="jh-publish-modal";document.body.appendChild(m)}m.innerHTML='<section class="jh-publish-card">'+html+'</section>';m.classList.add("open");m.onclick=e=>{if(e.target===m||e.target.closest("[data-pub-close]"))m.classList.remove("open")};return m}
-async function upload(file,uid,isPublic=true){if(!file)throw new Error("Choose a file first.");if(file.size>50000000)throw new Error("This upload is over JoyHub's current 50 MB file limit.");const id=ID.unique();await storage.createFile({bucketId:BUCKET,fileId:id,file,permissions:isPublic?perms(uid):[Permission.update(Role.user(uid)),Permission.delete(Role.user(uid))]});return id}
-async function createChannel(name,handle,type){const user=await me();const row=await db.createRow({databaseId:DB,tableId:"joyhub_channels",rowId:ID.unique(),data:{owner_id:user.$id,channel_type:type,name,handle,description:"",subscribers_count:0,created_at:new Date().toISOString()},permissions:perms(user.$id)});const c={id:row.$id,owner_id:user.$id,type:type==="ebooks"?"E-books":type==="movie"?"Movie":"Music",name,handle};localStorage.setItem("joyhub-channel",JSON.stringify(c));return c}
-async function publishChannelItem(form,channel){
- const user=await me(),file=form.querySelector("#jh-pub-file").files[0],title=form.querySelector("#jh-pub-title").value.trim(),description=form.querySelector("#jh-pub-description").value.trim(),visibility=form.querySelector("#jh-pub-visibility").value;
- if(!title)throw new Error("Enter a title.");
- const fileId=await upload(file,user.$id);
- await db.createRow({databaseId:DB,tableId:"joyhub_channel_items",rowId:ID.unique(),data:{channel_id:channel.id,owner_id:user.$id,item_type:channel.type==="Movie"?"movie":channel.type==="Music"?"music":"ebook",title,description,file_id:fileId,visibility,price_kobo:0,created_at:new Date().toISOString()},permissions:perms(user.$id)});
- toast("Published successfully. Your content is now in JoyHub.");form.closest(".jh-publish-modal").classList.remove("open");await renderChannelItems(channel);
-}
-async function renderChannelItems(channel){
- const root=document.querySelector(".channel-dashboard .account-video-empty");if(!root)return;
- try{const type=channel.type==="Movie"?"movie":channel.type==="Music"?"music":"ebook";const res=await db.listRows({databaseId:DB,tableId:"joyhub_channel_items",queries:[Query.equal("channel_id",channel.id),Query.orderDesc("created_at"),Query.limit(40)]});
- root.className="jh-published-grid";root.innerHTML=res.rows.map(x=>{const url=x.file_id?storage.getFileView({bucketId:BUCKET,fileId:x.file_id}):x.source_url;const media=type==="movie"?'<video controls playsinline preload="metadata" src="'+esc(url)+'"></video>':type==="music"?'<div style="padding:12px">♫</div><audio controls preload="none" src="'+esc(url)+'"></audio>':'<div style="padding:18px;font-size:30px">📖</div>';return '<article class="jh-published-item">'+media+'<div class="meta"><b>'+esc(x.title)+'</b><p>'+esc(x.description||"")+'</p><small>'+esc(x.visibility)+'</small></div></article>'}).join("")||'<div class="account-video-empty">Your published uploads will appear here.</div>';
- }catch(e){root.textContent="Could not load channel uploads: "+e.message}
-}
-function openChannelUpload(channel){
- const kind=channel.type==="Movie"?"Movie video":channel.type==="Music"?"Music audio":"E-book file";
- const accept=channel.type==="Movie"?"video/mp4,video/webm,video/quicktime":channel.type==="Music"?"audio/mpeg,audio/mp4,audio/aac,audio/wav,audio/ogg,audio/flac":".pdf,.epub,application/pdf,application/epub+zip";
- const m=modal('<div style="display:flex;justify-content:space-between;align-items:center"><h2>Upload to '+esc(channel.name)+'</h2><button data-pub-close>Close</button></div><p style="font-size:12px;color:#cbbbd5">Choose your '+kind.toLowerCase()+'. Maximum file size: 50 MB.</p><form id="jh-channel-publish"><label>Title<input id="jh-pub-title" maxlength="180" required placeholder="Enter title"></label><label>Description<textarea id="jh-pub-description" rows="3" placeholder="Tell viewers about this upload"></textarea></label><label>Media file<input id="jh-pub-file" type="file" accept="'+accept+'" required></label><label>Who can view it?<select id="jh-pub-visibility"><option value="public">Public</option><option value="private">Private</option><option value="subscribers">Subscribers only (access control setup pending)</option></select></label><div class="jh-upload-status" id="jh-pub-status"></div><button type="submit">Publish to JoyHub</button></form>');
- m.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector("button[type=submit]"),st=f.querySelector("#jh-pub-status");b.disabled=true;st.textContent="Uploading… please keep this page open.";try{await publishChannelItem(f,channel)}catch(err){st.textContent=err.message}finally{b.disabled=false}};
-}
-async function publishShort(file){
- const user=await me();
- const m=modal('<h2>Publish a SHORT video</h2><form id="jh-short-publish"><label>Caption<input id="jh-short-title" maxlength="180" required placeholder="Write a caption"></label><label>Video file<input id="jh-short-media" type="file" accept="video/mp4,video/webm,video/quicktime" required></label><div class="jh-upload-status" id="jh-short-status"></div><button type="submit">Publish SHORT</button></form>');
- const input=m.querySelector("#jh-short-media");if(file){const dt=new DataTransfer();dt.items.add(file);input.files=dt.files}
- m.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector("button"),st=f.querySelector("#jh-short-status");b.disabled=true;try{const media=f.querySelector("#jh-short-media").files[0],title=f.querySelector("#jh-short-title").value.trim(),fid=await upload(media,user.$id);await db.createRow({databaseId:DB,tableId:"posts",rowId:ID.unique(),data:{user_id:user.$id,post_type:"video",text_content:title,media_file_id:fid,source:"joyhub",title,likes_count:0,comments_count:0,created_at:new Date().toISOString()},permissions:perms(user.$id)});st.textContent="Published! Your video is now on JoyHub SHORT.";m.classList.remove("open");await loadPublicShorts()}catch(err){st.textContent=err.message}finally{b.disabled=false}};
-}
-async function loadPublicShorts(){
- const feed=document.querySelector("#short-feed");if(!feed)return;
- try{const res=await db.listRows({databaseId:DB,tableId:"posts",queries:[Query.equal("source","joyhub"),Query.orderDesc("created_at"),Query.limit(40)]});
- const rows=res.rows||[];let box=feed.querySelector("#jh-public-shorts");if(!box){box=document.createElement("div");box.id="jh-public-shorts";feed.prepend(box)}
- box.innerHTML=rows.map(x=>{const url=x.media_file_id?storage.getFileView({bucketId:BUCKET,fileId:x.media_file_id}):x.source_url;return '<article class="short-post" style="position:relative;background:#050607"><video controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:contain" src="'+esc(url)+'"></video><div class="short-post-caption"><strong>@JoyHub creator</strong><p>'+esc(x.title||x.text_content||"")+'</p></div></article>'}).join("");
- }catch(e){console.warn("JoyHub SHORT feed",e)}
-}
-async function loadChannelFeed(type,root){
- if(!root)return;try{const res=await db.listRows({databaseId:DB,tableId:"joyhub_channel_items",queries:[Query.equal("item_type",type),Query.equal("visibility","public"),Query.orderDesc("created_at"),Query.limit(30)]});const rows=res.rows||[];if(!rows.length)return;
- const section=document.createElement("section");section.innerHTML='<div class="section-head"><h2>From JoyHub creators</h2></div><div class="jh-published-grid">'+rows.map(x=>{const url=x.file_id?storage.getFileView({bucketId:BUCKET,fileId:x.file_id}):x.source_url;const media=type==="movie"?'<video controls playsinline preload="metadata" src="'+esc(url)+'"></video>':type==="music"?'<audio controls preload="none" src="'+esc(url)+'"></audio>':'<a href="'+esc(url)+'" target="_blank" rel="noopener">📖 Open e-book</a>';return '<article class="jh-published-item">'+media+'<div class="meta"><b>'+esc(x.title)+'</b><p>'+esc(x.description||"")+'</p></div></article>'}).join("")+'</div>';root.appendChild(section);
- }catch(e){console.warn("Creator catalogue",e)}
-}
-document.addEventListener("click",async e=>{
- const save=e.target.closest("#save-channel");if(save){e.preventDefault();e.stopImmediatePropagation();const name=document.querySelector("#channel-name")?.value.trim(),handle=document.querySelector("#channel-handle")?.value.trim().replace(/^@/,"").replace(/[^a-z0-9_.]/gi,"").toLowerCase(),selected=document.querySelector(".channel-type.selected")||document.querySelector(".channel-type[aria-pressed=true]");const typeRaw=selected?.dataset.type||document.querySelector("[data-type].selected")?.dataset.type;if(!name||!handle||!typeRaw){toast("Choose a channel type, channel name and username.");return}save.disabled=true;try{const c=await createChannel(name,handle,typeRaw==="E-books"?"ebooks":typeRaw.toLowerCase());if(window.renderChannelDashboard)window.renderChannelDashboard();else document.querySelector("#view").innerHTML="<p>Channel created. Reopen Account to view your dashboard.</p>"}catch(err){toast(err.message)}finally{save.disabled=false}return}
- const up=e.target.closest("#channel-upload");if(up){e.preventDefault();e.stopImmediatePropagation();const c=JSON.parse(localStorage.getItem("joyhub-channel")||"null");if(c?.id)openChannelUpload(c);else toast("Please create your channel again while signed in so it can be saved to your account.");return}
-},true);
-document.addEventListener("change",e=>{if(e.target?.id==="short-file"){const f=e.target.files?.[0];if(!f)return;e.stopImmediatePropagation();e.preventDefault();publishShort(f).catch(err=>toast(err.message));e.target.value=""}},true);
-const observer=new MutationObserver(()=>{
- const feed=document.querySelector("#short-feed");if(feed&&!feed.dataset.jhBound){feed.dataset.jhBound="1";loadPublicShorts()}
- const c=(()=>{try{return JSON.parse(localStorage.getItem("joyhub-channel")||"null")}catch{return null}})();if(c?.id&&document.querySelector(".channel-dashboard .account-video-empty"))renderChannelItems(c);
- const music=document.querySelector("#music-results");if(music&&!music.dataset.jhBound){music.dataset.jhBound="1";loadChannelFeed("music",music)}
- const books=document.querySelector("#books-results");if(books&&!books.dataset.jhBound){books.dataset.jhBound="1";loadChannelFeed("ebook",books)}
- const home=document.querySelector("#youtube-regular");if(home&&!home.dataset.jhBound){home.dataset.jhBound="1";loadChannelFeed("movie",home)}
-});
-observer.observe(document.body,{childList:true,subtree:true});
-document.addEventListener("joyhub:short-feed-rendered",()=>loadPublicShorts());
-window.JoyHubPublisher={createChannel,openChannelUpload,publishShort,loadPublicShorts};
-</script>
-</body></html>
+</style></body></html>
