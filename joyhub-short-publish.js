@@ -10,13 +10,12 @@ m.querySelector("#jh-pub-submit").onclick=async()=>{let file=m.querySelector("#j
 function addPost(row,fileId){let feed=$("#short-feed");if(!feed)return;let url=store.getFileView({bucketId:"joyhub_short_media",fileId}).toString(),media=row.post_type==="image"?'<img src="'+url+'" alt="'+esc(row.title)+'">':'<video controls playsinline preload="metadata" src="'+url+'"></video>';let a=document.createElement("article");a.className="short-post";a.dataset.shortPost="";a.dataset.id=row.$id;a.innerHTML=media+'<div class="short-post-caption"><strong>@'+esc(usr.name||"JoyHub creator")+'</strong><p>'+esc(row.title||"JoyHub post")+' · '+esc(row.text_content||"")+'</p></div>';feed.prepend(a)}
 async function loadUploads(){let feed=$("#short-feed");if(!feed)return;try{if(!db){api=await import("https://esm.sh/appwrite@17.0.0");let client=new api.Client().setEndpoint("https://cloud.appwrite.io/v1").setProject("joyhub-social");db=new api.TablesDB(client);store=new api.Storage(client)}let r=await db.listRows({databaseId:"joyhub_social_db",tableId:"posts",queries:[api.Query.equal("source","joyhub"),api.Query.orderDesc("created_at"),api.Query.limit(30)]});for(let row of (r.rows||[]).reverse())if(row.media_file_id&&!loaded.has(row.$id)){loaded.add(row.$id);addPost(row,row.media_file_id)}}catch(e){console.warn("JoyHub uploads could not be loaded",e)}}
 function gifts(btn){style();const options=[
- ["💗","Big Heart",1],
- ["🌹","Rose",5],
+ ["💖","Big Heart",1],
  ["⭐","Star",10],
- ["🎁","Gift Box",50],
- ["🦁","Lion",100],
- ["🏍️","Motorcycle",500],
- ["🪙🪙📦🪙🪙","Coin Box",1000]
+ ["🏍️","Motorcycle",100],
+ ["🚗","Car",500],
+ ["✈️","Aeroplane",500],
+ ["🪙📦🪙","Coin Box",1000]
 ];
 const regionCurrency={NG:"NGN",US:"USD",GB:"GBP",GH:"GHS",KE:"KES",ZA:"ZAR",UG:"UGX",TZ:"TZS",RW:"RWF",EG:"EGP",CA:"CAD",AU:"AUD",NZ:"NZD",IN:"INR",PK:"PKR",BD:"BDT",AE:"AED",SA:"SAR",EU:"EUR",DE:"EUR",FR:"EUR",IT:"EUR",ES:"EUR",IE:"EUR",NL:"EUR",BE:"EUR",PT:"EUR",JP:"JPY",CN:"CNY",BR:"BRL",MX:"MXN"};
 const profile=window.joyhubCurrentProfile||window.currentProfile||window.joyhubProfile||{};
@@ -25,7 +24,7 @@ const locale=(navigator.languages&&navigator.languages[0])||navigator.language||
 const localeRegion=(locale.match(/[-_]([A-Za-z]{2})(?:$|[-_])/ )||[])[1]||"NG";
 const currency=regionCurrency[country]||regionCurrency[localeRegion.toUpperCase()]||"USD";
 const money=n=>{try{return new Intl.NumberFormat(locale,{style:"currency",currency,maximumFractionDigits:currency==="JPY"||currency==="UGX"?0:2}).format(n*300)}catch(_){return (n*300).toLocaleString()+" "+currency}};
-let m=modal('<h2>Send a gift</h2><p>Choose a gift for this creator.</p><div class="jh-gift-grid2">'+options.map((g,i)=>'<button class="jh-gift-pick" data-gift="'+i+'"><span>'+g[0]+'</span><b>'+g[1]+'</b><small>🪙 '+g[2].toLocaleString()+' J Coin'+(g[2]===1?'':'s')+'</small></button>').join("")+'</div><p id="jh-gift-status" class="jh-note">Tap a gift to see its price in your local currency. 1 J Coin has the same value worldwide.</p><button disabled id="jh-gift-send" style="width:100%;padding:12px;border:0;border-radius:12px;background:#5b5362;color:white">Wallet not connected</button>');
+let m=modal('<h2>Send a gift</h2><p>Choose a gift for this creator.</p><div class="jh-gift-grid2">'+options.map((g,i)=>'<button class="jh-gift-pick" data-gift="'+i+'"><span>'+g[0]+'</span><b>'+g[1]+'</b><small><span class="jh-coin-mark" aria-label="J Coin">🪙</span> J Coin · '+g[2].toLocaleString()+'</small></button>').join("")+'</div><p id="jh-gift-status" class="jh-note">Tap a gift to see its price in your local currency. 1 J Coin has the same value worldwide.</p><button disabled id="jh-gift-send" style="width:100%;padding:12px;border:0;border-radius:12px;background:#5b5362;color:white">Wallet not connected</button>');
 m.querySelectorAll("[data-gift]").forEach(b=>b.onclick=()=>{m.querySelectorAll("[data-gift]").forEach(x=>x.classList.toggle("selected",x===b));const g=options[+b.dataset.gift];m.querySelector("#jh-gift-status").textContent=g[1]+" selected · "+g[2].toLocaleString()+" J Coins · "+money(g[2])+". Gift sending will activate when the wallet is funded and transfers are secured."})}
 function toast(t){if(typeof window.shortToast==="function")window.shortToast(t);else alert(t)}
 document.addEventListener("click",e=>{let c=e.target.closest("#short-create");if(c){e.preventDefault();e.stopImmediatePropagation();uploadDialog()}let g=e.target.closest("[data-short-gift]");if(g){e.preventDefault();e.stopImmediatePropagation();gifts(g)}},true);
