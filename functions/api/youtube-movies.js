@@ -31,8 +31,8 @@ export async function onRequestGet({ request, env }) {
     const batch = list.slice(offset, offset + 3);
     if (!batch.length) return Response.json({items:[],nextPageToken:""});
     const decode = value => String(value || "").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&#(\\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([\\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16)));
-    const extract = (xml,name) => decode((xml.match(new RegExp("<"+name+"(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</"+name+">","i"))||[])[1]||"").replace(/<[^>]+>/g,"").trim();
-    const attribute = (xml,name) => decode((xml.match(new RegExp("\\\\b"+name+"=[\\"']([^\\"']+)[\\"']","i"))||[])[1]||"");
+    const extract = (xml,name) => decode((xml.match(new RegExp("<"+name+"(?:\\s[^>]*)?>([\\s\\S]*?)</"+name+">","i"))||[])[1]||"").replace(/<[^>]+>/g,"").trim();
+    const attribute = (xml,name) => decode((xml.match(new RegExp("\\b"+name+"=[\\"']([^\\"']+)[\\"']","i"))||[])[1]||"");
     const feeds = await Promise.all(batch.map(async term => {
       const response = await fetch("https://www.youtube.com/feeds/videos.xml?search_query="+encodeURIComponent(term),{headers:{"Accept":"application/atom+xml,application/xml,text/xml","User-Agent":"Mozilla/5.0 JoyHubMovieCatalog/1.0"}});
       if (!response.ok) throw new Error("YouTube search feed returned "+response.status);
