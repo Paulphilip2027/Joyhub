@@ -707,37 +707,56 @@ async function audiusPlay(index){
  if(!player){player=document.createElement('div');player.id='audius-player';player.className='music-player';document.querySelector('#view').appendChild(player)}
  if(audiusAudio){audiusAudio.pause();audiusAudio.removeAttribute('src');audiusAudio.load();audiusAudio=null}
  const artist=audiusArtist(t),art=audiusArt(t),ids=[t.id,t.track_id].filter((v,i,a)=>v&&a.indexOf(v)===i);
- player.innerHTML='<div class="music-player-top"><div class="music-player-art">'+(art?'<img src="'+musicEsc(art)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">':'♫')+'</div><div class="music-player-meta"><b>'+musicEsc(t.title||'Untitled track')+'</b><small>'+musicEsc(artist)+' · Audius</small></div><div class="music-player-controls"><button id="audius-close" aria-label="Close player">×</button></div></div><audio id="audius-audio" controls preload="none" playsinline></audio><small id="audius-play-status" style="font-size:10px;color:#c9b8d7">Finding a working music stream…</small>';
+ player.innerHTML='<div class="music-player-top"><div class="music-player-art">'+(art?'<img src="'+musicEsc(art)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">':'♫')+'</div><div class="music-player-meta"><b>'+musicEsc(t.title||'Untitled track')+'</b><small>'+musicEsc(artist)+' · Audius</small></div><div class="music-player-controls"><button id="audius-close" aria-label="Close player">×</button></div></div><audio id="audius-audio" controls preload="none" playsinline></audio><div class="audius-sound-controls"><label for="audius-volume">Volume <b id="audius-volume-label">100%</b></label><input id="audius-volume" type="range" min="0" max="200" step="1" value="100"><button type="button" id="audius-bass" aria-pressed="false">♫ Bass boost: Off</button></div><small id="audius-play-status" style="font-size:10px;color:#c9b8d7">Finding a working music stream…</small>';
  const audio=player.querySelector('#audius-audio');audiusAudio=audio;
- player.querySelector('#audius-close').onclick=()=>{audio.pause();audio.removeAttribute('src');audio.load();player.remove();if(audiusAudio===audio)audiusAudio=null};
+ const volume=player.querySelector('#audius-volume'),volumeLabel=player.querySelector('#audius-volume-label'),bassButton=player.querySelector('#audius-bass');
+ let audioContext=null,gainNode=null,bassNode=null,compressor=null,sourceNode=null,bassEnabled=false,retryCount=0;
+ const savedVolume=Math.max(0,Math.min(200,Number(localStorage.getItem('joyhub-music-volume')||100)));
+ volume.value=String(savedVolume);volumeLabel.textContent=savedVolume+'%';
+ function setupAudioGraph(){
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return false;
+  try{
+   if(!audioContext){
+    audioContext=new AudioCtx();sourceNode=audioContext.createMediaElementSource(audio);
+    gainNode=audioContext.createGain();bassNode=audioContext.createBiquadFilter();bassNode.type='lowshelf';bassNode.frequency.value=120;bassNode.gain.value=0;
+    compressor=audioContext.createDynamicsCompressor();compressor.threshold.value=-8;compressor.knee.value=12;compressor.ratio.value=4;compressor.attack.value=.006;compressor.release.value=.18;
+    sourceNode.connect(bassNode);bassNode.connect(gainNode);gainNode.connect(compressor);compressor.connect(audioContext.destination);
+   }
+   gainNode.gain.setTargetAtTime(Number(volume.value)/100,audioContext.currentTime,.04);
+   bassNode.gain.setTargetAtTime(bassEnabled?7:0,audioContext.currentTime,.05);
+   if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+   return true;
+  }catch(e){return false}
+ }
+ function applyVolume(){const v=Number(volume.value);volumeLabel.textContent=v+'%';localStorage.setItem('joyhub-music-volume',String(v));if(setupAudioGraph()){audio.volume=1}else{audio.volume=Math.min(1,v/100);if(v>100)volumeLabel.textContent='100% (device limit)'}}
+ volume.addEventListener('input',applyVolume);
+ bassButton.addEventListener('click',()=>{bassEnabled=!bassEnabled;bassButton.setAttribute('aria-pressed',String(bassEnabled));bassButton.textContent='♫ Bass boost: '+(bassEnabled?'On':'Off');setupAudioGraph()});
+ player.querySelector('#audius-close').onclick=()=>{audio.pause();audio.removeAttribute('src');audio.load();player.remove();if(audiusAudio===audio)audiusAudio=null;if(audioContext)audioContext.close().catch(()=>{})};
  const status=player.querySelector('#audius-play-status');
  audio.addEventListener('playing',()=>{if(status)status.textContent='Now playing · Audius'});
- audio.addEventListener('error',()=>{if(status&&audio.src)status.textContent='This stream failed. Try another song or use Open on Audius below.'});
- const hosts=['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1'];
- let streamUrl='',lastError='';
- for(const id of ids){
-  for(const host of hosts){
-   try{
-    const endpoint=host+'/tracks/'+encodeURIComponent(id)+'/stream?app_name=JoyHub&no_redirect=true';
-    const response=await fetch(endpoint,{headers:{Accept:'application/json'}});
-    if(!response.ok)throw new Error('stream endpoint returned '+response.status);
-    const payload=await response.json();
-    const data=payload?.data;
-    streamUrl=typeof data==='string'?data:(data?.url||data?.stream_url||'');
-    if(streamUrl)break;
-    throw new Error('Audius did not return a stream URL');
-   }catch(err){lastError=err.message}
-  }
-  if(streamUrl)break;
+ audio.addEventListener('waiting',()=>{if(status)status.textContent='Buffering song…'});
+ audio.addEventListener('stalled',()=>{if(status)status.textContent='Connection interrupted. Trying to recover…'});
+ audio.addEventListener('error',()=>{if(status)status.textContent='The stream stopped responding. Reconnecting…';retryStream()});
+ async function resolveStream(){
+  for(const id of ids){for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){
+   try{const response=await fetch(host+'/tracks/'+encodeURIComponent(id)+'/stream?app_name=JoyHub&no_redirect=true',{headers:{Accept:'application/json'},cache:'no-store'});if(!response.ok)continue;const payload=await response.json(),data=payload?.data,url=typeof data==='string'?data:(data?.url||data?.stream_url||'');if(url)return url}catch(e){}
+  }}
+  return 'https://api.audius.co/v1/tracks/'+encodeURIComponent(ids[0]||t.track_id)+'/stream?app_name=JoyHub';
  }
- if(!streamUrl){
-  const id=ids[0]||t.track_id;
-  streamUrl=hosts[0]+'/tracks/'+encodeURIComponent(id)+'/stream?app_name=JoyHub';
+ async function retryStream(){
+  if(audiusAudio!==audio||!player.isConnected||retryCount>=2)return;
+  retryCount++;if(status)status.textContent='Reconnecting stream ('+retryCount+'/2)…';
+  try{const wasPlaying=!audio.paused;const url=await resolveStream();if(audiusAudio!==audio||!player.isConnected)return;audio.src=url;audio.load();if(wasPlaying){setupAudioGraph();await audio.play()}}catch(e){if(status)status.textContent='Still unable to reconnect. Check your connection and tap Play to try again.'}
  }
+ audio.addEventListener('play',setupAudioGraph);
+ window.addEventListener('online',()=>{if(audiusAudio===audio&&audio.paused&&retryCount<2)retryStream()},{once:true});
+ applyVolume();
+ const streamUrl=await resolveStream();
  if(audiusAudio!==audio||!player.isConnected)return;
  audio.src=streamUrl;audio.load();
  if(status)status.innerHTML='Stream ready. If playback does not start automatically, tap Play. <a href="'+musicEsc(t.permalink||'https://audius.co')+'" target="_blank" rel="noopener" style="color:var(--purple)">Open on Audius</a>';
- try{await audio.play()}catch(e){if(status)status.innerHTML='Tap the Play button to listen. <a href="'+musicEsc(t.permalink||'https://audius.co')+'" target="_blank" rel="noopener" style="color:var(--purple)">Open on Audius</a>'}
+ try{setupAudioGraph();await audio.play()}catch(e){if(status)status.innerHTML='Tap Play to listen. <a href="'+musicEsc(t.permalink||'https://audius.co')+'" target="_blank" rel="noopener" style="color:var(--purple)">Open on Audius</a>'}
 }
 function renderMusicPage(){
  document.body.classList.remove('short-mode');
@@ -976,4 +995,4 @@ body.short-mode .short-post-caption{left:15px;right:82px;bottom:calc(18px + env(
 .jh-download-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0 18px;position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg)}
 .jh-download-tab{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--muted);font:600 14px inherit;cursor:pointer}
 .jh-download-tab span{font-size:18px}.jh-download-tab.active{color:var(--ink);border-color:#a65ad9;background:linear-gradient(120deg,rgba(193,44,97,.17),rgba(142,91,232,.18));box-shadow:inset 0 0 0 1px rgba(166,90,217,.22)}
-</style><script type="module" src="/joyhub-live-features.js"></script><script src="/joyhub-short-publish.js"></script><script src="/joyhub-chat-bridge.js"></script><style id="joyhub-legal-links">.joyhub-legal-footer{max-width:1100px;margin:24px auto 100px;padding:18px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-align:center}.joyhub-legal-footer a{color:var(--purple);text-decoration:underline;margin:0 10px}.joyhub-legal-footer p{margin:0 0 8px}</style><footer class="joyhub-legal-footer"><p>JoyHub — Entertainment and creator community.</p><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Service</a><p>Contact: royaltytechlimited@gmail.com</p></footer></body></html>
+</style><style id="audius-sound-controls">.audius-sound-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:9px 0 5px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.audius-sound-controls label{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);white-space:nowrap}.audius-sound-controls input[type=range]{flex:1;min-width:100px;accent-color:var(--purple)}.audius-sound-controls button{border:1px solid var(--line);border-radius:18px;background:var(--purple-soft);color:var(--ink);padding:7px 10px;font-size:11px;font-weight:750}.audius-sound-controls button[aria-pressed=true]{background:var(--purple);color:white}</style><script type="module" src="/joyhub-live-features.js"></script><script src="/joyhub-short-publish.js"></script><script src="/joyhub-chat-bridge.js"></script><style id="joyhub-legal-links">.joyhub-legal-footer{max-width:1100px;margin:24px auto 100px;padding:18px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-align:center}.joyhub-legal-footer a{color:var(--purple);text-decoration:underline;margin:0 10px}.joyhub-legal-footer p{margin:0 0 8px}</style><footer class="joyhub-legal-footer"><p>JoyHub — Entertainment and creator community.</p><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Service</a><p>Contact: royaltytechlimited@gmail.com</p></footer></body></html>
