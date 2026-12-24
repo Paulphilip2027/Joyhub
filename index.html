@@ -198,7 +198,7 @@ body.short-mode .bottom .nav{color:#d0d0d0}body.short-mode .bottom .nav.active{c
 <div class="section-head"><h2>Recommended</h2></div>
 <div id="recommended-feed" class="feed promoted-feed hidden" aria-live="polite"></div>
 <div id="youtube-status" class="notice hidden" aria-live="polite"></div>
-<div class="section-head"><h2>More movies</h2></div><div class="feed regular-feed" id="youtube-regular" aria-live="polite"></div><div class="load-more-wrap" id="youtube-more-wrap" hidden><button class="secondary-button" id="youtube-load-more" type="button">Load more YouTube movies</button></div>
+<div class="section-head"><h2>Movies</h2></div><div class="feed regular-feed" id="youtube-regular" aria-live="polite"></div><div class="load-more-wrap" id="youtube-more-wrap" hidden><button class="secondary-button" id="youtube-load-more" type="button">Load more YouTube movies</button></div>
 <div id="archive-status" class="notice">Connecting to the Internet Archive catalogue…</div>
 <div class="feed regular-feed" id="home-regular" aria-live="polite"></div>
 <div class="notice">Movie listings are fetched from Internet Archive. JoyHub only displays items with a recognised licence that permits commercial reuse. Open the Archive item page to review its licence, details and available playback options.</div>
@@ -355,14 +355,12 @@ let youtubeGenreActive='ALL';
 let youtubeLoadedCount=0;
 let youtubeMoreLoading=false;
 async function loadYouTubeMovies(genre='ALL'){
- const token=++youtubeLoadToken;
- youtubeGenreActive=genre;youtubePageToken='';youtubeSeenIds=new Set();youtubeLoadedCount=0;youtubeMoreLoading=false;
- const feed=document.querySelector('#youtube-regular'),status=document.querySelector('#youtube-status'),wrap=document.querySelector('#youtube-more-wrap'),more=document.querySelector('#youtube-load-more');
- if(genre==='CHANNELS'){if(feed)feed.innerHTML='';if(wrap)wrap.hidden=true;if(status){status.textContent='Creator channel movies will appear here when creator publishing is connected.';status.classList.remove('hidden');}youtubeItemsCount=0;return;}
- if(!status||!feed)return;
- feed.innerHTML='';status.textContent='Loading YouTube movie results…';status.classList.remove('hidden');if(wrap)wrap.hidden=true;
- if(more)more.onclick=()=>loadMoreYouTubeMovies();
- await fetchYouTubeMoviePage(token,'');
+ youtubeLoadToken++;youtubeGenreActive=genre;youtubePageToken='';youtubeSeenIds=new Set();youtubeLoadedCount=0;youtubeMoreLoading=false;youtubeItemsCount=0;
+ const feed=document.querySelector('#youtube-regular'),status=document.querySelector('#youtube-status'),wrap=document.querySelector('#youtube-more-wrap');
+ if(feed)feed.innerHTML='';
+ if(status)status.classList.add('hidden');
+ if(wrap)wrap.hidden=true;
+ // YouTube currently blocks these embeds with its bot-verification wall. Home playback uses licensed Archive files instead.
 }
 async function loadMoreYouTubeMovies(){
  if(youtubeMoreLoading||!youtubePageToken||youtubeLoadedCount>=3000)return;
@@ -482,6 +480,9 @@ function shortRenderTab(){
 function renderShortPage(){
  shortPageToken++;shortCurrentTab='For You';shortNextPage='';shortItems=[];shortSeen=new Set();
  main.innerHTML='<section class="short-page"><div class="short-head"><label class="short-search"><span>⌕</span><input id="short-search" type="search" placeholder="Search SHORT videos…" autocomplete="off"></label><button class="round short-create" id="short-create" aria-label="Create video" title="Create video">＋</button><button class="short-head-action" id="short-inbox" aria-label="Chat" title="Chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><small>Chat</small></button><button class="short-head-action" id="short-notifications" aria-label="Notifications" title="Notifications"><span class="jh-bell-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i class="jh-notify-dot"></i></span><small>Notifications</small></button></div><div class="short-tabs"><button class="short-tab active" data-short-tab="For You">For You</button><button class="short-tab" data-short-tab="Following">Following</button><button class="short-tab" data-short-tab="Followers">Followers</button></div><div class="short-feed" id="short-feed"><div class="short-loading">Loading videos…</div></div><input id="short-file" type="file" accept="video/mp4,video/webm,video/quicktime" hidden></section>';
+ const chatButton=main.querySelector('#short-inbox'),notifyButton=main.querySelector('#short-notifications');
+ chatButton?.addEventListener('click',e=>{e.preventDefault();if(typeof window.joyhubOpenChat==='function')window.joyhubOpenChat('chat');else shortToast('Chat is loading. Please try again in a moment.');});
+ notifyButton?.addEventListener('click',e=>{e.preventDefault();if(typeof window.joyhubOpenChat==='function')window.joyhubOpenChat('notifications');else shortToast('Notifications are loading. Please try again in a moment.');});
  const tabs=main.querySelectorAll('[data-short-tab]');tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===t));shortCurrentTab=t.dataset.shortTab;shortRenderTab()}));
  const search=main.querySelector('#short-search');let debounce;search.addEventListener('input',()=>{clearTimeout(debounce);debounce=setTimeout(()=>{shortPageToken++;shortLoadPage(false)},350)});
 
