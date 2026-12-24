@@ -39,7 +39,7 @@ export async function onRequestGet({ request, env }) {
       return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/gi)].map(match => {
         const entry=match[1],id=extract(entry,"yt:videoId"),title=extract(entry,"title"),channel=extract(entry,"name");
         const thumbTag=(entry.match(/<media:thumbnail\b[^>]*>/i)||[])[0]||"";
-        const thumbnail=decode((thumbTag.match(/\\burl="([^"]+)"/i)||[])[1]||"")||(id?"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg":"");
+        const thumbnail=decode((thumbTag.match(/url="([^"]+)"/i)||[])[1]||"")||(id?"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg":"");
         return id&&title?{id,title,channel,thumbnail}:null;
       }).filter(Boolean);
     }));
