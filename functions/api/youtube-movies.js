@@ -37,9 +37,9 @@ export async function onRequestGet({ request, env }) {
       const response = await fetch("https://www.youtube.com/feeds/videos.xml?search_query="+encodeURIComponent(term),{headers:{"Accept":"application/atom+xml,application/xml,text/xml","User-Agent":"Mozilla/5.0 JoyHubMovieCatalog/1.0"}});
       if (!response.ok) throw new Error("YouTube search feed returned "+response.status);
       const xml = await response.text();
-      return [...xml.matchAll(/<entry>([\\s\\S]*?)<\\/entry>/gi)].map(match => {
+      return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/gi)].map(match => {
         const entry=match[1],id=extract(entry,"yt:videoId"),title=extract(entry,"title"),channel=extract(entry,"name");
-        const thumbTag=(entry.match(/<media:thumbnail\\b[^>]*>/i)||[])[0]||"";
+        const thumbTag=(entry.match(/<media:thumbnail\b[^>]*>/i)||[])[0]||"";
         const thumbnail=attribute(thumbTag,"url")||(id?"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg":"");
         return id&&title?{id,title,channel,thumbnail}:null;
       }).filter(Boolean);
