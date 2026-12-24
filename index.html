@@ -360,7 +360,9 @@ async function loadYouTubeMovies(genre='ALL'){
  if(feed)feed.innerHTML='';
  if(status){status.textContent='Finding full-length movies on YouTube…';status.classList.remove('hidden');}
  if(wrap)wrap.hidden=true;
- if(feed)feed.innerHTML='<div class="empty-note">Finding more movies from YouTube…</div>';
+ if(feed)feed.innerHTML='';
+ const moreButton=document.querySelector('#youtube-load-more');
+ if(moreButton&&moreButton.dataset.bound!=='1'){moreButton.dataset.bound='1';moreButton.addEventListener('click',loadMoreYouTubeMovies);}
  fetchYouTubeMoviePage(youtubeLoadToken,'');
 }
 async function loadMoreYouTubeMovies(){
@@ -382,7 +384,7 @@ async function fetchYouTubeMoviePage(token,pageToken){
   items.forEach(x=>youtubeSeenIds.add(x.id));
   youtubeLoadedCount+=items.length;youtubeItemsCount=youtubeLoadedCount;
   if(items.length){
-   feed.insertAdjacentHTML('beforeend',items.map(x=>'<article class="content-card image-only youtube-card"><button class="poster movie archive-poster" data-youtube-id="'+iaEscape(x.id)+'" data-youtube-title="'+iaEscape(x.title)+'" style="border:0;padding:0;width:100%;cursor:pointer" aria-label="Play '+iaEscape(x.title)+'"><img src="'+iaEscape(x.thumbnail)+'" loading="lazy" alt="'+iaEscape(x.title)+'"><small>YOUTUBE · FULL MOVIE</small></button><div class="card-info"><span class="meta">CREATIVE COMMONS · YOUTUBE</span><h3>'+iaEscape(x.title)+'</h3><p>'+iaEscape(x.channel||'YouTube creator')+'</p></div></article>').join(''));
+   feed.insertAdjacentHTML('beforeend',items.map(x=>'<article class="content-card image-only youtube-card"><button class="poster movie archive-poster" data-youtube-id="'+iaEscape(x.id)+'" data-youtube-title="'+iaEscape(x.title)+'" style="border:0;padding:0;width:100%;cursor:pointer" aria-label="Play '+iaEscape(x.title)+'"><img src="'+iaEscape(x.thumbnail)+'" loading="lazy" alt="'+iaEscape(x.title)+'"><small>YOUTUBE · FULL MOVIE</small></button><div class="card-info"><span class="meta">YOUTUBE · FEATURE FILM SEARCH</span><h3>'+iaEscape(x.title)+'</h3><p>'+iaEscape(x.channel||'YouTube creator')+'</p></div></article>').join(''));
    feed.querySelectorAll('[data-youtube-id]').forEach(b=>{if(b.dataset.bound==='1')return;b.dataset.bound='1';b.addEventListener('click',()=>playYouTubeMovie(b.dataset.youtubeId,b.dataset.youtubeTitle,b.querySelector('img')?.src,b.closest('.content-card')?.querySelector('.card-info p')?.textContent));});
   }
   youtubePageToken=data.nextPageToken||'';
