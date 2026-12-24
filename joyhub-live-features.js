@@ -224,17 +224,16 @@ async function jhmRenderInbox(tab="Friends",quiet=false){
   return;
  }
  try{
-  const [mr,fr,pr]=await Promise.all([
+  const [mr,pr]=await Promise.all([
    tables.listRows({databaseId:DB,tableId:"joyhub_messages",queries:['orderDesc("created_at")','limit(200)']}),
-   tables.listRows({databaseId:DB,tableId:"follows",queries:['limit(500)']}),
    tables.listRows({databaseId:DB,tableId:"profiles",queries:['limit(500)']})
   ]);
   const messages=(mr.rows||[]).filter(x=>x.sender_id===jhmUser.$id||x.recipient_id===jhmUser.$id);
   jhmProfiles=pr.rows||[];
   const byId=new Map(jhmProfiles.map(p=>[p.user_id,p]));
-  const followRows=fr.rows||[];
-  const friendIds=new Set();
-  followRows.forEach(f=>{if(f.follower_id===jhmUser.$id)friendIds.add(f.creator_id);if(f.creator_id===jhmUser.$id)friendIds.add(f.follower_id)});
+  // Do not depend on the follows table here: its current permissions are private.
+  // The chat directory uses visible JoyHub profiles, while messages remain private to their two participants.
+  const friendIds=new Set(jhmProfiles.map(p=>p.user_id).filter(id=>id&&id!==jhmUser.$id));
   const latest=new Map();
   messages.forEach(m=>{const other=m.sender_id===jhmUser.$id?m.recipient_id:m.sender_id;if(!latest.has(other))latest.set(other,m)});
   let items=[];
