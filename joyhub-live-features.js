@@ -162,6 +162,11 @@ document.head.appendChild(jhmMsgStyle);
 let jhmUser=null,jhmProfile=null,jhmSelected=null,jhmPoll=null,jhmProfiles=[];
 const jhmEsc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const jhmPerms=(ids)=>[...new Set(ids)].flatMap(id=>[Permission.read(Role.user(id)),Permission.update(Role.user(id))]);
+window.joyhubOpenChat = kind => jhmOpen(kind === "notifications" ? "notifications" : "chat");
+document.addEventListener("click",e=>{
+ const chat=e.target.closest("#short-inbox");if(chat){e.preventDefault();e.stopImmediatePropagation();jhmOpen("chat");return}
+ const note=e.target.closest("#short-notifications");if(note){e.preventDefault();e.stopImmediatePropagation();jhmOpen("notifications");return}
+},true);
 function jhmEnsureOverlay(){
  let el=document.getElementById("jhm-overlay");if(el)return el;
  el=document.createElement("section");el.id="jhm-overlay";el.className="jhm-overlay";el.innerHTML='<header class="jhm-head"><button class="jhm-back" id="jhm-back" aria-label="Back">‹</button><h2 id="jhm-title">Chat</h2><button class="jhm-back" id="jhm-new" aria-label="New chat">＋</button></header><div class="jhm-content" id="jhm-content"></div><form class="jhm-compose" id="jhm-compose" hidden><input id="jhm-message" maxlength="4000" placeholder="Write a message…" autocomplete="off"><button class="jhm-send" type="submit">Send</button></form>';
@@ -206,7 +211,6 @@ async function jhmOpen(kind){
  await jhmRenderInbox("Friends");
  jhmPoll=setInterval(()=>{if(el.classList.contains("open")){if(jhmSelected)jhmRenderConversation(jhmSelected,true);else jhmRenderInbox("Friends",true)}},6000);
 }
-window.joyhubOpenChat = kind => jhmOpen(kind === "notifications" ? "notifications" : "chat");
 async function jhmRenderInbox(tab="Friends",quiet=false){
  const el=jhmEnsureOverlay(),body=el.querySelector("#jhm-content"),form=el.querySelector("#jhm-compose");
  el.querySelector("#jhm-title").textContent="Chat";form.hidden=true;
@@ -319,7 +323,3 @@ async function jhmRenderNotifications(){
   document.querySelectorAll(".jh-notify-dot").forEach(d=>d.classList.remove("active"));
  }catch(e){body.innerHTML='<div class="jhm-empty">Could not load notifications: '+jhmEsc(e.message)+'</div>'}
 }
-document.addEventListener("click",e=>{
- const chat=e.target.closest("#short-inbox");if(chat){e.preventDefault();e.stopImmediatePropagation();jhmOpen("chat");return}
- const note=e.target.closest("#short-notifications");if(note){e.preventDefault();e.stopImmediatePropagation();jhmOpen("notifications");return}
-},true);
