@@ -221,7 +221,7 @@ body.short-mode .bottom .nav{color:#d0d0d0}body.short-mode .bottom .nav.active{c
 .music-follow-button{border:0;border-radius:22px;padding:9px 17px;background:linear-gradient(110deg,#c12c61,#8e5be8);color:#fff;font-size:11px;font-weight:900}
 .music-cover-fallback{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,#512047,#8e5be8);color:white;font-size:38px}
 @media(max-width:390px){.music-detail-cover{width:112px;height:112px;flex-basis:112px}.artist-profile-avatar{width:104px;height:104px;flex-basis:104px}.music-detail-copy h2,.artist-profile-copy h2{font-size:19px}}
-</style></head>
+</style><style id="audius-download-controls">.music-download-button,.music-download-album{border:1px solid var(--line);background:var(--purple-soft);color:var(--ink);border-radius:18px;padding:8px 10px;font-size:12px;font-weight:800;white-space:nowrap}.music-download-album{margin-top:7px;background:linear-gradient(110deg,#c12c61,#8e5be8);color:#fff;border:0}.music-track{gap:8px}</style></head>
 <body><div class="app">
 <header class="top"><div class="topline"><div class="brand"><span class="logo">☾</span>JOYHUb</div><div class="actions"><button class="round top-create" id="top-create" aria-label="Upload a Short video">＋</button><button class="round" id="top-inbox" aria-label="Inbox">▤</button><button class="round" aria-label="Search" onclick="document.querySelector('#search').focus()">⌕</button><button class="round" id="theme" aria-label="Toggle theme">☾</button></div></div><div class="search"><span>⌕</span><input id="search" placeholder="Search movies, music, books and creators…"></div><div class="chips" id="home-movie-genres"><button class="chip active" data-home-genre="ALL">ALL</button><button class="chip" data-home-genre="NOLLYWOOD">NOLLYWOOD</button><button class="chip" data-home-genre="CHANNELS">CHANNELS</button><button class="chip" data-home-genre="BOLLYWOOD">BOLLYWOOD</button><button class="chip" data-home-genre="ACTION">ACTION</button><button class="chip" data-home-genre="COMEDY">COMEDY</button><button class="chip" data-home-genre="DRAMA">DRAMA</button><button class="chip" data-home-genre="THRILLER">THRILLER</button><button class="chip" data-home-genre="ROMANCE">ROMANCE</button><button class="chip" data-home-genre="HORROR">HORROR</button><button class="chip" data-home-genre="ADVENTURE">ADVENTURE</button><button class="chip" data-home-genre="FANTASY">FANTASY</button><button class="chip" data-home-genre="SCI-FI">SCI-FI</button><button class="chip" data-home-genre="CRIME">CRIME</button><button class="chip" data-home-genre="ANIMATION">ANIMATION</button><button class="chip" data-home-genre="FAMILY">FAMILY</button><button class="chip" data-home-genre="WAR">WAR</button><button class="chip" data-home-genre="WESTERN">WESTERN</button><button class="chip" data-home-genre="DOCUMENTARY">DOCUMENTARY</button><button class="chip" data-home-genre="SPORTS">SPORTS</button></div></header>
 <main class="main" id="view">
@@ -639,12 +639,26 @@ function audiusAlbumKey(t){return t.album_id||t.album?.id||('single:'+t.track_id
 function audiusAlbumTitle(t){return t.album?.title||t.album_title||t.title||'Single'}
 function audiusArtistKey(t){return String(t.user?.id||audiusArtist(t))}
 function audiusCover(t){const art=audiusArt(t);return art?'<img loading="lazy" src="'+musicEsc(art)+'" alt="">':'<span class="music-cover-fallback">♫</span>'}
+function audiusCanDownload(t){return t?.is_downloadable===true&&t?.access?.download!==false}
+function audiusDownloadTrack(t){
+ if(!audiusCanDownload(t)){alert('This creator has not enabled downloads for this song.');return}
+ const id=t.id||t.track_id;if(!id)return;
+ const a=document.createElement('a');a.href='https://api.audius.co/v1/tracks/'+encodeURIComponent(id)+'/download';a.download=(t.title||'JoyHub-song').replace(/[^a-z0-9-_ ]/gi,'')+'.mp3';a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+}
+function audiusDownloadAlbum(key){
+ const tracks=audiusTracks.filter(t=>String(audiusAlbumKey(t))===String(key)&&audiusCanDownload(t));
+ if(!tracks.length){alert('No songs in this album are currently downloadable. Downloads depend on each creator’s permission.');return}
+ if(!confirm('Download '+tracks.length+' permitted song(s) from this album? Your browser may ask you to allow multiple downloads.'))return;
+ tracks.forEach((t,i)=>setTimeout(()=>audiusDownloadTrack(t),i*900));
+}
 function audiusTrackRow(t){
- const i=audiusTracks.indexOf(t),art=audiusArt(t);
- return '<div class="music-track" data-audius-play="'+i+'"><div class="music-track-art">'+(art?'<img loading="lazy" src="'+musicEsc(art)+'" alt="">':'♫')+'</div><div class="music-track-info"><b>'+musicEsc(t.title||'Untitled track')+'</b><small>'+musicEsc(audiusArtist(t))+'</small></div><button type="button" data-audius-play="'+i+'" aria-label="Play '+musicEsc(t.title||'track')+'">▶</button></div>';
+ const i=audiusTracks.indexOf(t),art=audiusArt(t),download=audiusCanDownload(t)?'<button type="button" class="music-download-button" data-audius-download="'+i+'" aria-label="Download '+musicEsc(t.title||'song')+'">⬇</button>':'';
+ return '<div class="music-track" data-audius-play="'+i+'"><div class="music-track-art">'+(art?'<img loading="lazy" src="'+musicEsc(art)+'" alt="">':'♫')+'</div><div class="music-track-info"><b>'+musicEsc(t.title||'Untitled track')+'</b><small>'+musicEsc(audiusArtist(t))+'</small></div>'+download+'<button type="button" data-audius-play="'+i+'" aria-label="Play '+musicEsc(t.title||'track')+'">▶</button></div>';
 }
 function audiusBind(root){
  root.querySelectorAll('[data-audius-play]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();audiusPlay(Number(el.dataset.audiusPlay))}));
+ root.querySelectorAll('[data-audius-download]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();const t=audiusTracks[Number(el.dataset.audiusDownload)];if(t)audiusDownloadTrack(t)}));
+ root.querySelectorAll('[data-audius-download-album]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();audiusDownloadAlbum(el.dataset.audiusDownloadAlbum)}));
  root.querySelectorAll('[data-audius-album]').forEach(el=>el.addEventListener('click',()=>audiusOpenAlbum(el.dataset.audiusAlbum)));
  root.querySelectorAll('[data-audius-artist]').forEach(el=>el.addEventListener('click',()=>audiusOpenArtist(el.dataset.audiusArtist)));
  root.querySelectorAll('[data-audius-back]').forEach(el=>el.addEventListener('click',()=>{audiusView={type:'library',id:null};audiusRenderTab()}));
@@ -668,7 +682,7 @@ function audiusRenderTab(){
  if(!audiusTracks.length){root.innerHTML='';return}
  if(audiusView.type==='album'){
   const tracks=audiusTracks.filter(t=>String(audiusAlbumKey(t))===String(audiusView.id)),first=tracks[0];if(!first){audiusView={type:'library',id:null};audiusRenderTab();return}
-  root.innerHTML='<section class="music-detail"><button class="music-back" data-audius-back>‹ Back to albums</button><div class="music-detail-hero"><div class="music-detail-cover">'+audiusCover(first)+'</div><div class="music-detail-copy"><small>ALBUM</small><h2>'+musicEsc(audiusAlbumTitle(first))+'</h2><button class="music-detail-artist" data-audius-artist="'+musicEsc(audiusArtistKey(first))+'">'+musicEsc(audiusArtist(first))+'</button><p>'+tracks.length+' '+(tracks.length===1?'song':'songs')+' · Audius</p></div></div><div class="music-section-head"><h2>Tracks</h2><small>'+tracks.length+' songs</small></div><div class="music-track-list">'+tracks.map(audiusTrackRow).join('')+'</div></section>';
+  root.innerHTML='<section class="music-detail"><button class="music-back" data-audius-back>‹ Back to albums</button><div class="music-detail-hero"><div class="music-detail-cover">'+audiusCover(first)+'</div><div class="music-detail-copy"><small>ALBUM</small><h2>'+musicEsc(audiusAlbumTitle(first))+'</h2><button class="music-detail-artist" data-audius-artist="'+musicEsc(audiusArtistKey(first))+'">'+musicEsc(audiusArtist(first))+'</button><p>'+tracks.length+' '+(tracks.length===1?'song':'songs')+' · Audius</p><button type="button" class="music-download-album" data-audius-download-album="'+musicEsc(audiusView.id)+'">⬇ Download available songs</button></div></div><div class="music-section-head"><h2>Tracks</h2><small>'+tracks.length+' songs</small></div><div class="music-track-list">'+tracks.map(audiusTrackRow).join('')+'</div></section>';
  }else if(audiusView.type==='artist'){
   const tracks=audiusTracks.filter(t=>audiusArtistKey(t)===String(audiusView.id)),first=tracks[0];if(!first){audiusView={type:'library',id:null};audiusRenderTab();return}
   const albums=new Map();tracks.forEach(t=>{const key=String(audiusAlbumKey(t));if(!albums.has(key))albums.set(key,t)});
