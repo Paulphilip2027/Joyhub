@@ -206,6 +206,7 @@ async function jhmOpen(kind){
  await jhmRenderInbox("Friends");
  jhmPoll=setInterval(()=>{if(el.classList.contains("open")){if(jhmSelected)jhmRenderConversation(jhmSelected,true);else jhmRenderInbox("Friends",true)}},6000);
 }
+window.joyhubOpenChat = kind => jhmOpen(kind === "notifications" ? "notifications" : "chat");
 async function jhmRenderInbox(tab="Friends",quiet=false){
  const el=jhmEnsureOverlay(),body=el.querySelector("#jhm-content"),form=el.querySelector("#jhm-compose");
  el.querySelector("#jhm-title").textContent="Chat";form.hidden=true;
