@@ -761,7 +761,7 @@ async function musicFetch(genre='ALL MUSIC'){
   if(!r.ok)throw new Error('Music catalogue request failed ('+r.status+')');
   const data=await r.json();if(token!==musicLoadId)return;
   const docs=data.response?.docs||[];
-  const candidates=docs.filter(x=>x.identifier&&iaAllowed(x.licenseurl));
+  const candidates=docs.filter(x=>x.identifier&&iaAllowed(x.licenseurl)).slice(0,24);
   const checked=[];
   for(let n=0;n<candidates.length;n+=8){
    if(token!==musicLoadId)return;
@@ -787,7 +787,7 @@ async function musicFetch(genre='ALL MUSIC'){
   }
   if(token!==musicLoadId)return;
   const seen=new Set();musicTracks=checked.filter(x=>!seen.has(x.id)&&seen.add(x.id));
-  if(!musicTracks.length){root.innerHTML='<div class="music-empty">No matching music with a recognised reuse licence and playable audio file was found for this category. Try another music style.</div>';status.textContent='No verified playable tracks found.';return;}
+  if(!musicTracks.length){root.innerHTML='<div class="music-empty">No matching licensed audio files were found in this batch. Try another music style or search for a song.</div>';status.textContent='No verified playable tracks found in this batch.';if(audiusTracks.length&&audiusTab==='Songs')audiusRenderTab();return;}
   status.textContent=musicTracks.length+' more playable songs discovered.';
   musicRenderSections();
  }catch(e){if(token===musicLoadId){root.innerHTML='<div class="music-empty">Music could not be loaded. '+musicEsc(e.message)+'<br><br>Check your connection and try again.</div>';status.textContent='Music catalogue unavailable.'}}
@@ -884,35 +884,21 @@ function audiusRenderTab(){
 }
 async function audiusSearch(query){
  const token=++audiusRequest,root=document.querySelector('#audius-results'),status=document.querySelector('#audius-status');if(!root||!status)return;
- status.textContent='Loading a larger Audius music catalogue…';root.innerHTML='';
+ status.textContent='Loading JoyHub music…';root.innerHTML='<div class="music-skeleton"></div><div class="music-skeleton"></div><div class="music-skeleton"></div>';
  try{
   const terms=query?[query]:['afrobeats','afro house','gospel music','hip hop','amapiano'];
-  const batches=[];let lastError=null;
-  for(const term of terms){
-   const params=new URLSearchParams({query:term,limit:'100',sort_method:'popular',app_name:'JoyHub'});
-   let found=null;
+  const batches=await Promise.all(terms.map(async term=>{
+   const params=new URLSearchParams({query:term,limit:'25',sort_method:'popular',app_name:'JoyHub'});
    for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){
     try{
      const res=await fetch(host+'/tracks/search?'+params.toString(),{headers:{Accept:'application/json'}});
-     if(!res.ok)throw new Error('Audius returned '+res.status);
+     if(!res.ok)continue;
      const payload=await res.json();
-     if(Array.isArray(payload.data)&&payload.data.length){found=payload.data;break;}
-    }catch(err){lastError=err}
+     if(Array.isArray(payload.data)&&payload.data.length)return payload.data;
+    }catch(e){}
    }
-   if(found)batches.push(found);
-  }
-  if(!batches.length){
-   for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){
-    try{
-     const p=new URLSearchParams({app_name:'JoyHub',limit:'100'});
-     const res=await fetch(host+'/tracks/trending?'+p.toString(),{headers:{Accept:'application/json'}});
-     if(!res.ok)throw new Error('Audius trending returned '+res.status);
-     const data=await res.json();
-     if(Array.isArray(data.data)&&data.data.length){batches.push(data.data);break;}
-    }catch(err){lastError=err}
-   }
-  }
-  if(!batches.length)throw lastError||new Error('Audius returned no tracks from search or trending.');
+   return [];
+  }));
   if(token!==audiusRequest)return;
   const seen=new Set();audiusTracks=batches.flat().filter(t=>{
    const id=t?.id||t?.track_id,genre=String(t?.genre||'').toLowerCase(),tags=String(t?.tags||'').toLowerCase(),title=String(t?.title||'').toLowerCase();
@@ -920,10 +906,16 @@ async function audiusSearch(query){
    if(/podcast|spoken word|audiobook|radio|news|talk show/.test(genre+' '+tags+' '+title))return false;
    seen.add(String(id));return true;
   });
-  if(!audiusTracks.length){status.textContent='Audius returned no streamable songs for these searches.';root.innerHTML='<div class="music-empty">No streamable songs were returned. Try another music search.</div>';return}
-  audiusRenderTab();
-  status.textContent=audiusTracks.length+' playable JoyHub songs discovered across multiple music styles.';
- }catch(e){if(token===audiusRequest){status.textContent='JoyHub music discovery is temporarily unavailable: '+musicEsc(e.message);root.innerHTML='<div class="music-empty">Songs could not be loaded right now. Please try again.</div>';}}
+  if(audiusTracks.length){
+   audiusView={type:'library',id:null};audiusTab='Songs';audiusRenderTab();
+   status.textContent=audiusTracks.length+' playable songs found. Albums and artists are available in their tabs.';
+  }else{
+   status.textContent='Audius did not return songs. Checking the licensed music catalogue…';
+   root.innerHTML='<div class="music-empty">No songs from this music service right now. JoyHub is checking other playable music sources below.</div>';
+  }
+ }catch(e){
+  if(token===audiusRequest){status.textContent='Music discovery is temporarily unavailable. Checking other sources…';root.innerHTML='<div class="music-empty">This music source did not respond. Other available music sources are being checked below.</div>';}
+ }
 }
 async function audiusPlay(index,queue){
  const t=audiusTracks[index];if(!t)return;
