@@ -758,29 +758,39 @@ async function audiusPlay(index){
  if(!player){player=document.createElement('div');player.id='audius-player';player.className='music-player';document.querySelector('#view').appendChild(player)}
  if(audiusAudio){audiusAudio.pause();audiusAudio.removeAttribute('src');audiusAudio.load();audiusAudio=null}
  const artist=audiusArtist(t),art=audiusArt(t),ids=[t.id,t.track_id].filter((v,i,a)=>v&&a.indexOf(v)===i);
- player.innerHTML='<div class="music-player-top"><div class="music-player-art">'+(art?'<img src="'+musicEsc(art)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">':'♫')+'</div><div class="music-player-meta"><b>'+musicEsc(t.title||'Untitled track')+'</b><small>'+musicEsc(artist)+' · Audius</small></div><div class="music-player-controls"><button id="audius-close" aria-label="Close player">×</button></div></div><audio id="audius-audio" controls preload="metadata" playsinline></audio><div class="audius-sound-controls"><label for="audius-volume">Volume <b id="audius-volume-label">100%</b></label><input id="audius-volume" type="range" min="0" max="100" step="1" value="100"></div><small id="audius-play-status" style="font-size:10px;color:#c9b8d7">Connecting to Audius…</small>';
+ if(!ids.length){alert('This song has no valid Audius track ID.');return}
+ player.innerHTML='<div class="music-player-top"><div class="music-player-art">'+(art?'<img src="'+musicEsc(art)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">':'♫')+'</div><div class="music-player-meta"><b>'+musicEsc(t.title||'Untitled track')+'</b><small>'+musicEsc(artist)+' · Audius</small></div><div class="music-player-controls"><button id="audius-close" aria-label="Close player">×</button></div></div><audio id="audius-audio" controls preload="auto" playsinline></audio><div class="audius-sound-controls"><label for="audius-volume">Volume <b id="audius-volume-label">100%</b></label><input id="audius-volume" type="range" min="0" max="100" step="1" value="100"></div><small id="audius-play-status" style="font-size:10px;color:#c9b8d7">Starting playback…</small>';
  const audio=player.querySelector('#audius-audio');audiusAudio=audio;
  const volume=player.querySelector('#audius-volume'),volumeLabel=player.querySelector('#audius-volume-label'),status=player.querySelector('#audius-play-status');
  let retryCount=0,retryTimer=null,closed=false;
- const streamUrl=(id,attempt)=>'https://api.audius.co/v1/tracks/'+encodeURIComponent(id)+'/stream?app_name=JoyHub'+(attempt?'&retry='+attempt:'');
+ const streamHosts=['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1'];
+ const streamUrl=(host,id)=>host+'/tracks/'+encodeURIComponent(id)+'/stream?app_name=JoyHub';
  volume.value=String(Math.max(0,Math.min(100,Number(localStorage.getItem('joyhub-music-volume')||100))));
  volumeLabel.textContent=volume.value+'%';audio.volume=Number(volume.value)/100;
  volume.addEventListener('input',()=>{audio.volume=Number(volume.value)/100;volumeLabel.textContent=volume.value+'%';localStorage.setItem('joyhub-music-volume',volume.value)});
  function setStatus(message){if(status)status.textContent=message}
  function retry(){
-  if(closed||audiusAudio!==audio||!player.isConnected||retryCount>=3)return;
-  retryCount++;setStatus('Connection interrupted. Reconnecting ('+retryCount+'/3)…');
-  clearTimeout(retryTimer);
-  retryTimer=setTimeout(()=>{if(closed||audiusAudio!==audio)return;const wasPlaying=!audio.paused;audio.src=streamUrl(ids[(retryCount-1)%ids.length]||ids[0],retryCount);audio.load();if(wasPlaying)audio.play().catch(()=>setStatus('Reconnected. Tap Play to continue listening.'))},900*retryCount);
+  if(closed||audiusAudio!==audio||!player.isConnected||retryCount>=streamHosts.length*ids.length)return;
+  clearTimeout(retryTimer);retryCount++;
+  setStatus('Trying another Audius stream connection…');
+  retryTimer=setTimeout(()=>{
+   if(closed||audiusAudio!==audio)return;
+   const host=streamHosts[Math.floor((retryCount)/ids.length)%streamHosts.length];
+   const id=ids[retryCount%ids.length]||ids[0];
+   audio.src=streamUrl(host,id);
+   audio.play().catch(()=>setStatus('Connection could not start automatically. Tap the Play control to retry.'));
+  },350);
  }
  audio.addEventListener('playing',()=>{retryCount=0;setStatus('Now playing · Audius')});
- audio.addEventListener('waiting',()=>setStatus('Buffering… please wait'));
+ audio.addEventListener('waiting',()=>setStatus('Buffering stream…'));
  audio.addEventListener('stalled',retry);
  audio.addEventListener('error',retry);
  player.querySelector('#audius-close').onclick=()=>{closed=true;clearTimeout(retryTimer);audio.pause();audio.removeAttribute('src');audio.load();player.remove();if(audiusAudio===audio)audiusAudio=null};
- audio.src=streamUrl(ids[0],0);audio.load();
- setStatus('Stream connected. Starting playback…');
- try{await audio.play()}catch(e){setStatus('Tap Play to start. If it stops again, check your internet connection or open the track on Audius.')}
+ audio.src=streamUrl(streamHosts[0],ids[0]);
+ setStatus('Starting song…');
+ // Start the media request directly in the original tap gesture; avoid load(), which can delay or cancel mobile autoplay.
+ const startPromise=audio.play();
+ try{await startPromise}catch(e){setStatus('Tap Play once to allow playback, or check your connection.')}
 }
 function renderMusicPage(){
  document.body.classList.remove('short-mode');
