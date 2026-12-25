@@ -1,4 +1,4 @@
-import { Client, Account, ID, Permission, Role, Storage, TablesDB } from "https://esm.sh/appwrite@17.0.0";
+import { Client, Account, ID, Permission, Role, Storage, TablesDB, Query } from "https://esm.sh/appwrite@17.0.0";
 
 const ENDPOINT = "https://cloud.appwrite.io/v1";
 const PROJECT = "joyhub-social";
@@ -11,6 +11,15 @@ const tables = new TablesDB(client);
 const view = document.querySelector("#view");
 const nav = [...document.querySelectorAll(".bottom [data-page]")];
 const state = { user: null, channel: null, uploads: [], busy: false };
+const jhVideoDbReady = (async()=>{try{state.user=await account.get();}catch(e){state.user=null;}return state.user;})();
+const jhVideoPerms = uid => [Permission.read(Role.any()),Permission.update(Role.user(uid)),Permission.delete(Role.user(uid))];
+async function jhVideoRequireUser(){if(!state.user){try{state.user=await account.get();}catch(e){document.querySelector("#joyhub-auth-gate")?.classList.add("visible");throw new Error("Please sign in to use likes and comments.");}}return state.user;}
+async function jhVideoRows(table,key){const r=await tables.listRows({databaseId:DB,tableId:table,queries:[Query.equal(table==="video_reactions"?"video_id":"post_id",[key]),Query.orderDesc("created_at"),Query.limit(100)]});return r.rows||[];}
+async function jhVideoLoad(key){await jhVideoDbReady;const reactions=await jhVideoRows("video_reactions",key);const comments=await jhVideoRows("comments",key);const uid=state.user?.$id||"";const mine=reactions.find(x=>x.user_id===uid);return {likes:reactions.filter(x=>x.reaction==="like").length,dislikes:reactions.filter(x=>x.reaction==="dislike").length,reaction:mine?.reaction||"",comments:comments.map(x=>({name:x.user_id===uid?(state.user?.name||"You"):"JoyHub member",text:x.body,at:x.created_at})).reverse()};}
+async function jhVideoReact(key,reaction){const u=await jhVideoRequireUser();const rows=await jhVideoRows("video_reactions",key);const mine=rows.find(x=>x.user_id===u.$id);if(mine&&mine.reaction===reaction){await tables.deleteRow({databaseId:DB,tableId:"video_reactions",rowId:mine.$id});}else if(mine){await tables.updateRow({databaseId:DB,tableId:"video_reactions",rowId:mine.$id,data:{reaction,created_at:new Date().toISOString()}});}else{await tables.createRow({databaseId:DB,tableId:"video_reactions",rowId:ID.unique(),data:{video_id:key,user_id:u.$id,reaction,created_at:new Date().toISOString()},permissions:jhVideoPerms(u.$id)});}return jhVideoLoad(key);}
+async function jhVideoComment(key,body){const u=await jhVideoRequireUser();await tables.createRow({databaseId:DB,tableId:"comments",rowId:ID.unique(),data:{post_id:key,user_id:u.$id,body,created_at:new Date().toISOString()},permissions:jhVideoPerms(u.$id)});return jhVideoLoad(key);}
+window.jhVideoEngagement={ready:jhVideoDbReady,load:jhVideoLoad,react:jhVideoReact,comment:jhVideoComment};
+
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast = msg => { if (typeof window.shortToast === "function") window.shortToast(msg); else alert(msg); };
