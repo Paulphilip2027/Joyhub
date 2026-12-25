@@ -468,28 +468,26 @@ window.addEventListener('scroll',()=>{
 },{passive:true});
 
 function playArchiveMovie(id,sources,title,poster=''){
- currentMovie={id,type:'archive',title,poster,sources:sources||[],url:(sources&&sources[0]&&sources[0].url)||''};
+ currentMovie={id,type:'archive',title,poster,sources:sources||[],url:'https://archive.org/details/'+encodeURIComponent(id)};
  const player=document.querySelector('#joyhub-player'),video=document.querySelector('#archive-video'),message=document.querySelector('#player-message');
  const yt=document.querySelector('#youtube-player-frame');if(yt){yt.src='about:blank';yt.style.display='none'}
- video.pause();video.removeAttribute('src');video.style.display='block';video.controls=true;video.playsInline=true;video.onerror=null;
- let archiveFrame=document.querySelector('#archive-player-frame');
- if(!archiveFrame){archiveFrame=document.createElement('iframe');archiveFrame.id='archive-player-frame';archiveFrame.title='Internet Archive movie player';archiveFrame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';archiveFrame.allowFullscreen=true;archiveFrame.referrerPolicy='strict-origin-when-cross-origin';archiveFrame.style.cssText='display:none;width:100%;height:100%;min-height:220px;border:0;background:#000';document.querySelector('#movie-stage').appendChild(archiveFrame);}
- archiveFrame.style.display='none';archiveFrame.src='about:blank';
- const firstSource=(sources||[]).find(source=>source&&source.url);
- if(firstSource){video.src=firstSource.url;video.style.display='block';video.load();video.play().catch(()=>{video.controls=true});video.onerror=()=>{video.style.display='none';archiveFrame.style.display='block';archiveFrame.src='https://archive.org/embed/'+encodeURIComponent(id)+'?autoplay=1'};}
- else{video.style.display='none';archiveFrame.style.display='block';archiveFrame.src='https://archive.org/embed/'+encodeURIComponent(id)+'?autoplay=1';}
+ video.pause();video.removeAttribute('src');video.style.display='none';video.controls=true;video.playsInline=true;video.onerror=null;
+ let frame=document.querySelector('#archive-player-frame');
+ if(!frame){frame=document.createElement('iframe');frame.id='archive-player-frame';frame.title='Internet Archive feature film player';frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.style.cssText='display:none;width:100%;height:100%;min-height:220px;border:0;background:#000';document.querySelector('#movie-stage').appendChild(frame);}
+ frame.src='about:blank';frame.style.display='block';
+ // Use Archive's own player first: it selects compatible encodings/transcodes for the device.
+ frame.src='https://archive.org/embed/'+encodeURIComponent(id)+'?autoplay=1';
  let fallback=document.querySelector('#archive-open-fallback');
- if(!fallback){fallback=document.createElement('div');fallback.id='archive-open-fallback';fallback.style.cssText='position:absolute;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);width:min(92%,390px);padding:12px;border-radius:13px;background:#111e;color:#fff;text-align:center;display:none;font-size:12px';fallback.innerHTML='<b>Movie not loading?</b><br><a id="archive-open-direct" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:9px 14px;border-radius:20px;background:#d9f6df;color:#233b2b;font-weight:800;text-decoration:none">Open movie on Internet Archive</a>';document.querySelector('#movie-stage').appendChild(fallback);}
+ if(!fallback){fallback=document.createElement('div');fallback.id='archive-open-fallback';fallback.style.cssText='position:absolute;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);width:min(92%,390px);padding:12px;border-radius:13px;background:#111e;color:#fff;text-align:center;display:none;font-size:12px';fallback.innerHTML='<b>Movie not starting?</b><br><a id="archive-open-direct" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:9px 14px;border-radius:20px;background:#d9f6df;color:#233b2b;font-weight:800;text-decoration:none">Open movie on Internet Archive</a>';document.querySelector('#movie-stage').appendChild(fallback);}
  fallback.querySelector('#archive-open-direct').href='https://archive.org/details/'+encodeURIComponent(id);
  fallback.style.display='none';clearTimeout(window.jhArchiveFallbackTimer);
- window.jhArchiveFallbackTimer=setTimeout(()=>{if(player.classList.contains('open')&&currentMovie?.type==='archive'&&currentMovie.id===id){fallback.style.display='block';if(video.paused&&!video.error&&!archiveFrame.src.includes('/embed/')){video.style.display='none';archiveFrame.style.display='block';archiveFrame.src='https://archive.org/embed/'+encodeURIComponent(id)+'?autoplay=1'}}},8000);
+ window.jhArchiveFallbackTimer=setTimeout(()=>{if(player.classList.contains('open')&&currentMovie?.type==='archive'&&currentMovie.id===id)fallback.style.display='block'},12000);
  document.querySelector('#player-title').textContent=title;message.style.display='none';
- setPlayerTools('archive',id,title,(sources&&sources[0]&&sources[0].url)||'');
+ setPlayerTools('archive',id,title,'');
  player.classList.add('playing');player.classList.add('open');
  document.querySelector('#jh-video-title').textContent=title||'Movie';document.querySelector('#jh-video-channel').textContent='JoyHub Movies';document.querySelector('#jh-video-channel-meta').textContent='Internet Archive';document.querySelector('#jh-video-avatar').textContent='J';jhLoadVideoEngagement('archive:'+id);
  clearTimeout(introTimer);
 }
-
 function jhEngagementKey(){const t=document.querySelector('#player-tools');return (t.dataset.type||'video')+':'+(t.dataset.id||'');}
 async function jhLoadVideoEngagement(key){const list=document.querySelector('#jh-comment-list');try{if(!window.jhVideoEngagement)throw new Error('Connecting to JoyHub…');const data=await window.jhVideoEngagement.load(key);document.querySelectorAll('[data-jh-video-action]').forEach(b=>{const kind=b.dataset.jhVideoAction;b.classList.toggle('active',data.reaction===kind);const label=kind==='like'?'Like':'Dislike';b.innerHTML='<span aria-hidden="true">'+(kind==='like'?'♡':'👎')+'</span> '+label+(kind==='like'&&data.likes?' · '+data.likes:'')+(kind==='dislike'&&data.dislikes?' · '+data.dislikes:'');});document.querySelector('#jh-comment-count').textContent=data.comments.length+' comments';list.innerHTML=data.comments.length?data.comments.map(x=>'<div class="jh-comment"><b>'+iaEscape(x.name)+'</b>'+iaEscape(x.text)+'<time>'+new Date(x.at).toLocaleDateString()+'</time></div>').join(''):'<p class="jh-comments-empty">No comments yet. Be the first to comment.</p>';}catch(e){list.innerHTML='<p class="jh-comments-empty">'+iaEscape(e.message||'Comments could not be loaded.')+'</p>';}}
 function renderHome(){main.innerHTML=homeMarkup;document.querySelectorAll('[data-jh-video-action]').forEach(b=>b.addEventListener('click',async()=>{const kind=b.dataset.jhVideoAction,key=jhEngagementKey();try{if(!window.jhVideoEngagement)throw new Error('JoyHub is still connecting. Please try again.');const data=await window.jhVideoEngagement.react(key,kind);jhLoadVideoEngagement(key);}catch(e){document.querySelector('#jh-comment-list').innerHTML='<p class="jh-comments-empty">'+iaEscape(e.message||'Please sign in to react.')+'</p>';document.querySelector('#joyhub-auth-gate')?.classList.add('visible');}}));
@@ -783,7 +781,7 @@ async function audiusSearch(query){
   const terms=query?[query]:['afrobeats','gospel music','hip hop'];
   const batches=[];let lastError=null;
   for(const term of terms){
-   const params=new URLSearchParams({query:term,limit:'30',sort_method:'popular',app_name:'JoyHub'});let found=null;
+   const params=new URLSearchParams({query:term,limit:'30',sort_method:'popularity',app_name:'JoyHub'});let found=null;
    for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){try{const res=await fetch(host+'/tracks/search?'+params.toString(),{headers:{Accept:'application/json'}});if(!res.ok)throw new Error('Audius returned '+res.status);const payload=await res.json();if(Array.isArray(payload.data)){found=payload.data;break;}}catch(err){lastError=err}}
    if(found)batches.push(found);
   }
