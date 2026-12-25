@@ -196,6 +196,22 @@ body.short-mode .bottom .nav{color:#d0d0d0}body.short-mode .bottom .nav.active{c
   }
 }
 
+
+/* Full-screen JoyHub music listening page: song taps navigate to a dedicated player, never a floating popup. */
+.music-player-screen{min-height:calc(100dvh - 150px);padding:16px 18px 30px!important;box-sizing:border-box}
+.music-player-back{border:0;background:transparent;color:var(--text);font-size:14px;font-weight:750;padding:10px 2px;margin-bottom:18px}
+.music-now-playing{max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 8px 28px;gap:12px}
+.music-now-art{width:min(72vw,320px);aspect-ratio:1;border-radius:18px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(140deg,#20c968,#8053ad);font-size:72px;box-shadow:0 16px 40px #0003}
+.music-now-art img{width:100%;height:100%;object-fit:cover}
+.music-now-label{font-size:10px;letter-spacing:2.5px;font-weight:850;color:var(--purple);margin-top:12px}
+.music-now-playing h2{font-size:21px;line-height:1.3;margin:0;color:var(--text)}
+.music-now-playing p{font-size:14px;color:var(--muted);margin:0}
+.music-now-playing audio{width:100%;max-width:420px;height:42px;margin:16px 0}
+.music-now-transport{display:flex;gap:30px;align-items:center;justify-content:center}
+.music-now-transport button{width:52px;height:52px;border:0;border-radius:50%;background:var(--surface);color:var(--text);font-size:21px}
+.music-now-options{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.music-now-options button{border:1px solid var(--border);border-radius:24px;padding:9px 15px;background:var(--surface);color:var(--text);font-size:12px}
+.music-now-playing small{font-size:10px;color:var(--muted)}
 </style>
 </style><style id="jh-header-actions-style">.short-head-action{position:relative;flex:0 0 auto;min-width:43px;min-height:48px;padding:3px 2px 0;border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.short-head-action>svg,.jh-bell-wrap svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.short-head-action small{font-size:9px;font-weight:750;white-space:nowrap;color:#fff}.jh-bell-wrap{position:relative;display:grid;place-items:center}.jh-notify-dot{position:absolute;right:-5px;top:-4px;min-width:9px;height:9px;border-radius:50%;background:#ff315e;border:1px solid #090a0c;display:none}.short-head-action:active{opacity:.75}@media(max-width:380px){.short-head-action{min-width:37px}.short-head-action small{font-size:8px}}</style><style id="joyhub-audius-spotify-layout">
 .music-library-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 16px 14px;position:sticky;top:0;z-index:4;background:var(--bg)}
@@ -794,10 +810,10 @@ async function musicFetch(genre='ALL MUSIC'){
 }
 function musicPlay(index){
  const t=musicTracks[index];if(!t)return;
- let player=document.querySelector('#music-player');
- if(!player){player=document.createElement('div');player.id='music-player';player.className='music-player';document.querySelector('#view').appendChild(player)}
- player.innerHTML='<div class="music-player-top"><div class="music-player-art">♫</div><div class="music-player-meta"><b>'+musicEsc(t.title)+'</b><small>'+musicEsc(t.artist)+'</small></div><div class="music-player-controls"><button id="music-close" aria-label="Close player">×</button></div></div><audio id="music-audio" controls autoplay preload="none" src="'+musicEsc(t.url)+'"></audio><small style="font-size:9px;color:#a9b9ae">'+musicEsc(t.license)+'</small>';
- musicAudio=player.querySelector('audio');musicCurrent=t;player.querySelector('#music-close').onclick=()=>{musicAudio?.pause();player.remove();musicCurrent=null};
+ let player=document.querySelector('#music-player-screen');
+ if(!player){main.innerHTML='<div id="music-player-screen" class="music-page music-player-screen"></div>';player=document.querySelector('#music-player-screen')}
+ player.innerHTML='<button type="button" class="music-player-back" id="music-back">← Back to music</button><div class="music-now-playing"><div class="music-now-art">'+(t.cover?'<img src="'+musicEsc(t.cover)+'" alt="">':'♫')+'</div><div class="music-now-label">NOW PLAYING</div><h2>'+musicEsc(t.title)+'</h2><p>'+musicEsc(t.artist)+'</p><audio id="music-audio" controls autoplay preload="auto" playsinline src="'+musicEsc(t.url)+'"></audio><small>'+musicEsc(t.license)+'</small></div>';
+ musicAudio=player.querySelector('audio');musicCurrent=t;player.querySelector('#music-back').onclick=()=>{musicAudio?.pause();musicAudio?.removeAttribute('src');renderMusicPage()};
  musicAudio.play().catch(()=>{const msg=player.querySelector('small');if(msg)msg.textContent='Tap play to start audio. Playback may depend on the source file.'});
 }
 let audiusTracks=[],audiusAudio=null,audiusRequest=0;
@@ -934,11 +950,11 @@ async function audiusPlay(index,queue){
  else if(!audiusQueue.length||!audiusQueue.includes(index)){audiusQueue=audiusTracks.map((_,i)=>i);audiusQueueIndex=audiusQueue.indexOf(index)}
  if(audiusQueueIndex<0)audiusQueueIndex=0;
  let player=document.querySelector('#audius-player');
- if(!player){player=document.createElement('div');player.id='audius-player';player.className='music-player';document.querySelector('#view').appendChild(player)}
+ if(!player){main.innerHTML='<div id="audius-player" class="music-page music-player-screen"></div>';player=document.querySelector('#audius-player')}
  if(audiusAudio){audiusAudio.pause();audiusAudio.removeAttribute('src');audiusAudio.load();audiusAudio=null}
  const artist=audiusArtist(t),art=audiusArt(t),ids=[t.id,t.track_id].filter((v,i,a)=>v&&a.indexOf(v)===i);
  if(!ids.length){alert('This song has no valid Audius track ID.');return}
- player.innerHTML='<div class="music-player-top"><div class="music-player-art">'+(art?'<img src="'+musicEsc(art)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">':'♫')+'</div><div class="music-player-meta"><b>'+musicEsc(t.title||'Untitled track')+'</b><small>'+musicEsc(artist)+' · Audius</small></div><div class="music-player-controls"><button id="audius-close" aria-label="Close player">×</button></div></div><audio id="audius-audio" controls preload="auto" playsinline></audio><div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" id="audius-prev">⏮ Previous</button><button type="button" id="audius-next">Next ⏭</button><button type="button" id="audius-shuffle" aria-pressed="'+audiusShuffle+'">'+(audiusShuffle?'🔀 Shuffle On':'🔀 Shuffle')+'</button><button type="button" id="audius-repeat">'+(audiusRepeat==='off'?'Repeat Off':audiusRepeat==='one'?'Repeat One':'Repeat All')+'</button></div><div class="audius-sound-controls"><label for="audius-volume">Volume <b id="audius-volume-label">100%</b></label><input id="audius-volume" type="range" min="0" max="100" step="1" value="100"></div><small id="audius-play-status" style="font-size:10px;color:#c9b8d7">Starting playback…</small>';
+ player.innerHTML='<button type="button" class="music-player-back" id="audius-back">← Back to music</button><div class="music-now-playing"><div class="music-now-art">'+(art?'<img src="'+musicEsc(art)+'" alt="">':'♫')+'</div><div class="music-now-label">NOW PLAYING</div><h2>'+musicEsc(t.title||'Untitled track')+'</h2><p>'+musicEsc(artist)+'</p><audio id="audius-audio" controls preload="auto" playsinline></audio><div class="music-now-transport"><button type="button" id="audius-prev">⏮</button><button type="button" id="audius-next">⏭</button></div><div class="music-now-options"><button type="button" id="audius-shuffle" aria-pressed="'+audiusShuffle+'">'+(audiusShuffle?'Shuffle on':'Shuffle')+'</button><button type="button" id="audius-repeat">'+(audiusRepeat==='off'?'Repeat off':audiusRepeat==='one'?'Repeat one':'Repeat all')+'</button></div><div class="audius-sound-controls"><label for="audius-volume">Volume <b id="audius-volume-label">100%</b></label><input id="audius-volume" type="range" min="0" max="100" step="1" value="100"></div><small id="audius-play-status">Starting playback…</small></div>';
  const audio=player.querySelector('#audius-audio');audiusAudio=audio;
  const volume=player.querySelector('#audius-volume'),volumeLabel=player.querySelector('#audius-volume-label'),status=player.querySelector('#audius-play-status');
  let retryCount=0,retryTimer=null,closed=false;
@@ -961,7 +977,7 @@ async function audiusPlay(index,queue){
  audio.addEventListener('waiting',()=>setStatus('Buffering stream…'));
  audio.addEventListener('stalled',retry);audio.addEventListener('error',retry);
  audio.addEventListener('ended',()=>{if(audiusRepeat==='one'){audio.currentTime=0;audio.play().catch(()=>setStatus('Tap Play to repeat this song.'))}else audiusPlayNext()});
- player.querySelector('#audius-close').onclick=()=>{closed=true;clearTimeout(retryTimer);audio.pause();audio.removeAttribute('src');audio.load();player.remove();if(audiusAudio===audio)audiusAudio=null};
+ player.querySelector('#audius-back').onclick=()=>{closed=true;clearTimeout(retryTimer);audio.pause();audio.removeAttribute('src');audio.load();if(audiusAudio===audio)audiusAudio=null;renderMusicPage()};
  audio.src=streamUrl(streamHosts[0],ids[0]);
  setStatus('Starting song…');
  try{await audio.play()}catch(e){setStatus('Tap Play once to allow playback, or check your connection.')}
