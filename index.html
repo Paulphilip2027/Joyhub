@@ -1014,9 +1014,9 @@ async function audiusPlay(index,queue){
 }
 function renderMusicPage(){
  document.body.classList.remove('short-mode');
- main.innerHTML='<div class="music-page"><div class="music-topline"><div><div class="eyebrow">JOYHUB MUSIC</div><h1 class="page-title" style="margin:4px 0">Discover music</h1></div><span style="font-size:24px;color:var(--purple)">♫</span></div><label class="music-search"><span>⌕</span><input id="music-search" type="search" placeholder="Search songs, artists and styles…"></label><div class="music-library-tabs" role="tablist"><button class="active" data-audius-tab="Songs">Songs</button><button data-audius-tab="Albums">Albums</button><button data-audius-tab="Artists">Artists</button></div><div id="audius-status" class="music-empty">Discovering music…</div><div id="audius-results"></div><div class="music-section-head" style="padding:0 16px;margin-top:24px"><h2>Discover music</h2><small>Browse by music style</small></div><div class="music-chips" id="music-chips">'+musicGenres.map((g,i)=>'<button class="'+(i===0?'active':'')+'" data-music-genre="'+musicEsc(g)+'">'+musicEsc(g)+'</button>').join('')+'</div><div id="music-status" class="music-empty">Finding more songs…</div><div id="music-results" hidden></div></div>';
+ main.innerHTML='<div class="music-page joy-music-app"><header class="joy-music-header"><div><div class="joy-music-kicker">JOYHUB MUSIC</div><h1>Good music. Good mood.</h1><p>Your sound, your world.</p></div><span class="joy-music-mark" aria-hidden="true">♫</span></header><label class="music-search joy-music-search"><span>⌕</span><input id="music-search" type="search" placeholder="What do you want to play?"></label><div class="joy-music-shortcuts"><button data-music-shortcut="Songs"><span>♫</span><b>Songs</b></button><button data-music-shortcut="Albums"><span>▧</span><b>Albums</b></button><button data-music-shortcut="Artists"><span>♙</span><b>Artists</b></button></div><div class="joy-music-browse"><div class="joy-music-section-title"><div><small>EXPLORE YOUR SOUND</small><h2>Browse music</h2></div></div><div class="music-library-tabs joy-music-tabs" role="tablist"><button class="active" data-audius-tab="Songs">Songs</button><button data-audius-tab="Albums">Albums</button><button data-audius-tab="Artists">Artists</button></div></div><div id="audius-status" class="music-empty">Discovering music…</div><div id="audius-results"></div><div class="joy-music-section-title joy-music-genres-title"><div><small>FIND YOUR VIBE</small><h2>Music styles</h2></div></div><div class="music-chips joy-music-chips" id="music-chips">'+musicGenres.map((g,i)=>'<button class="'+(i===0?'active':'')+'" data-music-genre="'+musicEsc(g)+'">'+musicEsc(g)+'</button>').join('')+'</div><div id="music-status" class="music-empty">Finding more songs…</div><div id="music-results" hidden></div></div>';
  const chips=document.querySelector('#music-chips');chips.addEventListener('click',e=>{const b=e.target.closest('[data-music-genre]');if(!b)return;chips.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));musicFetch(b.dataset.musicGenre)});
- document.querySelectorAll('[data-audius-tab]').forEach(b=>b.addEventListener('click',()=>{audiusTab=b.dataset.audiusTab;audiusRenderTab()}));
+ document.querySelectorAll('[data-audius-tab],[data-music-shortcut]').forEach(b=>b.addEventListener('click',()=>{audiusView={type:'library',id:null};audiusTab=b.dataset.audiusTab||b.dataset.musicShortcut;audiusRenderTab();document.querySelectorAll('[data-audius-tab]').forEach(x=>x.classList.toggle('active',x.dataset.audiusTab===audiusTab));}));
  const search=document.querySelector('#music-search');search.addEventListener('keydown',e=>{if(e.key==='Enter'){const q=search.value.trim();audiusView={type:'library',id:null};audiusTab='Songs';audiusSearch(q);musicFetch(q||'ALL MUSIC');}});
  audiusTab='Songs';audiusSearch();musicFetch('ALL MUSIC');
 }
@@ -1357,4 +1357,67 @@ body.short-mode .short-post-caption{left:15px;right:82px;bottom:calc(18px + env(
 .music-detail-copy .music-download-album{display:block;margin-top:8px}
 .music-download-button{flex:0 0 auto;width:35px;height:35px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--purple);font-size:18px}
 .music-track-list{padding-bottom:16px}
+</style><style id="joyhub-music-streaming-redesign">
+/* JoyHub's own premium streaming layout, inspired by modern music apps */
+.music-page.joy-music-app{background:#101713!important;color:#f5f7f5!important;min-height:100vh;padding:0 0 110px!important;margin:0!important}
+.joy-music-header{position:relative;overflow:hidden;padding:27px 19px 25px;background:linear-gradient(120deg,#102c20 0%,#174d35 54%,#273b32 100%);color:#fff}
+.joy-music-header:after{content:"";position:absolute;width:210px;height:210px;border-radius:50%;right:-65px;top:-92px;background:#a8f36a18;box-shadow:0 0 0 28px #a8f36a0b,0 0 0 58px #a8f36a08}
+.joy-music-header>div{position:relative;z-index:1}
+.joy-music-kicker{font-size:10px;font-weight:900;letter-spacing:2.6px;color:#b6f58d}
+.joy-music-header h1{font-size:25px;line-height:1.15;letter-spacing:-.7px;margin:8px 0 5px;font-weight:900}
+.joy-music-header p{font-size:12px;color:#d3e4d8;margin:0}
+.joy-music-mark{position:absolute;right:22px;bottom:14px;font-size:62px;color:#d2ffb0;opacity:.22;transform:rotate(-12deg)}
+.music-page.joy-music-app .music-search{display:flex;align-items:center;gap:10px;margin:17px 16px 13px;padding:0 15px;height:46px;border-radius:28px;background:#202a24;border:1px solid #ffffff12;color:#c4d2c8}
+.music-page.joy-music-app .music-search input{color:#fff!important;background:transparent!important;border:0!important;outline:0!important;width:100%;font-size:13px}
+.music-page.joy-music-app .music-search input::placeholder{color:#9aa99e}
+.joy-music-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 16px 23px}
+.joy-music-shortcuts button{min-width:0;display:flex;align-items:center;gap:8px;padding:10px 8px;border:1px solid #ffffff0c;border-radius:10px;background:#25342b;color:#f6fff6;text-align:left}
+.joy-music-shortcuts button span{width:27px;height:27px;border-radius:7px;display:grid;place-items:center;background:#b7f28a;color:#16311e;font-size:17px;font-weight:900}
+.joy-music-shortcuts button b{font-size:11px}
+.joy-music-section-title{display:flex;align-items:end;justify-content:space-between;padding:0 17px 8px}
+.joy-music-section-title small{font-size:9px;letter-spacing:1.8px;color:#9fcf8d;font-weight:900}
+.joy-music-section-title h2{font-size:19px;color:#fff;margin:4px 0 0;font-weight:900;letter-spacing:-.3px}
+.joy-music-tabs{display:flex!important;gap:24px!important;padding:4px 17px 9px!important;margin:0!important;background:transparent!important;position:relative!important;top:auto!important;border-bottom:1px solid #ffffff16}
+.joy-music-tabs button{flex:0 0 auto!important;border:0!important;border-bottom:2px solid transparent!important;color:#9eaaa2!important;padding:10px 2px!important;font-size:13px!important;font-weight:800!important}
+.joy-music-tabs button.active{color:#c4ff9b!important;border-color:#b8f58c!important}
+.music-page.joy-music-app #audius-status{padding:12px 17px!important;color:#9eaaa2!important}
+.music-page.joy-music-app #audius-results{padding-top:2px}
+.music-page.joy-music-app .music-section-head{padding:7px 17px 12px!important}
+.music-page.joy-music-app .music-section-head h2{color:#fff!important;font-size:18px!important}
+.music-page.joy-music-app .music-section-head small{color:#9eaaa2!important}
+.music-page.joy-music-app .music-entity-grid{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(138px,42vw);grid-template-columns:none!important;gap:14px!important;overflow-x:auto!important;padding:0 17px 20px!important;scroll-snap-type:x mandatory;scrollbar-width:none}
+.music-page.joy-music-app .music-entity-grid::-webkit-scrollbar{display:none}
+.music-page.joy-music-app .music-entity-card{scroll-snap-align:start;color:#f5f7f5!important}
+.music-page.joy-music-app .music-entity-art{border-radius:8px!important;box-shadow:none!important;background:linear-gradient(145deg,#254d36,#49385a)!important}
+.music-page.joy-music-app .music-entity-art.artist{border-radius:50%!important}
+.music-page.joy-music-app .music-entity-card b{color:#f4f7f4!important;font-size:12px!important;margin-top:8px!important}
+.music-page.joy-music-app .music-entity-card small{color:#9eaaa2!important;font-size:10px!important}
+.music-page.joy-music-app .music-track-list{padding:0 12px!important}
+.music-page.joy-music-app .music-track{border-bottom:1px solid #ffffff0d!important;padding:9px 5px!important}
+.music-page.joy-music-app .music-track-main{color:#f5f7f5!important}
+.music-page.joy-music-app .music-track-art{border-radius:6px!important;background:#263c2e!important}
+.music-page.joy-music-app .music-track-info b{color:#f5f7f5!important;font-size:13px!important}
+.music-page.joy-music-app .music-track-info small{color:#9eaaa2!important}
+.music-page.joy-music-app .music-track-play{color:#baf18e!important}
+.music-page.joy-music-app .music-download-button,.music-page.joy-music-app .music-download-album{background:#27372c!important;color:#c7f4a9!important;border:1px solid #52704c!important}
+.music-page.joy-music-app .music-album-play{background:#b8f28e!important;color:#14251a!important;border-radius:25px!important;padding:11px 20px!important}
+.music-page.joy-music-app .music-detail{color:#fff!important}
+.music-page.joy-music-app .music-back{color:#baf18e!important}
+.music-page.joy-music-app .music-detail-hero{display:flex;flex-direction:column;align-items:flex-start;gap:15px;padding:10px 18px 24px!important;background:linear-gradient(180deg,#1e3929,#101713 95%)}
+.music-page.joy-music-app .music-detail-cover{width:min(64vw,245px)!important;height:auto!important;aspect-ratio:1!important;flex-basis:auto!important;border-radius:7px!important;box-shadow:0 15px 35px #0008}
+.music-page.joy-music-app .music-detail-copy h2{font-size:26px!important;color:#fff!important}
+.music-page.joy-music-app .music-detail-copy>small,.music-page.joy-music-app .artist-profile-copy>small{color:#baf18e!important}
+.music-page.joy-music-app .music-detail-copy p,.music-page.joy-music-app .artist-profile-copy p{color:#aab8ad!important}
+.music-page.joy-music-app .music-detail-artist{color:#c8f3ac!important}
+.music-page.joy-music-app .music-detail .music-section-head{padding:0 17px 10px!important}
+.music-page.joy-music-app .artist-profile-hero{padding:18px 17px 24px!important;background:linear-gradient(145deg,#24422e,#101713)!important}
+.music-page.joy-music-app .artist-profile-copy h2{color:#fff!important}
+.music-page.joy-music-app .artist-profile-avatar{box-shadow:0 12px 30px #0008}
+.music-page.joy-music-app .music-follow-button{background:#b8f28e!important;color:#14251a!important}
+.joy-music-genres-title{margin-top:22px}
+.music-page.joy-music-app .music-chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 14px;scrollbar-width:none}
+.music-page.joy-music-app .music-chips button{flex:0 0 auto;border:1px solid #46564b;border-radius:22px;padding:8px 13px;background:#202b24;color:#dce9df;font-size:11px;font-weight:750}
+.music-page.joy-music-app .music-chips button.active{background:#b8f28e;border-color:#b8f28e;color:#17251a}
+.music-page.joy-music-app .music-empty{color:#9eaaa2!important}
+@media(min-width:700px){.music-page.joy-music-app{max-width:1000px;margin:0 auto!important}.joy-music-header{border-radius:0 0 18px 18px;padding:35px 28px}.music-page.joy-music-app .music-entity-grid{grid-auto-columns:170px}.music-page.joy-music-app .music-detail-hero{flex-direction:row;align-items:flex-end}.music-page.joy-music-app .music-detail-cover{width:220px!important}.joy-music-shortcuts{max-width:640px}}
 </style></body></html>
