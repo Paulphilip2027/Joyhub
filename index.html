@@ -321,12 +321,8 @@ async function enrichArchiveItem(item){
    return Number.isFinite(numeric)?numeric:0;
   };
   const runtime=toSeconds(meta.runtime);
-  const fullLengthFiles=files.filter(file=>toSeconds(file.length)>=3600);
-  if(runtime>=3600&&!fullLengthFiles.length){
-   // Some Archive records store runtime only in metadata; keep a playable file if its duration is not exposed.
-  }else if(runtime<3600&&!fullLengthFiles.length)return null;
-  const selected=fullLengthFiles.length?fullLengthFiles:files;
-  return {...item,poster:bestPoster(m.files,item.identifier),videos:selected.slice(0,4).map(file=>({url:iaFileUrl(item.identifier,file.name),type:/\.webm$/i.test(file.name)?'video/webm':'video/mp4'})),licenseurl:meta.licenseurl,runtime:runtime||toSeconds(selected[0].length)};
+  // Include licensed short films too; only require a real playable video file.
+  return {...item,poster:bestPoster(m.files,item.identifier),videos:files.slice(0,4).map(file=>({url:iaFileUrl(item.identifier,file.name),type:/\.webm$/i.test(file.name)?'video/webm':'video/mp4'})),licenseurl:meta.licenseurl,runtime:runtime||toSeconds(files[0].length)};
  }catch(e){return null}
 }
 function archiveCard(item){
@@ -475,15 +471,18 @@ function playArchiveMovie(id,sources,title,poster=''){
  currentMovie={id,type:'archive',title,poster,sources:sources||[],url:(sources&&sources[0]&&sources[0].url)||''};
  const player=document.querySelector('#joyhub-player'),video=document.querySelector('#archive-video'),message=document.querySelector('#player-message');
  const yt=document.querySelector('#youtube-player-frame');if(yt){yt.src='about:blank';yt.style.display='none'}
- video.pause();video.removeAttribute('src');video.style.display='none';video.onerror=null;
+ video.pause();video.removeAttribute('src');video.style.display='block';video.controls=true;video.playsInline=true;video.onerror=null;
  let archiveFrame=document.querySelector('#archive-player-frame');
  if(!archiveFrame){archiveFrame=document.createElement('iframe');archiveFrame.id='archive-player-frame';archiveFrame.title='Internet Archive movie player';archiveFrame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';archiveFrame.allowFullscreen=true;archiveFrame.referrerPolicy='strict-origin-when-cross-origin';archiveFrame.style.cssText='display:none;width:100%;height:100%;min-height:220px;border:0;background:#000';document.querySelector('#movie-stage').appendChild(archiveFrame);}
- archiveFrame.style.display='block';archiveFrame.src='https://archive.org/embed/'+encodeURIComponent(id)+'?autoplay=1';
+ archiveFrame.style.display='none';archiveFrame.src='about:blank';
+ const firstSource=(sources||[]).find(source=>source&&source.url);
+ if(firstSource){video.src=firstSource.url;video.style.display='block';video.load();video.play().catch(()=>{video.controls=true});video.onerror=()=>{video.style.display='none';archiveFrame.style.display='block';archiveFrame.src='https://archive.org/embed/'+encodeURIComponent(id)+'?autoplay=1'};}
+ else{video.style.display='none';archiveFrame.style.display='block';archiveFrame.src='https://archive.org/embed/'+encodeURIComponent(id)+'?autoplay=1';}
  let fallback=document.querySelector('#archive-open-fallback');
  if(!fallback){fallback=document.createElement('div');fallback.id='archive-open-fallback';fallback.style.cssText='position:absolute;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);width:min(92%,390px);padding:12px;border-radius:13px;background:#111e;color:#fff;text-align:center;display:none;font-size:12px';fallback.innerHTML='<b>Movie not loading?</b><br><a id="archive-open-direct" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:9px 14px;border-radius:20px;background:#d9f6df;color:#233b2b;font-weight:800;text-decoration:none">Open movie on Internet Archive</a>';document.querySelector('#movie-stage').appendChild(fallback);}
  fallback.querySelector('#archive-open-direct').href='https://archive.org/details/'+encodeURIComponent(id);
  fallback.style.display='none';clearTimeout(window.jhArchiveFallbackTimer);
- window.jhArchiveFallbackTimer=setTimeout(()=>{if(player.classList.contains('open')&&currentMovie?.type==='archive'&&currentMovie.id===id)fallback.style.display='block'},9000);
+ window.jhArchiveFallbackTimer=setTimeout(()=>{if(player.classList.contains('open')&&currentMovie?.type==='archive'&&currentMovie.id===id){fallback.style.display='block';if(video.paused&&!video.error&&!archiveFrame.src.includes('/embed/')){video.style.display='none';archiveFrame.style.display='block';archiveFrame.src='https://archive.org/embed/'+encodeURIComponent(id)+'?autoplay=1'}}},8000);
  document.querySelector('#player-title').textContent=title;message.style.display='none';
  setPlayerTools('archive',id,title,(sources&&sources[0]&&sources[0].url)||'');
  player.classList.add('playing');player.classList.add('open');
@@ -700,7 +699,7 @@ function musicPlay(index){
 let audiusTracks=[],audiusAudio=null,audiusRequest=0;
 let audiusQueue=[],audiusQueueIndex=0,audiusShuffle=false,audiusRepeat='off';
 let audiusTab='Albums';
-window.audiusView=window.audiusView||{type:'library',id:null};
+var audiusView=window.audiusView||{type:'library',id:null};window.audiusView=audiusView;
 function audiusArtist(t){return t.user?.name||t.user?.handle||'Audius creator'}
 function audiusArt(t){return t.artwork?.['480x480']||t.artwork?.['150x150']||t.album?.artwork?.['480x480']||t.album?.artwork?.['150x150']||''}
 function audiusTrackCard(t,i){
@@ -714,7 +713,7 @@ function audiusBind(root){
  root.querySelectorAll('[data-audius-download-album]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();audiusDownloadAlbum(el.dataset.audiusDownloadAlbum)}));
  root.querySelectorAll('[data-audius-album]').forEach(el=>el.addEventListener('click',()=>audiusOpenAlbum(el.dataset.audiusAlbum)));
  root.querySelectorAll('[data-audius-artist]').forEach(el=>el.addEventListener('click',()=>audiusOpenArtist(el.dataset.audiusArtist)));
- root.querySelectorAll('[data-audius-back]').forEach(el=>el.addEventListener('click',()=>{window.audiusView={type:'library',id:null};audiusRenderTab()}));
+ root.querySelectorAll('[data-audius-back]').forEach(el=>el.addEventListener('click',()=>{audiusView={type:'library',id:null};audiusRenderTab()}));
  root.querySelectorAll('[data-audius-follow]').forEach(el=>el.addEventListener('click',()=>audiusToggleFollow(el.dataset.audiusFollow)));
 }
 function audiusPlayNext(){
@@ -750,20 +749,20 @@ function audiusArtistCard(t){
  const key=audiusArtistKey(t),tracks=audiusTracks.filter(x=>audiusArtistKey(x)===key),art=t.user?.profile_picture?.['480x480']||t.user?.profile_picture?.['150x150']||'',followed=audiusFollowed().includes(key);
  return '<button class="music-entity-card" data-audius-artist="'+musicEsc(key)+'"><span class="music-entity-art artist">'+(art?'<img loading="lazy" src="'+musicEsc(art)+'" alt="">':'♫')+'</span><b>'+musicEsc(audiusArtist(t))+'</b><small>'+tracks.length+' songs · '+(followed?'Following':'Artist')+'</small></button>';
 }
-function audiusOpenAlbum(key){window.audiusView={type:'album',id:key};audiusRenderTab()}
-function audiusOpenArtist(key){window.audiusView={type:'artist',id:key};audiusRenderTab()}
+function audiusOpenAlbum(key){audiusView={type:'album',id:key};audiusRenderTab()}
+function audiusOpenArtist(key){audiusView={type:'artist',id:key};audiusRenderTab()}
 function audiusRenderTab(){
  const root=document.querySelector('#audius-results'),status=document.querySelector('#audius-status');if(!root||!status)return;
  document.querySelectorAll('[data-audius-tab]').forEach(b=>b.classList.toggle('active',b.dataset.audiusTab===audiusTab));
  if(!audiusTracks.length){root.innerHTML='';return}
- if(window.audiusView.type==='album'){
-  const tracks=audiusTracks.filter(t=>String(audiusAlbumKey(t))===String(window.audiusView.id)),first=tracks[0];if(!first){window.audiusView={type:'library',id:null};audiusRenderTab();return}
-  root.innerHTML='<section class="music-detail"><button class="music-back" data-audius-back>‹ Back to albums</button><div class="music-detail-hero"><div class="music-detail-cover">'+audiusCover(first)+'</div><div class="music-detail-copy"><small>ALBUM</small><h2>'+musicEsc(audiusAlbumTitle(first))+'</h2><button class="music-detail-artist" data-audius-artist="'+musicEsc(audiusArtistKey(first))+'">'+musicEsc(audiusArtist(first))+'</button><p>'+tracks.length+' '+(tracks.length===1?'song':'songs')+' · Audius</p><button type="button" class="music-download-album" data-audius-download-album="'+musicEsc(window.audiusView.id)+'">⬇ Download available songs</button></div></div><div class="music-section-head"><h2>Tracks</h2><small>'+tracks.length+' songs</small></div><div class="music-track-list">'+tracks.map(audiusTrackRow).join('')+'</div></section>';
- }else if(window.audiusView.type==='artist'){
-  const tracks=audiusTracks.filter(t=>audiusArtistKey(t)===String(window.audiusView.id)),first=tracks[0];if(!first){window.audiusView={type:'library',id:null};audiusRenderTab();return}
+ if(audiusView.type==='album'){
+  const tracks=audiusTracks.filter(t=>String(audiusAlbumKey(t))===String(audiusView.id)),first=tracks[0];if(!first){audiusView={type:'library',id:null};audiusRenderTab();return}
+  root.innerHTML='<section class="music-detail"><button class="music-back" data-audius-back>‹ Back to albums</button><div class="music-detail-hero"><div class="music-detail-cover">'+audiusCover(first)+'</div><div class="music-detail-copy"><small>ALBUM</small><h2>'+musicEsc(audiusAlbumTitle(first))+'</h2><button class="music-detail-artist" data-audius-artist="'+musicEsc(audiusArtistKey(first))+'">'+musicEsc(audiusArtist(first))+'</button><p>'+tracks.length+' '+(tracks.length===1?'song':'songs')+' · Audius</p><button type="button" class="music-download-album" data-audius-download-album="'+musicEsc(audiusView.id)+'">⬇ Download available songs</button></div></div><div class="music-section-head"><h2>Tracks</h2><small>'+tracks.length+' songs</small></div><div class="music-track-list">'+tracks.map(audiusTrackRow).join('')+'</div></section>';
+ }else if(audiusView.type==='artist'){
+  const tracks=audiusTracks.filter(t=>audiusArtistKey(t)===String(audiusView.id)),first=tracks[0];if(!first){audiusView={type:'library',id:null};audiusRenderTab();return}
   const albums=new Map();tracks.forEach(t=>{const key=String(audiusAlbumKey(t));if(!albums.has(key))albums.set(key,t)});
-  const art=first.user?.profile_picture?.['480x480']||first.user?.profile_picture?.['150x150']||'',followed=audiusFollowed().includes(String(window.audiusView.id));
-  root.innerHTML='<section class="music-detail"><button class="music-back" data-audius-back>‹ Back to artists</button><div class="artist-profile-hero"><div class="artist-profile-avatar">'+(art?'<img src="'+musicEsc(art)+'" alt="">':'♫')+'</div><div class="artist-profile-copy"><small>ARTIST</small><h2>'+musicEsc(audiusArtist(first))+'</h2><p>'+tracks.length+' songs · '+albums.size+' albums/singles</p><button class="music-follow-button" data-audius-follow="'+musicEsc(window.audiusView.id)+'">'+(followed?'Following ✓':'＋ Follow')+'</button></div></div><div class="music-section-head"><h2>Albums</h2><small>'+albums.size+' releases</small></div><div class="music-entity-grid">'+[...albums.values()].map(audiusAlbumCard).join('')+'</div><div class="music-section-head"><h2>Songs</h2><small>'+tracks.length+' tracks</small></div><div class="music-track-list">'+tracks.map(audiusTrackRow).join('')+'</div></section>';
+  const art=first.user?.profile_picture?.['480x480']||first.user?.profile_picture?.['150x150']||'',followed=audiusFollowed().includes(String(audiusView.id));
+  root.innerHTML='<section class="music-detail"><button class="music-back" data-audius-back>‹ Back to artists</button><div class="artist-profile-hero"><div class="artist-profile-avatar">'+(art?'<img src="'+musicEsc(art)+'" alt="">':'♫')+'</div><div class="artist-profile-copy"><small>ARTIST</small><h2>'+musicEsc(audiusArtist(first))+'</h2><p>'+tracks.length+' songs · '+albums.size+' albums/singles</p><button class="music-follow-button" data-audius-follow="'+musicEsc(audiusView.id)+'">'+(followed?'Following ✓':'＋ Follow')+'</button></div></div><div class="music-section-head"><h2>Albums</h2><small>'+albums.size+' releases</small></div><div class="music-entity-grid">'+[...albums.values()].map(audiusAlbumCard).join('')+'</div><div class="music-section-head"><h2>Songs</h2><small>'+tracks.length+' tracks</small></div><div class="music-track-list">'+tracks.map(audiusTrackRow).join('')+'</div></section>';
  }else if(audiusTab==='Songs'){
   root.innerHTML='<div class="music-track-list">'+audiusTracks.map(audiusTrackRow).join('')+'</div>';
  }else if(audiusTab==='Artists'){
@@ -773,7 +772,7 @@ function audiusRenderTab(){
   const groups=new Map();audiusTracks.forEach(t=>{const key=String(audiusAlbumKey(t));if(!groups.has(key))groups.set(key,t)});
   root.innerHTML='<div class="music-entity-grid">'+[...groups.values()].map(audiusAlbumCard).join('')+'</div>';
  }
- const queueTracks=window.audiusView.type==='album'?audiusTracks.filter(t=>String(audiusAlbumKey(t))===String(window.audiusView.id)):window.audiusView.type==='artist'?audiusTracks.filter(t=>audiusArtistKey(t)===String(window.audiusView.id)):audiusTracks;
+ const queueTracks=audiusView.type==='album'?audiusTracks.filter(t=>String(audiusAlbumKey(t))===String(audiusView.id)):audiusView.type==='artist'?audiusTracks.filter(t=>audiusArtistKey(t)===String(audiusView.id)):audiusTracks;
  root.dataset.audiusQueue=JSON.stringify(queueTracks.map(t=>audiusTracks.indexOf(t)));
  audiusBind(root);status.textContent=audiusTracks.length+' playable tracks loaded from Audius. Album and artist pages show matching tracks in the loaded catalogue.';
 }
@@ -788,12 +787,17 @@ async function audiusSearch(query){
    for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){try{const res=await fetch(host+'/tracks/search?'+params.toString(),{headers:{Accept:'application/json'}});if(!res.ok)throw new Error('Audius returned '+res.status);const payload=await res.json();if(Array.isArray(payload.data)){found=payload.data;break;}}catch(err){lastError=err}}
    if(found)batches.push(found);
   }
-  if(!batches.length)throw lastError||new Error('Audius returned no song results.');
+  if(!batches.length){
+   for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){
+    try{const p=new URLSearchParams({app_name:'JoyHub',limit:'30'});const res=await fetch(host+'/tracks/trending?'+p.toString(),{headers:{Accept:'application/json'}});if(!res.ok)continue;const data=await res.json();if(Array.isArray(data.data)&&data.data.length){batches.push(data.data);break;}}catch(err){lastError=err}
+   }
+  }
+  if(!batches.length)throw lastError||new Error('Audius search and trending catalogue are unavailable.');
   if(token!==audiusRequest)return;
   const seen=new Set();audiusTracks=batches.flat().filter(t=>{const id=t?.id||t?.track_id,genre=String(t?.genre||'').toLowerCase(),tags=String(t?.tags||'').toLowerCase(),title=String(t?.title||'').toLowerCase();if(!t||t.is_streamable===false||!id||seen.has(String(id)))return false;if(/podcast|spoken word|audiobook|radio|news|talk show/.test(genre+' '+tags+' '+title))return false;seen.add(String(id));return true;});
   if(!audiusTracks.length){status.textContent='Audius connected, but returned no playable songs. Try searching a song or artist name.';root.innerHTML='<div class="music-empty">No playable songs were returned. Try another search.</div>';return}
   audiusRenderTab();
- }catch(e){if(token===audiusRequest)status.textContent='Audius catalogue is temporarily unavailable. '+musicEsc(e.message)}
+ }catch(e){if(token===audiusRequest){status.textContent='Audius catalogue is temporarily unavailable: '+musicEsc(e.message);root.innerHTML='<div class="music-empty">Audius could not be reached just now. Internet Archive music remains available below as a backup.</div>';}}
 }
 async function audiusPlay(index,queue){
  const t=audiusTracks[index];if(!t)return;
