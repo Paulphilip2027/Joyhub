@@ -884,6 +884,7 @@ function joyMusicRenderLibrary(root,section='Liked'){
  if(section.startsWith('pl-')){
   const p=lists.find(x=>x.id===section);const tracks=(p?.tracks||[]).map(joyMusicTrackById).filter(Boolean);
   root.innerHTML='<section class="music-detail"><button class="music-back" data-joy-library-back>‹ Your Library</button><div class="music-detail-hero"><div class="music-detail-cover">♫</div><div class="music-detail-copy"><small>PLAYLIST</small><h2>'+musicEsc(p?.name||'Playlist')+'</h2><p>'+tracks.length+' songs</p><button class="music-album-play" data-joy-playlist-play>▶ Play playlist</button></div></div><div class="music-track-list">'+tracks.map(t=>audiusTrackRow(t)).join('')+'</div></section>';
+  root.dataset.audiusQueue=JSON.stringify(tracks.map(t=>audiusTracks.indexOf(t)).filter(i=>i>=0));
   const back=root.querySelector('[data-joy-library-back]');if(back)back.onclick=()=>joyMusicRenderLibrary(root,'Playlists');const play=root.querySelector('[data-joy-playlist-play]');if(play)play.onclick=()=>{const q=tracks.map(t=>audiusTracks.indexOf(t)).filter(i=>i>=0);if(q.length)audiusPlay(q[0],q)};audiusBind(root);return;
  }
  const items=section==='Recent'?recent:liked;
