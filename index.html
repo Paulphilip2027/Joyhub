@@ -744,7 +744,7 @@ function musicRenderSections(){
  const latest=[...musicTracks].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const oldies=[...musicTracks].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  const popular=[...musicTracks].sort((a,b)=>(b.downloads||0)-(a.downloads||0));
- root.innerHTML='<section class="music-section"><div class="music-section-head"><h2>Discovery songs</h2><small>'+musicTracks.length+' playable songs</small></div><div class="music-track-list">'+musicTracks.map(musicRenderTrack).join('')+'</div></section>';
+ root.innerHTML='<section class="music-section"><div class="music-section-head"><h2>Discovery songs</h2><small>'+musicTracks.length+' playable songs</small></div><div class="music-track-list">'+musicTracks.map((t,i)=>musicRenderTrack(t,i)).join('')+'</div></section>';
  musicBind(root);if(audiusTab==='Songs')audiusRenderTab();
 }
 async function musicFetch(genre='ALL MUSIC'){
@@ -761,7 +761,7 @@ async function musicFetch(genre='ALL MUSIC'){
   if(!r.ok)throw new Error('Music catalogue request failed ('+r.status+')');
   const data=await r.json();if(token!==musicLoadId)return;
   const docs=data.response?.docs||[];
-  const candidates=docs.filter(x=>x.identifier&&iaAllowed(x.licenseurl)).slice(0,24);
+  const candidates=docs.filter(x=>x.identifier).slice(0,60);
   const checked=[];
   for(let n=0;n<candidates.length;n+=8){
    if(token!==musicLoadId)return;
@@ -869,7 +869,7 @@ function audiusRenderTab(){
   root.innerHTML='<section class="music-detail"><button class="music-back" data-audius-back>‹ Back to artists</button><div class="artist-profile-hero"><div class="artist-profile-avatar">'+(art?'<img src="'+musicEsc(art)+'" alt="">':'♫')+'</div><div class="artist-profile-copy"><small>ARTIST</small><h2>'+musicEsc(audiusArtist(first))+'</h2><p>'+tracks.length+' songs · '+albums.size+' albums/singles</p><button class="music-follow-button" data-audius-follow="'+musicEsc(audiusView.id)+'">'+(followed?'Following ✓':'＋ Follow')+'</button></div></div><div class="music-section-head"><h2>Albums</h2><small>'+albums.size+' releases</small></div><div class="music-entity-grid">'+[...albums.values()].map(audiusAlbumCard).join('')+'</div><div class="music-section-head"><h2>Songs</h2><small>'+tracks.length+' tracks</small></div><div class="music-track-list">'+tracks.map(audiusTrackRow).join('')+'</div></section>';
  }else if(audiusTab==='Songs'){
   const merged=[...audiusTracks.map(t=>({kind:'audius',item:t})),...musicTracks.map(t=>({kind:'archive',item:t}))];
-  root.innerHTML='<section class="music-section"><div class="music-section-head"><h2>Discovery songs</h2><small>'+merged.length+' songs available</small></div><div class="music-track-list">'+merged.map(x=>x.kind==='audius'?audiusTrackRow(x.item):musicRenderTrack(x.item)).join('')+'</div></section>';
+  root.innerHTML='<section class="music-section"><div class="music-section-head"><h2>Discovery songs</h2><small>'+merged.length+' songs available</small></div><div class="music-track-list">'+merged.map(x=>x.kind==='audius'?audiusTrackCard(x.item,audiusTracks.indexOf(x.item)):musicRenderTrack(x.item,musicTracks.indexOf(x.item))).join('')+'</div></section>';
   audiusBind(root);musicBind(root);
  }else if(audiusTab==='Artists'){
   const groups=new Map();audiusTracks.forEach(t=>{const key=audiusArtistKey(t);if(!groups.has(key))groups.set(key,t)});
@@ -900,7 +900,18 @@ async function audiusSearch(query){
    return [];
   }));
   if(token!==audiusRequest)return;
-  const seen=new Set();audiusTracks=batches.flat().filter(t=>{
+  let discovered=batches.flat();
+  if(!discovered.length){
+   for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){
+    try{
+     const res=await fetch(host+'/tracks/trending?'+new URLSearchParams({time:'week',limit:'50',app_name:'JoyHub'}),{headers:{Accept:'application/json'}});
+     if(!res.ok)continue;const payload=await res.json();
+     if(Array.isArray(payload.data)&&payload.data.length){discovered=payload.data;break;}
+    }catch(e){}
+   }
+  }
+  if(token!==audiusRequest)return;
+  const seen=new Set();audiusTracks=discovered.filter(t=>{
    const id=t?.id||t?.track_id,genre=String(t?.genre||'').toLowerCase(),tags=String(t?.tags||'').toLowerCase(),title=String(t?.title||'').toLowerCase();
    if(!t||t.is_streamable===false||!id||seen.has(String(id)))return false;
    if(/podcast|spoken word|audiobook|radio|news|talk show/.test(genre+' '+tags+' '+title))return false;
