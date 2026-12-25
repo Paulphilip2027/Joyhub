@@ -481,7 +481,7 @@ function playArchiveMovie(id,sources,title,poster=''){
  document.querySelector('#player-title').textContent=title;video.pause();video.removeAttribute('src');video.style.display='block';video.controls=true;video.muted=false;video.onerror=null;message.style.display='none';setPlayerTools('archive',id,title,(sources&&sources[0]&&sources[0].url)||'');
  player.classList.add('playing');player.classList.add('open');document.querySelector('#jh-video-title').textContent=title||'Movie';document.querySelector('#jh-video-channel').textContent='JoyHub Movies';document.querySelector('#jh-video-channel-meta').textContent='Internet Archive';document.querySelector('#jh-video-avatar').textContent='J';jhLoadVideoEngagement('archive:'+id);
  const candidates=(sources||[]).filter(x=>x&&x.url);let index=0,finished=false,sourceTimer=null;
- const archiveFallback=()=>{if(finished)return;finished=true;clearTimeout(sourceTimer);video.pause();video.onerror=null;video.style.display='none';archiveFrame.src='https://archive.org/embed/'+encodeURIComponent(id)+'?autoplay=1';archiveFrame.style.display='block';message.style.display='block';message.innerHTML='<div style="position:relative;z-index:5;background:#09070dcc;padding:12px;border-radius:12px"><h2>'+iaEscape(title)+'</h2><p>If the video does not start automatically, use Play in the Internet Archive player.</p><p><a href="https://archive.org/details/'+encodeURIComponent(id)+'" target="_blank" rel="noopener" style="color:#d9b8ff">Open movie source</a></p></div>';};
+ const archiveFallback=()=>{if(finished)return;finished=true;clearTimeout(sourceTimer);video.pause();video.onerror=null;video.style.display='none';archiveFrame.src='https://archive.org/embed/'+encodeURIComponent(id)+'?autoplay=1';archiveFrame.style.display='block';message.style.display='none';};
  const trySource=()=>{if(finished)return;if(index>=candidates.length){archiveFallback();return;}const source=candidates[index++];clearTimeout(sourceTimer);video.onerror=()=>{clearTimeout(sourceTimer);trySource()};video.oncanplay=()=>{clearTimeout(sourceTimer);video.play().catch(()=>{video.controls=true;});};video.src=source.url;video.load();sourceTimer=setTimeout(()=>{if(video.readyState<3)trySource()},12000);video.play().catch(()=>{video.controls=true;});};
  trySource();clearTimeout(introTimer);introTimer=setTimeout(()=>{player.classList.add('playing');},2500);
 }
@@ -695,6 +695,7 @@ function musicPlay(index){
 let audiusTracks=[],audiusAudio=null,audiusRequest=0;
 let audiusQueue=[],audiusQueueIndex=0,audiusShuffle=false,audiusRepeat='off';
 let audiusTab='Albums';
+let audiusView={type:'library',id:null};
 function audiusArtist(t){return t.user?.name||t.user?.handle||'Audius creator'}
 function audiusArt(t){return t.artwork?.['480x480']||t.artwork?.['150x150']||t.album?.artwork?.['480x480']||t.album?.artwork?.['150x150']||''}
 function audiusTrackCard(t,i){
