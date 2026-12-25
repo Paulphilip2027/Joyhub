@@ -272,9 +272,16 @@ body.short-mode .bottom .nav{color:#d0d0d0}body.short-mode .bottom .nav.active{c
 .player-tools{position:static;transform:none;width:min(100%,900px);margin:0 auto;padding:0 16px 20px;justify-content:flex-start}
 .player-tools button{background:#272727;border-color:#3b3b3b}
 @media(min-width:760px){.player-overlay.open{padding-top:22px}.movie-stage{width:min(100%,1000px);border-radius:12px;overflow:hidden}.jh-video-details{padding-top:18px}}
+</style><style id="joyhub-approved-logo-and-launch">
+.joyhub-brand-logo{display:block;width:38px;height:38px;object-fit:contain;flex:0 0 38px;border-radius:0;background:transparent}
+#joyhub-launch-splash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:radial-gradient(ellipse at center,#24102f 0%,#09060e 72%);opacity:1;visibility:visible;transition:opacity .35s ease,visibility .35s ease}
+#joyhub-launch-splash img{width:min(58vw,300px);height:auto;object-fit:contain;animation:joyhubSplashIn .85s cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 12px 30px #a31bd344)}
+#joyhub-launch-splash.done{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes joyhubSplashIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#joyhub-launch-splash img{animation:none}#joyhub-launch-splash{transition:none}}
 </style></head>
-<body><div class="app">
-<header class="top"><div class="topline"><div class="brand"><span class="logo">☾</span>JOYHUb</div><div class="actions"><button class="round top-create" id="top-create" aria-label="Upload a Short video">＋</button><button class="round" id="top-inbox" aria-label="Inbox">▤</button><button class="round" aria-label="Search" onclick="document.querySelector('#search').focus()">⌕</button><button class="round" id="theme" aria-label="Toggle theme">☾</button></div></div><div class="search"><span>⌕</span><input id="search" placeholder="Search movies, music, books and creators…"></div><div class="chips" id="home-movie-genres"><button class="chip active" data-home-genre="ALL">ALL</button><button class="chip" data-home-genre="NOLLYWOOD">NOLLYWOOD</button><button class="chip" data-home-genre="CHANNELS">CHANNELS</button><button class="chip" data-home-genre="BOLLYWOOD">BOLLYWOOD</button><button class="chip" data-home-genre="ACTION">ACTION</button><button class="chip" data-home-genre="COMEDY">COMEDY</button><button class="chip" data-home-genre="DRAMA">DRAMA</button><button class="chip" data-home-genre="THRILLER">THRILLER</button><button class="chip" data-home-genre="ROMANCE">ROMANCE</button><button class="chip" data-home-genre="HORROR">HORROR</button><button class="chip" data-home-genre="ADVENTURE">ADVENTURE</button><button class="chip" data-home-genre="FANTASY">FANTASY</button><button class="chip" data-home-genre="SCI-FI">SCI-FI</button><button class="chip" data-home-genre="CRIME">CRIME</button><button class="chip" data-home-genre="ANIMATION">ANIMATION</button><button class="chip" data-home-genre="FAMILY">FAMILY</button><button class="chip" data-home-genre="WAR">WAR</button><button class="chip" data-home-genre="WESTERN">WESTERN</button><button class="chip" data-home-genre="DOCUMENTARY">DOCUMENTARY</button><button class="chip" data-home-genre="SPORTS">SPORTS</button></div></header>
+<body><div id="joyhub-launch-splash" aria-label="Joy Hub loading"><img src="/assets/joyhub-logo-transparent.png" alt="Joy Hub"></div><div class="app">
+<header class="top"><div class="topline"><div class="brand"><img class="joyhub-brand-logo" src="/assets/joyhub-logo-transparent.png" alt="Joy Hub logo">JOYHUb</div><div class="actions"><button class="round top-create" id="top-create" aria-label="Upload a Short video">＋</button><button class="round" id="top-inbox" aria-label="Inbox">▤</button><button class="round" aria-label="Search" onclick="document.querySelector('#search').focus()">⌕</button><button class="round" id="theme" aria-label="Toggle theme">☾</button></div></div><div class="search"><span>⌕</span><input id="search" placeholder="Search movies, music, books and creators…"></div><div class="chips" id="home-movie-genres"><button class="chip active" data-home-genre="ALL">ALL</button><button class="chip" data-home-genre="NOLLYWOOD">NOLLYWOOD</button><button class="chip" data-home-genre="CHANNELS">CHANNELS</button><button class="chip" data-home-genre="BOLLYWOOD">BOLLYWOOD</button><button class="chip" data-home-genre="ACTION">ACTION</button><button class="chip" data-home-genre="COMEDY">COMEDY</button><button class="chip" data-home-genre="DRAMA">DRAMA</button><button class="chip" data-home-genre="THRILLER">THRILLER</button><button class="chip" data-home-genre="ROMANCE">ROMANCE</button><button class="chip" data-home-genre="HORROR">HORROR</button><button class="chip" data-home-genre="ADVENTURE">ADVENTURE</button><button class="chip" data-home-genre="FANTASY">FANTASY</button><button class="chip" data-home-genre="SCI-FI">SCI-FI</button><button class="chip" data-home-genre="CRIME">CRIME</button><button class="chip" data-home-genre="ANIMATION">ANIMATION</button><button class="chip" data-home-genre="FAMILY">FAMILY</button><button class="chip" data-home-genre="WAR">WAR</button><button class="chip" data-home-genre="WESTERN">WESTERN</button><button class="chip" data-home-genre="DOCUMENTARY">DOCUMENTARY</button><button class="chip" data-home-genre="SPORTS">SPORTS</button></div></header>
 <main class="main" id="view">
 <div class="section-head"><h2>Recommended</h2></div>
 <div id="recommended-feed" class="feed promoted-feed hidden" aria-live="polite"></div>
@@ -1252,7 +1259,7 @@ function refreshForm(){
  otpWrap.hidden=!phoneToken;
 }
 function showGate(){gate.classList.add("visible");document.body.style.overflow="hidden";}
-function hideGate(){gate.classList.remove("visible");document.body.style.overflow="";}
+function hideGate(){gate.classList.remove("visible");document.body.style.overflow="";document.getElementById("joyhub-launch-splash")?.classList.add("done");}
 document.getElementById("jh-auth-close").addEventListener("click",hideGate);
 gate.addEventListener("click",e=>{if(e.target===gate)hideGate()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&gate.classList.contains("visible"))hideGate()});
@@ -1299,7 +1306,7 @@ switchButton.addEventListener("click",async()=>{
 });
 refreshForm();
 try{await account.get();hideGate();}
-catch{hideGate();}
+catch{showGate();}
 </script>
 
 <style id="joyhub-premium-theme-final">
