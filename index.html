@@ -475,14 +475,23 @@ function playArchiveMovie(id,sources,title,poster=''){
  if(!frame){frame=document.createElement('iframe');frame.id='archive-player-frame';frame.title='Internet Archive movie player';frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.style.cssText='display:none;width:100%;height:100%;min-height:220px;border:0;background:#000';stage.appendChild(frame);}
  video.pause();video.removeAttribute('src');video.querySelectorAll('source').forEach(x=>x.remove());video.style.display='none';video.controls=true;video.playsInline=true;video.preload='metadata';video.poster=poster||'';
  const valid=(Array.isArray(sources)?sources:[]).filter(x=>x&&x.url&&/^https:\/\/archive\.org\/download\//.test(x.url));
- // Open the original Internet Archive embedded movie player first, as JoyHub did previously.
- // Keep the direct licensed file available through the Download action.
- frame.style.display='block';frame.src='https://archive.org/embed/'+encodeURIComponent(id);
+ // Prefer the actual licensed MP4/WebM file so JoyHub's seek bar, 10-second skip,
+ // play/pause and fullscreen controls operate on the media element.
+ if(valid.length){
+  frame.style.display='none';frame.src='about:blank';
+  video.style.display='block';video.src=valid[0].url;video.load();
+  video.play().catch(()=>{});
+  video.onerror=()=>{
+   const next=valid.find(x=>x.url!==video.currentSrc&&x.url!==valid[0].url);
+   if(next){video.onerror=null;video.src=next.url;video.load();video.play().catch(()=>{});}
+   else{video.style.display='none';frame.style.display='block';frame.src='https://archive.org/embed/'+encodeURIComponent(id);}
+  };
+ }else{video.style.display='none';frame.style.display='block';frame.src='https://archive.org/embed/'+encodeURIComponent(id);}
  let fallback=document.querySelector('#archive-open-fallback');
  if(!fallback){fallback=document.createElement('div');fallback.id='archive-open-fallback';fallback.style.cssText='position:absolute;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);width:min(92%,390px);padding:12px;border-radius:13px;background:#111e;color:#fff;text-align:center;display:none;font-size:12px';fallback.innerHTML='<b>Movie not opening?</b><br><a id="archive-open-direct" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:9px 14px;border-radius:20px;background:#d9f6df;color:#233b2b;font-weight:800;text-decoration:none">Open movie on Internet Archive</a>';stage.appendChild(fallback);}
  fallback.querySelector('#archive-open-direct').href='https://archive.org/details/'+encodeURIComponent(id);
  fallback.style.display='none';clearTimeout(window.jhArchiveFallbackTimer);
- window.jhArchiveFallbackTimer=setTimeout(()=>{if(player.classList.contains('open')&&currentMovie?.type==='archive'&&currentMovie.id===id)fallback.style.display='block'},15000);
+ window.jhArchiveFallbackTimer=setTimeout(()=>{if(player.classList.contains('open')&&currentMovie?.type==='archive'&&currentMovie.id===id&&video.style.display==='none')fallback.style.display='block'},15000);
  document.querySelector('#player-title').textContent=title||'Movie';message.style.display='none';
  setPlayerTools('archive',id,title,valid[0]?.url||'');
  player.classList.add('playing');player.classList.add('open');
