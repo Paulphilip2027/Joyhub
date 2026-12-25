@@ -744,12 +744,12 @@ async function audiusSearch(query){
  try{
   const terms=query?[query]:['afrobeats','gospel music','hip hop','amapiano','highlife','music'];
   const batches=await Promise.all(terms.map(async term=>{
-   const url='https://api.audius.co/v1/tracks/search?'+new URLSearchParams({query:term,limit:'100',sort_method:'relevant'});
-   const res=await fetch(url,{headers:{Accept:'application/json'}});if(!res.ok)throw new Error('Audius returned '+res.status);
-   const payload=await res.json();return payload.data||[];
+   const params=new URLSearchParams({query:term,limit:'100',sort_method:'relevant'});let lastError;
+   for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){try{const res=await fetch(host+'/tracks/search?'+params.toString(),{headers:{Accept:'application/json'}});if(!res.ok)throw new Error('Audius returned '+res.status);const payload=await res.json();if(Array.isArray(payload.data))return payload.data;}catch(err){lastError=err}}
+   throw lastError||new Error('Audius search unavailable');
   }));
   if(token!==audiusRequest)return;
-  const seen=new Set();audiusTracks=batches.flat().filter(t=>t&&t.is_streamable!==false&&t.track_id&&!seen.has(String(t.track_id))&&seen.add(String(t.track_id)));
+  const seen=new Set();audiusTracks=batches.flat().filter(t=>{const id=t?.id||t?.track_id;if(!t||t.is_streamable===false||!id||seen.has(String(id)))return false;seen.add(String(id));return true;});
   if(!audiusTracks.length){status.textContent='No playable songs found for this search.';return}
   audiusRenderTab();
  }catch(e){if(token===audiusRequest)status.textContent='Audius catalogue is temporarily unavailable. '+musicEsc(e.message)}
