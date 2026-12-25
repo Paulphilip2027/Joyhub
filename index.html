@@ -782,21 +782,35 @@ async function audiusSearch(query){
   const terms=query?[query]:['afrobeats','gospel music','hip hop'];
   const batches=[];let lastError=null;
   for(const term of terms){
-   const params=new URLSearchParams({query:term,limit:'30',sort_method:'popular'});let found=null;
-   for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){try{const res=await fetch(host+'/tracks/search?'+params.toString(),{headers:{Accept:'application/json'}});if(!res.ok)throw new Error('Audius returned '+res.status);const payload=await res.json();if(Array.isArray(payload.data)){found=payload.data;break;}}catch(err){lastError=err}}
-   if(found)batches.push(found);
+   const params=new URLSearchParams({query:term,limit:'30',sort_method:'popular',app_name:'JoyHub'});let found=null;
+   for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){
+    try{
+     const res=await fetch(host+'/tracks/search?'+params.toString(),{headers:{Accept:'application/json'}});
+     if(!res.ok)throw new Error('Audius returned '+res.status);
+     const payload=await res.json();
+     if(Array.isArray(payload.data)&&payload.data.length){found=payload.data;break;}
+    }catch(err){lastError=err}
+   }
+   if(found&&found.length)batches.push(found);
   }
+  // An empty 200 response is not a successful catalogue result: continue to trending.
   if(!batches.length){
    for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){
-    try{const p=new URLSearchParams({app_name:'JoyHub',limit:'30'});const res=await fetch(host+'/tracks/trending?'+p.toString(),{headers:{Accept:'application/json'}});if(!res.ok)continue;const data=await res.json();if(Array.isArray(data.data)&&data.data.length){batches.push(data.data);break;}}catch(err){lastError=err}
+    try{
+     const p=new URLSearchParams({app_name:'JoyHub',limit:'30'});
+     const res=await fetch(host+'/tracks/trending?'+p.toString(),{headers:{Accept:'application/json'}});
+     if(!res.ok)throw new Error('Audius trending returned '+res.status);
+     const data=await res.json();
+     if(Array.isArray(data.data)&&data.data.length){batches.push(data.data);break;}
+    }catch(err){lastError=err}
    }
   }
-  if(!batches.length)throw lastError||new Error('Audius search and trending catalogue are unavailable.');
+  if(!batches.length)throw lastError||new Error('Audius returned no tracks from search or trending.');
   if(token!==audiusRequest)return;
   const seen=new Set();audiusTracks=batches.flat().filter(t=>{const id=t?.id||t?.track_id,genre=String(t?.genre||'').toLowerCase(),tags=String(t?.tags||'').toLowerCase(),title=String(t?.title||'').toLowerCase();if(!t||t.is_streamable===false||!id||seen.has(String(id)))return false;if(/podcast|spoken word|audiobook|radio|news|talk show/.test(genre+' '+tags+' '+title))return false;seen.add(String(id));return true;});
-  if(!audiusTracks.length){status.textContent='Audius connected, but returned no playable songs. Try searching a song or artist name.';root.innerHTML='<div class="music-empty">No playable songs were returned. Try another search.</div>';return}
+  if(!audiusTracks.length){status.textContent='Audius responded, but none of the returned tracks are streamable songs.';root.innerHTML='<div class="music-empty">No streamable songs were returned. Try another search.</div>';return}
   audiusRenderTab();
- }catch(e){if(token===audiusRequest){status.textContent='Audius catalogue is temporarily unavailable: '+musicEsc(e.message);root.innerHTML='<div class="music-empty">Audius could not be reached just now. Internet Archive music remains available below as a backup.</div>';}}
+ }catch(e){if(token===audiusRequest){status.textContent='Audius catalogue is temporarily unavailable: '+musicEsc(e.message);root.innerHTML='<div class="music-empty">Audius could not return music just now. Internet Archive music remains available below as a backup.</div>';}}
 }
 async function audiusPlay(index,queue){
  const t=audiusTracks[index];if(!t)return;
