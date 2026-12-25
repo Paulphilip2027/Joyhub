@@ -469,20 +469,32 @@ window.addEventListener('scroll',()=>{
 
 function playArchiveMovie(id,sources,title,poster=''){
  currentMovie={id,type:'archive',title,poster,sources:sources||[],url:'https://archive.org/details/'+encodeURIComponent(id)};
- const player=document.querySelector('#joyhub-player'),video=document.querySelector('#archive-video'),message=document.querySelector('#player-message');
+ const player=document.querySelector('#joyhub-player'),video=document.querySelector('#archive-video'),message=document.querySelector('#player-message'),stage=document.querySelector('#movie-stage');
  const yt=document.querySelector('#youtube-player-frame');if(yt){yt.src='about:blank';yt.style.display='none'}
- video.pause();video.removeAttribute('src');video.style.display='none';video.controls=true;video.playsInline=true;video.onerror=null;
  let frame=document.querySelector('#archive-player-frame');
- if(!frame){frame=document.createElement('iframe');frame.id='archive-player-frame';frame.title='Internet Archive feature film player';frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.style.cssText='display:none;width:100%;height:100%;min-height:220px;border:0;background:#000';document.querySelector('#movie-stage').appendChild(frame);}
- frame.src='about:blank';frame.style.display='block';
- // Use Archive's own player first: it selects compatible encodings/transcodes for the device.
- frame.src='https://archive.org/embed/'+encodeURIComponent(id)+'?autoplay=1';
+ if(!frame){frame=document.createElement('iframe');frame.id='archive-player-frame';frame.title='Internet Archive movie player';frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.style.cssText='display:none;width:100%;height:100%;min-height:220px;border:0;background:#000';stage.appendChild(frame);}
+ frame.src='about:blank';frame.style.display='none';
+ video.pause();video.removeAttribute('src');video.querySelectorAll('source').forEach(x=>x.remove());video.style.display='block';video.controls=true;video.playsInline=true;video.preload='auto';video.poster=poster||'';
+ const valid=(Array.isArray(sources)?sources:[]).filter(x=>x&&x.url&&/^https:\/\/archive\.org\/download\//.test(x.url));
+ let sourceIndex=0,usingEmbed=false;
+ const showEmbed=()=>{
+  usingEmbed=true;video.pause();video.removeAttribute('src');video.style.display='none';frame.style.display='block';frame.src='https://archive.org/embed/'+encodeURIComponent(id);
+ };
+ video.onerror=()=>{
+  if(sourceIndex+1<valid.length){sourceIndex++;video.src=valid[sourceIndex].url;video.load();video.play().catch(()=>{});}
+  else showEmbed();
+ };
+ if(valid.length){
+  video.src=valid[0].url;video.style.display='block';
+  // Playback is initiated directly from the movie-card tap; controls remain available if autoplay is blocked.
+  const attempt=video.play();if(attempt&&attempt.catch)attempt.catch(()=>{});
+ }else showEmbed();
  let fallback=document.querySelector('#archive-open-fallback');
- if(!fallback){fallback=document.createElement('div');fallback.id='archive-open-fallback';fallback.style.cssText='position:absolute;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);width:min(92%,390px);padding:12px;border-radius:13px;background:#111e;color:#fff;text-align:center;display:none;font-size:12px';fallback.innerHTML='<b>Movie not starting?</b><br><a id="archive-open-direct" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:9px 14px;border-radius:20px;background:#d9f6df;color:#233b2b;font-weight:800;text-decoration:none">Open movie on Internet Archive</a>';document.querySelector('#movie-stage').appendChild(fallback);}
+ if(!fallback){fallback=document.createElement('div');fallback.id='archive-open-fallback';fallback.style.cssText='position:absolute;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);width:min(92%,390px);padding:12px;border-radius:13px;background:#111e;color:#fff;text-align:center;display:none;font-size:12px';fallback.innerHTML='<b>Movie not starting?</b><br><a id="archive-open-direct" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:9px 14px;border-radius:20px;background:#d9f6df;color:#233b2b;font-weight:800;text-decoration:none">Open movie on Internet Archive</a>';stage.appendChild(fallback);}
  fallback.querySelector('#archive-open-direct').href='https://archive.org/details/'+encodeURIComponent(id);
  fallback.style.display='none';clearTimeout(window.jhArchiveFallbackTimer);
  window.jhArchiveFallbackTimer=setTimeout(()=>{if(player.classList.contains('open')&&currentMovie?.type==='archive'&&currentMovie.id===id)fallback.style.display='block'},12000);
- document.querySelector('#player-title').textContent=title;message.style.display='none';
+ document.querySelector('#player-title').textContent=title||'Movie';message.style.display='none';
  setPlayerTools('archive',id,title,'');
  player.classList.add('playing');player.classList.add('open');
  document.querySelector('#jh-video-title').textContent=title||'Movie';document.querySelector('#jh-video-channel').textContent='JoyHub Movies';document.querySelector('#jh-video-channel-meta').textContent='Internet Archive';document.querySelector('#jh-video-avatar').textContent='J';jhLoadVideoEngagement('archive:'+id);
@@ -781,7 +793,7 @@ async function audiusSearch(query){
   const terms=query?[query]:['afrobeats','gospel music','hip hop'];
   const batches=[];let lastError=null;
   for(const term of terms){
-   const params=new URLSearchParams({query:term,limit:'30',sort_method:'popularity',app_name:'JoyHub'});let found=null;
+   const params=new URLSearchParams({query:term,limit:'30',sort_method:'popular'});let found=null;
    for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){try{const res=await fetch(host+'/tracks/search?'+params.toString(),{headers:{Accept:'application/json'}});if(!res.ok)throw new Error('Audius returned '+res.status);const payload=await res.json();if(Array.isArray(payload.data)){found=payload.data;break;}}catch(err){lastError=err}}
    if(found)batches.push(found);
   }
