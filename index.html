@@ -848,12 +848,13 @@ function audiusRenderTab(){
 }
 async function audiusSearch(query){
  const token=++audiusRequest,root=document.querySelector('#audius-results'),status=document.querySelector('#audius-status');if(!root||!status)return;
- status.textContent='Loading Audius music…';root.innerHTML='';
+ status.textContent='Loading a larger Audius music catalogue…';root.innerHTML='';
  try{
-  const terms=query?[query]:['afrobeats','gospel music','hip hop'];
+  const terms=query?[query]:['afrobeats','afro house','gospel music','hip hop','amapiano'];
   const batches=[];let lastError=null;
   for(const term of terms){
-   const params=new URLSearchParams({query:term,limit:'30',sort_method:'popular',app_name:'JoyHub'});let found=null;
+   const params=new URLSearchParams({query:term,limit:'100',sort_method:'popular',app_name:'JoyHub'});
+   let found=null;
    for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){
     try{
      const res=await fetch(host+'/tracks/search?'+params.toString(),{headers:{Accept:'application/json'}});
@@ -862,13 +863,12 @@ async function audiusSearch(query){
      if(Array.isArray(payload.data)&&payload.data.length){found=payload.data;break;}
     }catch(err){lastError=err}
    }
-   if(found&&found.length)batches.push(found);
+   if(found)batches.push(found);
   }
-  // An empty 200 response is not a successful catalogue result: continue to trending.
   if(!batches.length){
    for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){
     try{
-     const p=new URLSearchParams({app_name:'JoyHub',limit:'30'});
+     const p=new URLSearchParams({app_name:'JoyHub',limit:'100'});
      const res=await fetch(host+'/tracks/trending?'+p.toString(),{headers:{Accept:'application/json'}});
      if(!res.ok)throw new Error('Audius trending returned '+res.status);
      const data=await res.json();
@@ -878,10 +878,16 @@ async function audiusSearch(query){
   }
   if(!batches.length)throw lastError||new Error('Audius returned no tracks from search or trending.');
   if(token!==audiusRequest)return;
-  const seen=new Set();audiusTracks=batches.flat().filter(t=>{const id=t?.id||t?.track_id,genre=String(t?.genre||'').toLowerCase(),tags=String(t?.tags||'').toLowerCase(),title=String(t?.title||'').toLowerCase();if(!t||t.is_streamable===false||!id||seen.has(String(id)))return false;if(/podcast|spoken word|audiobook|radio|news|talk show/.test(genre+' '+tags+' '+title))return false;seen.add(String(id));return true;});
-  if(!audiusTracks.length){status.textContent='Audius responded, but none of the returned tracks are streamable songs.';root.innerHTML='<div class="music-empty">No streamable songs were returned. Try another search.</div>';return}
+  const seen=new Set();audiusTracks=batches.flat().filter(t=>{
+   const id=t?.id||t?.track_id,genre=String(t?.genre||'').toLowerCase(),tags=String(t?.tags||'').toLowerCase(),title=String(t?.title||'').toLowerCase();
+   if(!t||t.is_streamable===false||!id||seen.has(String(id)))return false;
+   if(/podcast|spoken word|audiobook|radio|news|talk show/.test(genre+' '+tags+' '+title))return false;
+   seen.add(String(id));return true;
+  });
+  if(!audiusTracks.length){status.textContent='Audius returned no streamable songs for these searches.';root.innerHTML='<div class="music-empty">No streamable songs were returned. Try another music search.</div>';return}
   audiusRenderTab();
- }catch(e){if(token===audiusRequest){status.textContent='Audius catalogue is temporarily unavailable: '+musicEsc(e.message);root.innerHTML='<div class="music-empty">Audius could not return music just now. Internet Archive music remains available below as a backup.</div>';}}
+  status.textContent=audiusTracks.length+' streamable Audius tracks loaded across Afrobeats, Afro House, Gospel, Hip-hop and Amapiano. More songs are available through search.';
+ }catch(e){if(token===audiusRequest){status.textContent='Audius catalogue is temporarily unavailable: '+musicEsc(e.message);root.innerHTML='<div class="music-empty">Audius could not return music just now. Internet Archive music remains available as a backup.</div>';}}
 }
 async function audiusPlay(index,queue){
  const t=audiusTracks[index];if(!t)return;
