@@ -744,8 +744,8 @@ function musicRenderSections(){
  const latest=[...musicTracks].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const oldies=[...musicTracks].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  const popular=[...musicTracks].sort((a,b)=>(b.downloads||0)-(a.downloads||0));
- root.innerHTML='<section class="music-section"><div class="music-section-head"><h2>Popular right now</h2><small>Popular in the music catalogue</small></div><div class="music-album-row">'+popular.slice(0,12).map(musicRenderAlbum).join('')+'</div></section><section class="music-section"><div class="music-section-head"><h2>Latest releases</h2><small>Latest catalogue additions</small></div><div class="music-track-list">'+latest.slice(0,18).map(musicRenderTrack).join('')+'</div></section><section class="music-section"><div class="music-section-head"><h2>Old-school favourites</h2><small>Earlier recordings and classics</small></div><div class="music-album-row">'+oldies.slice(0,12).map(musicRenderAlbum).join('')+'</div></section><section class="music-section"><div class="music-section-head"><h2>All music</h2><small>'+musicTracks.length+' tracks found</small></div><div class="music-track-list">'+musicTracks.map(musicRenderTrack).join('')+'</div></section>';
- musicBind(root);
+ root.innerHTML='<section class="music-section"><div class="music-section-head"><h2>Discovery songs</h2><small>'+musicTracks.length+' playable songs</small></div><div class="music-track-list">'+musicTracks.map(musicRenderTrack).join('')+'</div></section>';
+ musicBind(root);if(audiusTab==='Songs')audiusRenderTab();
 }
 async function musicFetch(genre='ALL MUSIC'){
  musicGenre=genre;const token=++musicLoadId,root=document.querySelector('#music-results'),status=document.querySelector('#music-status');if(!root||!status)return;
@@ -753,8 +753,8 @@ async function musicFetch(genre='ALL MUSIC'){
  try{
   const term=musicGenreTerms[genre]||'music';
   const q=genre==='ALL MUSIC'
-   ? 'mediatype:audio AND collection:netlabels'
-   : 'mediatype:audio AND collection:netlabels AND (title:"'+term+'" OR subject:"'+term+'" OR description:"'+term+'")';
+   ? 'mediatype:audio'
+   : 'mediatype:audio AND (title:"'+term+'" OR subject:"'+term+'" OR description:"'+term+'")';
   const p=new URLSearchParams({q,output:'json',rows:'100',page:'1','sort[]':'date desc'});
   ['identifier','title','creator','date','year','licenseurl','subject','downloads','collection'].forEach(x=>p.append('fl[]',x));
   const r=await fetch('https://archive.org/advancedsearch.php?'+p.toString(),{headers:{Accept:'application/json'}});
@@ -788,7 +788,7 @@ async function musicFetch(genre='ALL MUSIC'){
   if(token!==musicLoadId)return;
   const seen=new Set();musicTracks=checked.filter(x=>!seen.has(x.id)&&seen.add(x.id));
   if(!musicTracks.length){root.innerHTML='<div class="music-empty">No matching music with a recognised reuse licence and playable audio file was found for this category. Try another music style.</div>';status.textContent='No verified playable tracks found.';return;}
-  status.textContent='Loaded '+musicTracks.length+' playable tracks. Tracks are streamed from Internet Archive; catalogue dates and artist details depend on contributor metadata.';
+  status.textContent=musicTracks.length+' more playable songs discovered.';
   musicRenderSections();
  }catch(e){if(token===musicLoadId){root.innerHTML='<div class="music-empty">Music could not be loaded. '+musicEsc(e.message)+'<br><br>Check your connection and try again.</div>';status.textContent='Music catalogue unavailable.'}}
 }
@@ -796,7 +796,7 @@ function musicPlay(index){
  const t=musicTracks[index];if(!t)return;
  let player=document.querySelector('#music-player');
  if(!player){player=document.createElement('div');player.id='music-player';player.className='music-player';document.querySelector('#view').appendChild(player)}
- player.innerHTML='<div class="music-player-top"><div class="music-player-art">♫</div><div class="music-player-meta"><b>'+musicEsc(t.title)+'</b><small>'+musicEsc(t.artist)+'</small></div><div class="music-player-controls"><button id="music-close" aria-label="Close player">×</button></div></div><audio id="music-audio" controls autoplay preload="none" src="'+musicEsc(t.url)+'"></audio><small style="font-size:9px;color:#a9b9ae">Source: Internet Archive · '+musicEsc(t.license)+'</small>';
+ player.innerHTML='<div class="music-player-top"><div class="music-player-art">♫</div><div class="music-player-meta"><b>'+musicEsc(t.title)+'</b><small>'+musicEsc(t.artist)+'</small></div><div class="music-player-controls"><button id="music-close" aria-label="Close player">×</button></div></div><audio id="music-audio" controls autoplay preload="none" src="'+musicEsc(t.url)+'"></audio><small style="font-size:9px;color:#a9b9ae">'+musicEsc(t.license)+'</small>';
  musicAudio=player.querySelector('audio');musicCurrent=t;player.querySelector('#music-close').onclick=()=>{musicAudio?.pause();player.remove();musicCurrent=null};
  musicAudio.play().catch(()=>{const msg=player.querySelector('small');if(msg)msg.textContent='Tap play to start audio. Playback may depend on the source file.'});
 }
@@ -808,7 +808,7 @@ function audiusArtist(t){return t.user?.name||t.user?.handle||'Audius creator'}
 function audiusArt(t){return t.artwork?.['480x480']||t.artwork?.['150x150']||t.album?.artwork?.['480x480']||t.album?.artwork?.['150x150']||''}
 function audiusTrackCard(t,i){
  const art=audiusArt(t);
- return '<div class="music-track" data-audius-play="'+i+'"><div class="music-track-art">'+(art?'<img loading="lazy" src="'+musicEsc(art)+'" alt="">':'♫')+'</div><div class="music-track-info"><b>'+musicEsc(t.title||'Untitled track')+'</b><small>'+musicEsc(audiusArtist(t))+' · Audius</small></div><button type="button" data-audius-play="'+i+'" aria-label="Play '+musicEsc(t.title||'track')+'">▶</button></div>';
+ return '<div class="music-track" data-audius-play="'+i+'"><div class="music-track-art">'+(art?'<img loading="lazy" src="'+musicEsc(art)+'" alt="">':'♫')+'</div><div class="music-track-info"><b>'+musicEsc(t.title||'Untitled track')+'</b><small>'+musicEsc(audiusArtist(t))+'</small></div><button type="button" data-audius-play="'+i+'" aria-label="Play '+musicEsc(t.title||'track')+'">▶</button></div>';
 }
 function audiusBind(root){
  const queue=(()=>{try{return JSON.parse(root.dataset.audiusQueue||'[]')}catch(e){return[]}})();
@@ -861,14 +861,15 @@ function audiusRenderTab(){
  if(!audiusTracks.length){root.innerHTML='';return}
  if(audiusView.type==='album'){
   const tracks=audiusTracks.filter(t=>String(audiusAlbumKey(t))===String(audiusView.id)),first=tracks[0];if(!first){audiusView={type:'library',id:null};audiusRenderTab();return}
-  root.innerHTML='<section class="music-detail"><button class="music-back" data-audius-back>‹ Back to albums</button><div class="music-detail-hero"><div class="music-detail-cover">'+audiusCover(first)+'</div><div class="music-detail-copy"><small>ALBUM</small><h2>'+musicEsc(audiusAlbumTitle(first))+'</h2><button class="music-detail-artist" data-audius-artist="'+musicEsc(audiusArtistKey(first))+'">'+musicEsc(audiusArtist(first))+'</button><p>'+tracks.length+' '+(tracks.length===1?'song':'songs')+' · Audius</p><button type="button" class="music-download-album" data-audius-download-album="'+musicEsc(audiusView.id)+'">⬇ Download available songs</button></div></div><div class="music-section-head"><h2>Tracks</h2><small>'+tracks.length+' songs</small></div><div class="music-track-list">'+tracks.map(audiusTrackRow).join('')+'</div></section>';
+  root.innerHTML='<section class="music-detail"><button class="music-back" data-audius-back>‹ Back to albums</button><div class="music-detail-hero"><div class="music-detail-cover">'+audiusCover(first)+'</div><div class="music-detail-copy"><small>ALBUM</small><h2>'+musicEsc(audiusAlbumTitle(first))+'</h2><button class="music-detail-artist" data-audius-artist="'+musicEsc(audiusArtistKey(first))+'">'+musicEsc(audiusArtist(first))+'</button><p>'+tracks.length+' '+(tracks.length===1?'song':'songs')+'</p><button type="button" class="music-download-album" data-audius-download-album="'+musicEsc(audiusView.id)+'">⬇ Download available songs</button></div></div><div class="music-section-head"><h2>Tracks</h2><small>'+tracks.length+' songs</small></div><div class="music-track-list">'+tracks.map(audiusTrackRow).join('')+'</div></section>';
  }else if(audiusView.type==='artist'){
   const tracks=audiusTracks.filter(t=>audiusArtistKey(t)===String(audiusView.id)),first=tracks[0];if(!first){audiusView={type:'library',id:null};audiusRenderTab();return}
   const albums=new Map();tracks.forEach(t=>{const key=String(audiusAlbumKey(t));if(!albums.has(key))albums.set(key,t)});
   const art=first.user?.profile_picture?.['480x480']||first.user?.profile_picture?.['150x150']||'',followed=audiusFollowed().includes(String(audiusView.id));
   root.innerHTML='<section class="music-detail"><button class="music-back" data-audius-back>‹ Back to artists</button><div class="artist-profile-hero"><div class="artist-profile-avatar">'+(art?'<img src="'+musicEsc(art)+'" alt="">':'♫')+'</div><div class="artist-profile-copy"><small>ARTIST</small><h2>'+musicEsc(audiusArtist(first))+'</h2><p>'+tracks.length+' songs · '+albums.size+' albums/singles</p><button class="music-follow-button" data-audius-follow="'+musicEsc(audiusView.id)+'">'+(followed?'Following ✓':'＋ Follow')+'</button></div></div><div class="music-section-head"><h2>Albums</h2><small>'+albums.size+' releases</small></div><div class="music-entity-grid">'+[...albums.values()].map(audiusAlbumCard).join('')+'</div><div class="music-section-head"><h2>Songs</h2><small>'+tracks.length+' tracks</small></div><div class="music-track-list">'+tracks.map(audiusTrackRow).join('')+'</div></section>';
  }else if(audiusTab==='Songs'){
-  root.innerHTML='<div class="music-track-list">'+audiusTracks.map(audiusTrackRow).join('')+'</div>';
+  root.innerHTML='<section class="music-section"><div class="music-section-head"><h2>Discovery songs</h2><small>'+ (audiusTracks.length+musicTracks.length)+' songs available</small></div><div class="music-track-list">'+audiusTracks.map(audiusTrackRow).join('')+musicTracks.map(musicRenderTrack).join('')+'</div></section>';
+  musicBind(root);
  }else if(audiusTab==='Artists'){
   const groups=new Map();audiusTracks.forEach(t=>{const key=audiusArtistKey(t);if(!groups.has(key))groups.set(key,t)});
   root.innerHTML='<div class="music-entity-grid">'+[...groups.values()].map(audiusArtistCard).join('')+'</div>';
@@ -878,7 +879,7 @@ function audiusRenderTab(){
  }
  const queueTracks=audiusView.type==='album'?audiusTracks.filter(t=>String(audiusAlbumKey(t))===String(audiusView.id)):audiusView.type==='artist'?audiusTracks.filter(t=>audiusArtistKey(t)===String(audiusView.id)):audiusTracks;
  root.dataset.audiusQueue=JSON.stringify(queueTracks.map(t=>audiusTracks.indexOf(t)));
- audiusBind(root);status.textContent=audiusTracks.length+' playable tracks loaded from Audius. Album and artist pages show matching tracks in the loaded catalogue.';
+ audiusBind(root);status.textContent=audiusTracks.length+' JoyHub songs available. Browse songs, albums and artists.';
 }
 async function audiusSearch(query){
  const token=++audiusRequest,root=document.querySelector('#audius-results'),status=document.querySelector('#audius-status');if(!root||!status)return;
@@ -920,7 +921,7 @@ async function audiusSearch(query){
   });
   if(!audiusTracks.length){status.textContent='Audius returned no streamable songs for these searches.';root.innerHTML='<div class="music-empty">No streamable songs were returned. Try another music search.</div>';return}
   audiusRenderTab();
-  status.textContent=audiusTracks.length+' streamable Audius tracks loaded across Afrobeats, Afro House, Gospel, Hip-hop and Amapiano. More songs are available through search.';
+  status.textContent=audiusTracks.length+' playable JoyHub songs discovered across multiple music styles.';
  }catch(e){if(token===audiusRequest){status.textContent='Audius catalogue is temporarily unavailable: '+musicEsc(e.message);root.innerHTML='<div class="music-empty">Audius could not return music just now. Internet Archive music remains available as a backup.</div>';}}
 }
 async function audiusPlay(index,queue){
@@ -963,7 +964,7 @@ async function audiusPlay(index,queue){
 }
 function renderMusicPage(){
  document.body.classList.remove('short-mode');
- main.innerHTML='<div class="music-page"><div class="music-topline"><div><div class="eyebrow">JOYHUb MUSIC</div><h1 class="page-title" style="margin:4px 0">Music for every mood</h1></div><span style="font-size:24px;color:var(--purple)">♫</span></div><label class="music-search"><span>⌕</span><input id="music-search" type="search" placeholder="Search songs, artists and styles…"></label><div class="music-library-tabs" role="tablist"><button class="active" data-audius-tab="Artists">Artist</button><button data-audius-tab="Albums">Albums</button><button data-audius-tab="Songs">Songs</button></div><div id="audius-status" class="music-empty">Loading Audius catalogue…</div><div id="audius-results"></div><div class="section-head" style="padding:0 16px;margin-top:24px"><h2>Internet Archive music</h2></div><div class="music-chips" id="music-chips">'+musicGenres.map((g,i)=>'<button class="'+(i===0?'active':'')+'" data-music-genre="'+musicEsc(g)+'">'+musicEsc(g)+'</button>').join('')+'</div><div id="music-status" class="music-empty">Loading Internet Archive music…</div><div id="music-results"></div></div>';
+ main.innerHTML='<div class="music-page"><div class="music-topline"><div><div class="eyebrow">JOYHUb MUSIC</div><h1 class="page-title" style="margin:4px 0">Music for every mood</h1></div><span style="font-size:24px;color:var(--purple)">♫</span></div><label class="music-search"><span>⌕</span><input id="music-search" type="search" placeholder="Search songs, artists and styles…"></label><div class="music-library-tabs" role="tablist"><button class="active" data-audius-tab="Artists">Artists</button><button data-audius-tab="Albums">Albums</button><button data-audius-tab="Songs">Songs</button></div><div id="audius-status" class="music-empty">Discovering music…</div><div id="audius-results"></div><div class="music-section-head" style="padding:0 16px;margin-top:24px"><h2>Discover music</h2><small>Browse by music style</small></div><div class="music-chips" id="music-chips">'+musicGenres.map((g,i)=>'<button class="'+(i===0?'active':'')+'" data-music-genre="'+musicEsc(g)+'">'+musicEsc(g)+'</button>').join('')+'</div><div id="music-status" class="music-empty">Finding more songs…</div><div id="music-results"></div></div>';
  const chips=document.querySelector('#music-chips');chips.addEventListener('click',e=>{const b=e.target.closest('[data-music-genre]');if(!b)return;chips.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));musicFetch(b.dataset.musicGenre)});
  document.querySelectorAll('[data-audius-tab]').forEach(b=>b.addEventListener('click',()=>{audiusTab=b.dataset.audiusTab;audiusRenderTab()}));
  const search=document.querySelector('#music-search');search.addEventListener('keydown',e=>{if(e.key==='Enter'){const q=search.value.trim().toLowerCase();const matches=musicTracks.filter(t=>(t.title+' '+t.artist+' '+t.album).toLowerCase().includes(q));const root=document.querySelector('#music-results');root.innerHTML=matches.length?'<section class="music-section"><div class="music-section-head"><h2>Internet Archive results</h2><small>'+matches.length+' matches</small></div><div class="music-track-list">'+matches.map(musicRenderTrack).join('')+'</div></section>':'<div class="music-empty">No matching Internet Archive songs loaded.</div>';musicBind(root);audiusSearch(q);}});
