@@ -1109,6 +1109,7 @@ function joyMusicRenderSmartDiscovery(){
  const artistShelf=artistCards?'<section class="joy-smart-section"><div class="joy-music-section-title"><div><small>AFRICA & THE WORLD</small><h2>Featured artists</h2></div></div><div class="joy-smart-row joy-artist-smart-row">'+artistCards+'</div></section>':'';
  host.innerHTML=artistShelf+section('African superstars','AFROBEATS · GHANA · NIGERIA',starTracks)+section('Picked for your taste','JOYHUB MIX',picks.map(x=>x.t))+section('Popular right now','TRENDING IN THIS CATALOGUE',popular)+section('Fresh discoveries','RECENT RELEASES',fresh)+section('Pick up where you left off','YOUR LISTENING HISTORY',recent);
  host.querySelectorAll('[data-joy-smart-play]').forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.joySmartPlay);audiusPlay(i,audiusTracks.map((_,n)=>n))}));
+ host.querySelectorAll('[data-audius-artist]').forEach(b=>b.addEventListener('click',()=>audiusOpenArtist(b.dataset.audiusArtist)));
 }
 function renderMusicPage(){
  document.body.classList.remove('short-mode');
