@@ -1034,8 +1034,8 @@ async function audiusSearch(query){
   const dedupe=(rows,key)=>{const seen=new Set();return rows.filter(x=>{const id=String(x?.[key]||x?.id||x?.track_id||x?.handle||'');if(!id||seen.has(id))return false;seen.add(id);return true})};
   const tracks=dedupe(trackBatches.flat().filter(t=>t&&t.is_streamable!==false&&!/podcast|spoken word|audiobook|radio|news|talk show/i.test(String(t.genre||'')+' '+String(t.tags||'')+' '+String(t.title||''))),'id');
   audiusTracks=tracks.slice(0,1000);
-  audiusCatalogArtists=dedupe(peopleBatches.flat().filter(x=>x&&x.id),'id').slice(0,300);
-  audiusCatalogAlbums=dedupe(albumBatches.flat().filter(x=>x&&(x.is_album===true||x.playlist_type==='album'||x.playlist_name||x.title)),'id').slice(0,300);
+  audiusCatalogArtists=dedupe(peopleBatches.flat().filter(x=>x&&x.id),'id').slice(0,1000);
+  audiusCatalogAlbums=dedupe(albumBatches.flat().filter(x=>x&&(x.is_album===true||x.playlist_type==='album'||x.playlist_name||x.title)),'id').slice(0,1000);
   if(!audiusTracks.length){const trending=await audiusFetchRows('/tracks/trending',new URLSearchParams({time:'week',limit:'100',app_name:'JoyHub'}));if(token!==audiusRequest)return;audiusTracks=trending.filter(t=>t&&t.id).slice(0,1000)}
   audiusView={type:'library',id:null};audiusTab='Songs';audiusRenderTab();
   status.textContent=audiusTracks.length+' songs · '+audiusCatalogAlbums.length+' albums · '+audiusCatalogArtists.length+' artists found in '+audiusRegion.toLowerCase()+' discovery. Search any artist or title to explore more.';
