@@ -312,7 +312,62 @@ body.short-mode .bottom .nav{color:#d0d0d0}body.short-mode .bottom .nav.active{c
 @media(min-width:600px){.joyhub-mood-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 </style><style id="joyhub-mood-loading-movie-intro-fix">#joyhub-launch-splash .jh-launch-inner{display:flex;flex-direction:column;align-items:center;gap:28px}#joyhub-launch-splash .jh-launch-loading{display:flex;align-items:center;gap:9px;color:#e8c6f5;font-size:10px;font-weight:800;letter-spacing:4px}.jh-launch-dots{display:inline-flex;gap:5px;align-items:center}.jh-launch-dots i{display:block;width:6px;height:6px;border-radius:50%;background:#e6a5ef;opacity:.25;animation:jhDotPulse 1.05s infinite ease-in-out}.jh-launch-dots i:nth-child(2){animation-delay:.18s}.jh-launch-dots i:nth-child(3){animation-delay:.36s}@keyframes jhDotPulse{0%,80%,100%{opacity:.25;transform:scale(.75)}40%{opacity:1;transform:scale(1.2)}}#joyhub-launch-splash img{width:min(54vw,270px)}.jh-movie-brand-intro{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#512047 0%,#25132f 54%,#08060c 100%);animation:jhMovieIntroIn .35s ease both}.jh-movie-brand-lockup{display:flex;flex-direction:column;align-items:center;gap:12px;animation:jhMovieLogoIn .7s cubic-bezier(.2,.8,.2,1) both}.jh-movie-brand-lockup img{display:block;width:min(34vw,170px);max-height:180px;object-fit:contain;filter:drop-shadow(0 12px 28px #c12c6155)}.jh-movie-brand-lockup span{font-size:13px;font-weight:800;letter-spacing:2px;color:#f4d9ff;text-shadow:0 2px 12px #000}@keyframes jhMovieIntroIn{from{opacity:0}to{opacity:1}}@keyframes jhMovieLogoIn{from{opacity:0;transform:scale(.88) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}.joyhub-mood-card.active{outline:2px solid #d6b2ff;box-shadow:0 0 0 3px #9b5ee733}</style></head>
 <body><div id="joyhub-launch-splash" aria-label="Joy Hub"><img src="/assets/joyhub-logo-transparent.png" alt="Joy Hub logo" onerror="this.hidden=true"><span class="jh-launch-dots" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="app">
-<header class="top"><div class="topline"><div class="brand"><img class="joyhub-brand-logo" src="/assets/joyhub-logo-transparent.png" alt="Joy Hub logo" onerror="this.hidden=true">JOYHUb</div><div class="actions"><button class="round top-create" id="top-create" aria-label="Upload a Short video">＋</button><button class="round" id="top-notifications" aria-label="Notifications" title="Notifications">♧</button><button class="round" id="top-inbox" aria-label="Inbox">▤</button><button class="round" aria-label="Search" onclick="document.querySelector('#search').focus()">⌕</button><button class="round" id="theme" aria-label="Toggle theme">☾</button></div></div><div class="search"><span>⌕</span><input id="search" placeholder="Search movies, music, books and creators…"></div><div class="chips" id="home-movie-genres"><button class="chip active" data-home-genre="ALL">ALL</button><button class="chip" data-home-genre="NOLLYWOOD">NOLLYWOOD</button><button class="chip" data-home-genre="CHANNELS">CHANNELS</button><button class="chip" data-home-genre="BOLLYWOOD">BOLLYWOOD</button><button class="chip" data-home-genre="ACTION">ACTION</button><button class="chip" data-home-genre="COMEDY">COMEDY</button><button class="chip" data-home-genre="DRAMA">DRAMA</button><button class="chip" data-home-genre="THRILLER">THRILLER</button><button class="chip" data-home-genre="ROMANCE">ROMANCE</button><button class="chip" data-home-genre="HORROR">HORROR</button><button class="chip" data-home-genre="ADVENTURE">ADVENTURE</button><button class="chip" data-home-genre="FANTASY">FANTASY</button><button class="chip" data-home-genre="SCI-FI">SCI-FI</button><button class="chip" data-home-genre="CRIME">CRIME</button><button class="chip" data-home-genre="ANIMATION">ANIMATION</button><button class="chip" data-home-genre="FAMILY">FAMILY</button><button class="chip" data-home-genre="WAR">WAR</button><button class="chip" data-home-genre="WESTERN">WESTERN</button><button class="chip" data-home-genre="DOCUMENTARY">DOCUMENTARY</button><button class="chip" data-home-genre="SPORTS">SPORTS</button></div></header>
+<header class="top"><div class="topline"><button class="round joyhub-menu-trigger" id="joyhub-menu-trigger" type="button" aria-label="Open main menu" aria-expanded="false" aria-controls="joyhub-menu-panel"><span aria-hidden="true">☰</span></button><div class="brand"><img class="joyhub-brand-logo" src="/assets/joyhub-logo-transparent.png" alt="Joy Hub logo" onerror="this.hidden=true">JOYHUb</div><div class="actions"><button class="round top-create" id="top-create" aria-label="Upload a Short video">＋</button><button class="round" id="top-notifications" aria-label="Notifications" title="Notifications">♧</button><button class="round" id="top-inbox" aria-label="Inbox">▤</button><button class="round" aria-label="Search" onclick="document.querySelector('#search').focus()">⌕</button><button class="round" id="theme" aria-label="Toggle theme">☾</button></div></div><div class="search"><span>⌕</span><input id="search" placeholder="Search movies, music, books and creators…"></div><div class="chips" id="home-movie-genres"><button class="chip active" data-home-genre="ALL">ALL</button><button class="chip" data-home-genre="NOLLYWOOD">NOLLYWOOD</button><button class="chip" data-home-genre="CHANNELS">CHANNELS</button><button class="chip" data-home-genre="BOLLYWOOD">BOLLYWOOD</button><button class="chip" data-home-genre="ACTION">ACTION</button><button class="chip" data-home-genre="COMEDY">COMEDY</button><button class="chip" data-home-genre="DRAMA">DRAMA</button><button class="chip" data-home-genre="THRILLER">THRILLER</button><button class="chip" data-home-genre="ROMANCE">ROMANCE</button><button class="chip" data-home-genre="HORROR">HORROR</button><button class="chip" data-home-genre="ADVENTURE">ADVENTURE</button><button class="chip" data-home-genre="FANTASY">FANTASY</button><button class="chip" data-home-genre="SCI-FI">SCI-FI</button><button class="chip" data-home-genre="CRIME">CRIME</button><button class="chip" data-home-genre="ANIMATION">ANIMATION</button><button class="chip" data-home-genre="FAMILY">FAMILY</button><button class="chip" data-home-genre="WAR">WAR</button><button class="chip" data-home-genre="WESTERN">WESTERN</button><button class="chip" data-home-genre="DOCUMENTARY">DOCUMENTARY</button><button class="chip" data-home-genre="SPORTS">SPORTS</button></div></header>
+<style id="joyhub-professional-menu-styles">
+.topline{justify-content:flex-start!important}.topline>.brand{flex:1}.joyhub-menu-trigger{flex:0 0 42px;width:42px;height:42px;border-radius:13px;font-size:22px;display:grid;place-items:center;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.jh-menu-backdrop{position:fixed;inset:0;z-index:100;background:#050308a8;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.jh-menu-backdrop.open{opacity:1;visibility:visible}
+.jh-menu-panel{position:absolute;left:0;top:0;bottom:0;width:min(88vw,360px);overflow-y:auto;background:var(--bg);border-right:1px solid var(--line);padding:18px 15px calc(24px + env(safe-area-inset-bottom));transform:translateX(-102%);transition:transform .24s ease;box-shadow:18px 0 50px #0005}
+.jh-menu-backdrop.open .jh-menu-panel{transform:translateX(0)}
+.jh-menu-head{display:flex;align-items:center;gap:10px;padding:4px 2px 17px;border-bottom:1px solid var(--line)}
+.jh-menu-head img{width:42px;height:42px;object-fit:contain}.jh-menu-head strong{font-size:19px;letter-spacing:-.5px}.jh-menu-head small{display:block;color:var(--muted);font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.jh-menu-close{margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:19px}
+.jh-menu-user{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(125deg,var(--surface),var(--purple-soft));display:flex;align-items:center;gap:11px}
+.jh-menu-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,var(--green2),var(--purple));color:white;font-weight:900}
+.jh-menu-user b{font-size:13px}.jh-menu-user small{display:block;color:var(--muted);font-size:11px}
+.jh-menu-label{margin:18px 8px 7px;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:1.3px;text-transform:uppercase}
+.jh-menu-list{display:grid;gap:4px}
+.jh-menu-link{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 11px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink);font-size:13px;font-weight:650}
+.jh-menu-link:active,.jh-menu-link:hover{background:var(--surface);border-color:var(--line)}
+.jh-menu-link .jh-menu-ico{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;background:var(--purple-soft);color:var(--purple);font-size:15px}
+.jh-menu-link .jh-menu-arrow{margin-left:auto;color:var(--muted)}
+.jh-menu-foot{margin-top:18px;padding:14px 9px;border-top:1px solid var(--line);color:var(--muted);font-size:10px;line-height:1.6}
+.jh-info-page{max-width:820px;margin:0 auto;padding:10px 14px 30px}
+.jh-info-hero{padding:20px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(130deg,var(--surface),var(--purple-soft));margin:8px 0 16px}
+.jh-info-hero .eyebrow{margin-bottom:7px}.jh-info-hero h1{font-size:25px;margin:0 0 7px}.jh-info-hero p{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
+.jh-info-card{padding:15px;margin:10px 0;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.jh-info-card h2{font-size:15px;margin:0 0 5px}.jh-info-card p,.jh-info-card li{font-size:12px;line-height:1.65;color:var(--muted)}
+.jh-info-card p{margin:5px 0}.jh-info-card ul{padding-left:19px;margin:7px 0}
+.jh-info-action{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:10px 14px;border:0;border-radius:11px;background:var(--purple);color:#fff;text-decoration:none;font-size:12px;font-weight:800}
+.jh-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.jh-setting-row:last-child{border-bottom:0}.jh-setting-row b{display:block;font-size:12px}.jh-setting-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.jh-setting-row input{width:19px;height:19px;accent-color:var(--purple)}
+.jh-info-back{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 12px;border-radius:10px;font-size:12px;margin:3px 0 10px}
+@media(min-width:760px){.jh-menu-panel{width:340px}.jh-info-page{padding-top:18px}}
+</style>
+<div class="jh-menu-backdrop" id="joyhub-menu-backdrop" aria-hidden="true">
+ <aside class="jh-menu-panel" id="joyhub-menu-panel" role="dialog" aria-modal="true" aria-label="Joy Hub main menu">
+  <div class="jh-menu-head"><img src="/assets/joyhub-logo-transparent.png" alt="Joy Hub"><div><strong>JOYHUb</strong><small>Your world of entertainment</small></div><button class="jh-menu-close" id="joyhub-menu-close" aria-label="Close menu">×</button></div>
+  <div class="jh-menu-user"><div class="jh-menu-avatar">J</div><div><b>Your Joy Hub space</b><small>Account, preferences and support</small></div></div>
+  <div class="jh-menu-label">Your dashboard</div>
+  <nav class="jh-menu-list" aria-label="Dashboard menu">
+   <button class="jh-menu-link" data-jh-menu-page="Account"><span class="jh-menu-ico">◉</span>My account<span class="jh-menu-arrow">›</span></button>
+   <button class="jh-menu-link" data-jh-menu-page="Library"><span class="jh-menu-ico">▣</span>My library & downloads<span class="jh-menu-arrow">›</span></button>
+   <button class="jh-menu-link" data-jh-menu-page="Notifications"><span class="jh-menu-ico">♧</span>Notifications<span class="jh-menu-arrow">›</span></button>
+   <button class="jh-menu-link" data-jh-menu-page="Settings"><span class="jh-menu-ico">⚙</span>Settings<span class="jh-menu-arrow">›</span></button>
+  </nav>
+  <div class="jh-menu-label">Joy Hub information</div>
+  <nav class="jh-menu-list" aria-label="Information and support">
+   <button class="jh-menu-link" data-jh-menu-page="Services"><span class="jh-menu-ico">✦</span>Our services<span class="jh-menu-arrow">›</span></button>
+   <button class="jh-menu-link" data-jh-menu-page="Help"><span class="jh-menu-ico">?</span>Help & support<span class="jh-menu-arrow">›</span></button>
+   <button class="jh-menu-link" data-jh-menu-page="About"><span class="jh-menu-ico">ⓘ</span>About Joy Hub<span class="jh-menu-arrow">›</span></button>
+   <a class="jh-menu-link" href="/privacy.html"><span class="jh-menu-ico">♧</span>Privacy policy<span class="jh-menu-arrow">↗</span></a>
+   <a class="jh-menu-link" href="/terms.html"><span class="jh-menu-ico">▤</span>Terms of service<span class="jh-menu-arrow">↗</span></a>
+  </nav>
+  <div class="jh-menu-foot">JOYHUb · Entertainment, discovery and creator community.<br>Policies apply to use of the platform.</div>
+ </aside>
+</div>
+
 <main class="main" id="view">
 <div class="section-head"><h2>Recommended</h2></div>
 <div id="recommended-feed" class="feed promoted-feed hidden" aria-live="polite"></div>
@@ -1740,4 +1795,31 @@ try{
 }catch(e){/* Signed-out visitors can still use Joy Hub; realtime alerts start after Appwrite sign-in. */}
 </script>
 
+
+<script id="joyhub-professional-dashboard-menu">
+(()=>{
+ const backdrop=document.getElementById('joyhub-menu-backdrop'),trigger=document.getElementById('joyhub-menu-trigger'),close=document.getElementById('joyhub-menu-close'),main=document.getElementById('view');
+ if(!backdrop||!trigger||!main)return;
+ const open=()=>{backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');trigger.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';close.focus()};
+ const shut=()=>{backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');trigger.setAttribute('aria-expanded','false');document.body.style.overflow='';trigger.focus()};
+ trigger.addEventListener('click',open);close.addEventListener('click',shut);backdrop.addEventListener('click',e=>{if(e.target===backdrop)shut()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&backdrop.classList.contains('open'))shut()});
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const page=(title,kicker,lead,body)=>{main.innerHTML='<div class="jh-info-page"><button class="jh-info-back" type="button" id="jh-info-back">← Back to dashboard</button><section class="jh-info-hero"><div class="eyebrow">'+kicker+'</div><h1>'+title+'</h1><p>'+lead+'</p></section>'+body+'</div>';document.getElementById('jh-info-back').onclick=()=>{if(typeof showPage==='function')showPage('Home')};};
+ const card=(heading,copy,extra='')=>'<section class="jh-info-card"><h2>'+heading+'</h2><p>'+copy+'</p>'+extra+'</section>';
+ const renderSettings=()=>{
+  const keys=[['jh-pref-autoplay','Autoplay previews','Play previews automatically when supported.'],['jh-pref-alerts','In-app notifications','Show activity and updates inside your Joy Hub inbox.'],['jh-pref-recommendations','Personalised discovery','Use your activity to improve recommendations on this device.']];
+  const rows=keys.map(([id,label,desc])=>'<div class="jh-setting-row"><div><b>'+label+'</b><small>'+desc+'</small></div><input type="checkbox" id="'+id+'" '+(localStorage.getItem(id)!=='off'?'checked':'')+' aria-label="'+label+'"></div>').join('');
+  page('Settings','YOUR EXPERIENCE','Manage your viewing preferences and the way Joy Hub behaves on this device.', '<section class="jh-info-card"><h2>Playback & discovery</h2>'+rows+'</section>'+card('Appearance','Switch between the available light and dark appearance modes.','<button class="jh-info-action" type="button" id="jh-theme-setting">Toggle appearance</button>')+card('Privacy & account','Review how information is handled and the terms that apply to your account.','<a class="jh-info-action" href="/privacy.html">Read privacy policy</a> <a class="jh-info-action" href="/terms.html">Read terms</a>'));
+  keys.forEach(([id])=>document.getElementById(id).addEventListener('change',e=>localStorage.setItem(id,e.target.checked?'on':'off')));
+  document.getElementById('jh-theme-setting').onclick=()=>document.getElementById('theme')?.click();
+ };
+ const renderInfo=name=>{
+  if(name==='About')page('About Joy Hub','OUR STORY','Joy Hub brings entertainment, discovery and creator-led publishing together in one welcoming digital destination.',card('One destination, many experiences','Explore movies, music, books, short videos and news in a unified Joy Hub experience.')+card('Creators matter','Joy Hub gives creators a place to build channels, share their work and connect with audiences.')+card('Our commitment','We aim to make discovery clear, respectful and accessible while improving reliability, safety and transparency.'));
+  if(name==='Services')page('Joy Hub services','EXPLORE THE PLATFORM','Discover the main experiences available across Joy Hub.',card('Movies & entertainment','Discover films and featured video content, with playback availability depending on each source and its rights.')+card('Music & books','Explore audio and reading experiences, including supported playback and reading tools.')+card('Newsroom','Read news with publisher attribution and explore stories published by Joy Hub creator channels.')+card('Shorts & creator channels','Watch short-form videos, follow creators and build a channel to publish eligible content.'));
+  if(name==='Help')page('Help & support','WE ARE HERE TO HELP','Find guidance for using Joy Hub or contact the support team.',card('Getting started','Use the main navigation to explore Home, Music, Books, News and Shorts. Open the three-line menu for your account, library, settings and platform information.')+card('Account & safety','Keep your sign-in details private. Do not share passwords or verification codes. Report content that appears harmful, misleading or rights-infringing through available reporting options.')+card('Contact support','For assistance, send a message to the Joy Hub support email. Include the page name and a short description of the issue; never include your password or secret keys.','<a class="jh-info-action" href="mailto:royaltytechlimited@gmail.com?subject=Joy%20Hub%20Support">Email Joy Hub support</a>'));
+ };
+ backdrop.querySelectorAll('[data-jh-menu-page]').forEach(btn=>btn.addEventListener('click',()=>{const name=btn.dataset.jhMenuPage;shut();if(name==='Settings')renderSettings();else if(name==='Help'||name==='About'||name==='Services')renderInfo(name);else if(typeof showPage==='function')showPage(name);}));
+})();
+</script>
 </body></html>
