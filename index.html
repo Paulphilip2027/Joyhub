@@ -1398,6 +1398,10 @@ loadYouTubeMovies('ALL');
 import { Client, Account, ID } from "https://esm.sh/appwrite@17.0.0";
 const client = new Client().setEndpoint("https://nyc.cloud.appwrite.io/v1").setProject("6b1aae58003e3f98611e");
 const account = new Account(client);
+// Legacy social identity is kept in its original Appwrite project. Authenticate it
+// first when the user has not yet been provisioned in the main Joy Hub project.
+const socialClient = new Client().setEndpoint("https://cloud.appwrite.io/v1").setProject("joyhub-social");
+const socialAccount = new Account(socialClient);
 window.joyhubAppwriteClient = client;
 window.joyhubAppwriteAccount = account;
 const gate = document.getElementById("joyhub-auth-gate");
@@ -1443,10 +1447,32 @@ emailForm.addEventListener("submit",async e=>{
  e.preventDefault();emailSubmit.disabled=true;message("Please wait…",false);
  try{
   const email=emailInput.value.trim(),password=passwordInput.value;
+  const displayName=nameInput.value.trim()||"JoyHub User";
   if(mode==="signup"){
-   await account.create({userId:ID.unique(),email,password,name:nameInput.value.trim()||"JoyHub User"});
+   await account.create({userId:ID.unique(),email,password,name:displayName});
+   // Provision the matching social identity too, so Shorts and social features
+   // can continue using the existing social database without losing its schema.
+   try{await socialAccount.create({userId:ID.unique(),email,password,name:displayName});}
+   catch(socialErr){console.warn("Social account provisioning needs attention:",socialErr);}
+   await account.createEmailPasswordSession(email,password);
+  }else{
+   try{
+    await account.createEmailPasswordSession(email,password);
+   }catch(mainErr){
+    // Existing Joy Hub members may have registered in the legacy social project.
+    // A successful legacy login proves the supplied password before provisioning
+    // the same identity in the main project.
+    try{
+     await socialAccount.createEmailPasswordSession(email,password);
+     const legacyUser=await socialAccount.get();
+     await account.create({userId:ID.unique(),email,password,name:legacyUser.name||"JoyHub User"});
+     await account.createEmailPasswordSession(email,password);
+    }catch(legacyErr){
+     if(legacyErr?.code===409)throw new Error("Your account exists in both systems but the passwords do not match. Use Forgot password to reset the main Joy Hub password.");
+     throw mainErr;
+    }
+   }
   }
-  await account.createEmailPasswordSession(email,password);
   const user=await account.get();
   localStorage.setItem("joyhub-auth-user",JSON.stringify({id:user.$id,name:user.name,email:user.email}));
   hideGate();message("Signed in",false);
