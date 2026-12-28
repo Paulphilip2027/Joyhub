@@ -14,7 +14,7 @@ export async function onRequestGet({ request, env }) {
       const p = await r.json();
       return (p.articles || []).map(a => ({
         title:a.title||"", description:a.description||"", content:a.content||"", url:a.url||"",
-        image:a.image||"", publishedAt:a.publishedAt||"", source:{name:a.source?.name||"GNews"}
+        image:a.image||"", publishedAt:a.publishedAt||"", source:{name:a.source?.name||"Publisher"}
       })).filter(a=>a.title&&a.url);
     }));
   }
@@ -30,7 +30,7 @@ export async function onRequestGet({ request, env }) {
       return (p.results||[]).map(a=>({
         title:a.title||"", description:a.description||a.meta_description||"", content:a.content||"",
         url:a.link||a.url||"", image:a.image_url||a.media?.image_url||"",
-        publishedAt:a.pubDate||a.published_at||"", source:{name:a.source_name||a.source?.name||a.source_id||"NewsData.io"}
+        publishedAt:a.pubDate||a.published_at||"", source:{name:a.source_name||a.source?.name||a.source_id||"Publisher"}
       })).filter(a=>a.title&&a.url);
     }));
   }
