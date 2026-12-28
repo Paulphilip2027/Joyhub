@@ -1468,8 +1468,11 @@ emailForm.addEventListener("submit",async e=>{
      await account.create({userId:ID.unique(),email,password,name:legacyUser.name||"JoyHub User"});
      await account.createEmailPasswordSession(email,password);
     }catch(legacyErr){
-     if(legacyErr?.code===409)throw new Error("Your account exists in both systems but the passwords do not match. Use Forgot password to reset the main Joy Hub password.");
-     throw mainErr;
+     console.error("Joy Hub legacy sign-in failed", {mainCode:mainErr?.code,legacyCode:legacyErr?.code,mainType:mainErr?.type,legacyType:legacyErr?.type});
+     if(legacyErr?.code===409)throw new Error("Your Joy Hub account is already being linked. Please use Forgot password to reset your main Joy Hub password.");
+     if(legacyErr?.code===401||legacyErr?.type==="user_invalid_credentials")throw new Error("The password was not accepted by your existing Joy Hub account. Use Forgot password below; we will send the reset link to this email.");
+     if(legacyErr?.code===404)throw new Error("We could not reach the older Joy Hub account service. Please try again later.");
+     throw new Error(legacyErr?.message||mainErr?.message||"Joy Hub could not verify this account. Please use Forgot password.");
     }
    }
   }
@@ -1499,8 +1502,15 @@ phoneForm.addEventListener("submit",async e=>{
 });
 switchButton.addEventListener("click",async()=>{
  const email=emailInput.value.trim();if(!email){message("Enter your email address first.");return;}
- try{await account.createRecovery({email,url:location.origin+location.pathname});message("Password reset instructions requested. Check your email.",false);}
- catch(err){message(err?.message||"Password recovery could not be started.");}
+ try{
+  const url=location.origin+location.pathname;
+  try{await account.createRecovery({email,url});}
+  catch(mainErr){
+   // Existing accounts may still live only in the legacy social project.
+   await socialAccount.createRecovery({email,url});
+  }
+  message("Password reset instructions requested. Check your email, including spam.",false);
+ }catch(err){message(err?.message||"Password recovery could not be started. Please check the email address.");}
 });
 googleButton.addEventListener("click",()=>{
  googleButton.disabled=true;
