@@ -1375,6 +1375,8 @@ loadYouTubeMovies('ALL');
   <div class="jh-auth-logo">JOYHUb</div>
   <div class="jh-auth-sub">Sign in or create your account to continue. Your account gives you access to Shorts, Music, E-books, channels and messages.</div>
   <div class="jh-auth-tabs"><button type="button" class="active" id="jh-login-tab">Log in</button><button type="button" id="jh-signup-tab">Create account</button></div>
+  <button class="jh-google-signin" type="button" id="jh-google-signin"><span class="jh-google-g" aria-hidden="true">G</span><span>Continue with Google</span></button>
+  <div class="jh-auth-divider"><span>OR CONTINUE WITH EMAIL OR PHONE</span></div>
   <div class="jh-auth-mode"><button type="button" class="active" id="jh-email-mode">Email</button><button type="button" id="jh-phone-mode">Phone</button></div>
   <form id="jh-email-form">
    <label for="jh-name" id="jh-name-label" hidden>Your name</label><input id="jh-name" autocomplete="name" placeholder="Your name" hidden>
@@ -1416,6 +1418,7 @@ const otpInput = document.getElementById("jh-otp");
 const otpWrap = document.getElementById("jh-otp-wrap");
 const phoneSubmit = document.getElementById("jh-phone-submit");
 const switchButton = document.getElementById("jh-auth-switch");
+const googleButton = document.getElementById("jh-google-signin");
 let mode = "login", method = "email", phoneToken = null;
 function message(value, bad=true){status.textContent=value;status.style.color=bad?"#ffd59b":"#9af0b5";}
 function refreshForm(){
@@ -1473,14 +1476,30 @@ switchButton.addEventListener("click",async()=>{
  try{await account.createRecovery({email,url:location.origin+location.pathname});message("Password reset instructions requested. Check your email.",false);}
  catch(err){message(err?.message||"Password recovery could not be started.");}
 });
+googleButton.addEventListener("click",()=>{
+ googleButton.disabled=true;
+ message("Connecting to Google…",false);
+ const successUrl=location.origin+location.pathname+location.search;
+ const failureUrl=successUrl+(successUrl.includes("?")?"&":"?")+"google_signin=failed";
+ try{account.createOAuth2Session("google",successUrl,failureUrl);}
+ catch(err){googleButton.disabled=false;message(err?.message||"Google sign-in could not be started.");}
+});
 refreshForm();
-try{await account.get();hideGate();}
-catch{showGate();}
+try{
+ const user=await account.get();
+ localStorage.setItem("joyhub-auth-user",JSON.stringify({id:user.$id,name:user.name,email:user.email,phone:user.phone}));
+ hideGate();
+}catch{showGate();}
 </script>
 
 <style id="joyhub-premium-theme-final">
 /* Apply the red + purple brand consistently, including sign-in and SHORT */
 #joyhub-auth-gate{background:radial-gradient(ellipse at 20% 0%,#54213f 0%,#21132b 48%,#0a0710 100%)!important;color:#faf5ff!important}
+.jh-google-signin{width:100%;min-height:54px;margin:18px 0 10px;border:1px solid #80668b;border-radius:14px;background:#fff;color:#24202a;display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:800;box-shadow:0 4px 14px #0002}
+.jh-google-signin:disabled{opacity:.65;cursor:wait}
+.jh-google-g{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;font:900 20px Arial,sans-serif;color:#4285f4}
+.jh-auth-divider{display:flex;align-items:center;gap:10px;margin:5px 0 13px;color:#bdaac9;font-size:9px;font-weight:800;letter-spacing:.7px;text-align:center}
+.jh-auth-divider:before,.jh-auth-divider:after{content:"";height:1px;background:#62496b;flex:1}
 .jh-auth-card{background:#1b1024f5!important;border-color:#74406f!important}
 .jh-auth-logo{color:#f08bb5!important}
 .jh-auth-sub,.jh-auth-note{color:#c5b2d0!important}
