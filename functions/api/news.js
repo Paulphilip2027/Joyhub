@@ -22,7 +22,7 @@ export async function onRequestGet({ request, env }) {
   if (env.NEWSDATA_API_KEY) {
     const u = new URL("https://newsdata.io/api/2/news");
     if (q && q !== "world") u.searchParams.set("q", q);
-    u.searchParams.set("language", "en"); u.searchParams.set("size", "10"); u.searchParams.set("removeduplicate", "1");
+    u.searchParams.set("language", "en"); u.searchParams.set("size", "10"); u.searchParams.set("remove_duplicate", "1");
     if (country) u.searchParams.set("country", country);
     if (category) u.searchParams.set("category", category);
     jobs.push(fetch(u,{headers:{"X-ACCESS-KEY":env.NEWSDATA_API_KEY,"Accept":"application/json"}}).then(async r=>{
