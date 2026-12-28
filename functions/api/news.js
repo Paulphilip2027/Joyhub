@@ -14,8 +14,7 @@ export async function onRequestGet({ request, env }) {
       const p = await r.json();
       return (p.articles || []).map(a => ({
         title:a.title||"", description:a.description||"", content:a.content||"", url:a.url||"",
-        image:a.image||"", publishedAt:a.publishedAt||"", source:{name:a.source?.name||"GNews"},
-        provider:"GNews"
+        image:a.image||"", publishedAt:a.publishedAt||"", source:{name:a.source?.name||"GNews"}
       })).filter(a=>a.title&&a.url);
     }));
   }
@@ -31,8 +30,7 @@ export async function onRequestGet({ request, env }) {
       return (p.results||[]).map(a=>({
         title:a.title||"", description:a.description||a.meta_description||"", content:a.content||"",
         url:a.link||a.url||"", image:a.image_url||a.media?.image_url||"",
-        publishedAt:a.pubDate||a.published_at||"", source:{name:a.source_name||a.source?.name||a.source_id||"NewsData.io"},
-        provider:"NewsData.io"
+        publishedAt:a.pubDate||a.published_at||"", source:{name:a.source_name||a.source?.name||a.source_id||"NewsData.io"}
       })).filter(a=>a.title&&a.url);
     }));
   }
@@ -43,8 +41,8 @@ export async function onRequestGet({ request, env }) {
     const key=(a.title||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
     if(!key||seen.has(key)) return false; seen.add(key); return true;
   }).sort((a,b)=>Date.parse(b.publishedAt||0)-Date.parse(a.publishedAt||0));
-  if (!articles.length) return Response.json({ articles: [], providers: [], error: "No configured news provider returned articles." }, { status: jobs.length ? 502 : 503 });
-  return Response.json({ articles, providers: [...new Set(articles.map(a=>a.provider))] }, {
+  if (!articles.length) return Response.json({ articles: [], error: "No current headlines are available." }, { status: jobs.length ? 502 : 503 });
+  return Response.json({ articles }, {
     headers: { "Cache-Control": "public, max-age=120, s-maxage=120" }
   });
 }
