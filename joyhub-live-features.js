@@ -83,17 +83,24 @@ async function renderStudio() {
 async function publishChannelItem(){
   const btn=view.querySelector("#jh-publish-item"),status=view.querySelector("#jh-upload-status"),file=view.querySelector("#jh-item-file").files[0],cover=view.querySelector("#jh-item-cover").files[0],title=view.querySelector("#jh-item-title").value.trim(),c=state.channel;
   if(!title){status.textContent="Enter a title.";return;}
-  if(!file&&!cover){status.textContent="Choose a media file or an external source is required.";return;}
-  if((file&&file.size>50000000)||(cover&&cover.size>50000000)){status.textContent="Each file must be 50 MB or smaller.";return;}
+  if(!file){status.textContent="Choose the actual movie, music file or e-book. A cover image alone cannot be published.";return;}
+  if(file.size>50000000||(cover&&cover.size>10000000)){status.textContent="The media file must be 50 MB or smaller; cover images must be 10 MB or smaller.";return;}
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  const valid=c.type==="movie"?file.type.startsWith("video/"):c.type==="music"?file.type.startsWith("audio/"):((file.type==="application/pdf"||file.type==="application/epub+zip"||ext==="pdf"||ext==="epub"));
+  if(!valid){status.textContent=c.type==="movie"?"Choose a video file.":c.type==="music"?"Choose an audio file.":"Choose a PDF or EPUB e-book.";return;}
+  if(cover&&!cover.type.startsWith("image/")){status.textContent="Choose a valid image for the cover.";return;}
   btn.disabled=true;status.textContent="Uploading…";
   let fileId=null,coverId=null;
   try{
-    if(file){const f=await storage.createFile({bucketId:BUCKET,fileId:ID.unique(),file,permissions:perms(state.user.$id)});fileId=f.$id;}
-    if(cover){const f=await storage.createFile({bucketId:BUCKET,fileId:ID.unique(),file:cover,permissions:perms(state.user.$id)});coverId=f.$id;}
+    const f=await storage.createFile({bucketId:BUCKET,fileId:ID.unique(),file,permissions:perms(state.user.$id)});fileId=f.$id;
+    if(cover){const cf=await storage.createFile({bucketId:BUCKET,fileId:ID.unique(),file:cover,permissions:perms(state.user.$id)});coverId=cf.$id;}
     const itemType=c.type==="ebooks"?"ebook":c.type;
     await tables.createRow({databaseId:DB,tableId:"joyhub_channel_items",rowId:ID.unique(),data:{channel_id:c.$id,owner_id:state.user.$id,item_type:itemType,title,description:view.querySelector("#jh-item-desc").value.trim(),file_id:fileId,cover_file_id:coverId,visibility:view.querySelector("#jh-item-visibility").value,price_kobo:0,created_at:new Date().toISOString()},permissions:perms(state.user.$id)});
     toast("Your content has been published to your channel.");renderStudio();
-  }catch(e){status.textContent=e.message||"Upload failed. Check your connection and try again.";btn.disabled=false;}
+  }catch(e){
+    for(const id of [coverId,fileId])if(id){try{await storage.deleteFile({bucketId:BUCKET,fileId:id})}catch(cleanupError){}}
+    status.textContent=e.message||"Upload failed. Check your connection and try again.";btn.disabled=false;
+  }
 }
 async function uploadShort(file,title,caption,meta={},soundFile=null){
   const u=state.user;if(!u)throw new Error("Please sign in before publishing.");
