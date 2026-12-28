@@ -2046,4 +2046,54 @@ try{
  backdrop.querySelectorAll('[data-jh-menu-page]').forEach(btn=>btn.addEventListener('click',()=>{const name=btn.dataset.jhMenuPage;shut();if(name==='Settings')renderSettings();else if(name==='Help'||name==='About'||name==='Services')renderInfo(name);else if(typeof showPage==='function')showPage(name);}));
 })();
 </script>
+
+<style id="joyhub-account-wallet-menu-v2">
+.jh-menu-link[data-jh-wallet-link],.jh-menu-link[data-jh-extra]{border-color:var(--line);background:var(--surface)}
+.jh-wallet-page{max-width:760px;margin:auto;padding:16px 14px 36px}.jh-wallet-hero{padding:22px;border-radius:20px;background:linear-gradient(130deg,#26103d,#8e245f);color:#fff}.jh-wallet-hero small{font-weight:850;letter-spacing:1.4px}.jh-wallet-hero h1{font-size:29px;margin:10px 0 5px}.jh-wallet-hero p{font-size:12px;color:#f1dff3;line-height:1.5}.jh-wallet-panel{margin-top:14px;padding:17px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.jh-wallet-panel h2{font-size:16px;margin:0 0 8px}.jh-wallet-panel p,.jh-wallet-panel small{font-size:11px;color:var(--muted);line-height:1.5}.jh-wallet-coin{font-size:26px;font-weight:900;margin:8px 0}.jh-wallet-row{display:flex;align-items:center;gap:9px}.jh-wallet-row select{flex:1;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.jh-wallet-withdraw{width:100%;margin-top:12px;padding:12px;border:0;border-radius:11px;background:var(--purple);color:#fff;font-weight:850;opacity:.55}
+</style>
+<script id="joyhub-account-wallet-menu-v2-script">
+(()=>{
+ const backdrop=document.getElementById('joyhub-menu-backdrop'),panel=document.getElementById('joyhub-menu-panel'),main=document.getElementById('view');
+ if(!backdrop||!panel||!main)return;
+ const nav=panel.querySelector('.jh-menu-list');
+ if(nav&&!panel.querySelector('[data-jh-wallet-link]')){
+  const make=(label,ico,attrs)=>{const b=document.createElement('button');b.type='button';b.className='jh-menu-link';b.innerHTML='<span class="jh-menu-ico">'+ico+'</span>'+label+'<span class="jh-menu-arrow">›</span>';Object.entries(attrs).forEach(([k,v])=>b.setAttribute(k,v));return b};
+  const first=make('Switch account','⇄',{'data-jh-extra':'switch'});
+  const profile=make('Profile','◉',{'data-jh-extra':'profile'});
+  const wallet=make('Wallet · J Coin','◈',{'data-jh-wallet-link':'true'});
+  const create=make('Create channel','＋',{'data-jh-extra':'channel'});
+  const group=make('Create group','♧',{'data-jh-extra':'group'});
+  nav.prepend(group);nav.prepend(create);nav.prepend(wallet);nav.prepend(profile);nav.prepend(first);
+ }
+ const trigger=document.getElementById('joyhub-menu-trigger');
+ if(trigger){trigger.innerHTML='<span aria-hidden="true">⋮</span>';trigger.setAttribute('aria-label','More options');trigger.title='More options';}
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const walletPage=()=>{
+  main.innerHTML='<section class="jh-wallet-page"><button class="jh-info-back" id="jh-wallet-back">← Back</button><div class="jh-wallet-hero"><small>JOY HUB WALLET</small><h1>J Coin</h1><p>Your Shorts creator rewards and eligible earnings will be managed here. Wallet balances and withdrawals will appear only after secure payment services are connected.</p></div><section class="jh-wallet-panel"><h2>Shorts balance</h2><div class="jh-wallet-coin">— J Coin</div><p>Live coin balance is not connected yet. 1 J Coin is defined as ₦300 for the Joy Hub coin system.</p><div class="jh-wallet-row"><span aria-hidden="true">⇄</span><select id="jh-wallet-currency" aria-label="Choose display currency"><option value="USD" selected>USD · US dollar</option><option value="NGN">NGN · Nigerian naira</option><option value="GBP">GBP · British pound</option><option value="EUR">EUR · Euro</option><option value="GHS">GHS · Ghanaian cedi</option><option value="KES">KES · Kenyan shilling</option><option value="ZAR">ZAR · South African rand</option></select></div><small id="jh-wallet-conversion">USD is the default display currency. Live exchange conversion will be enabled when a verified rate source is connected.</small><button class="jh-wallet-withdraw" type="button" disabled>Withdraw · Coming soon</button></section><section class="jh-wallet-panel"><h2>Channel earnings</h2><p>Channel earnings will be displayed separately from Shorts J Coin. Channel wallet and withdrawals are not being activated in this stage.</p></section></section>';
+  document.getElementById('jh-wallet-back').onclick=()=>typeof showPage==='function'?showPage('Account'):null;
+  document.getElementById('jh-wallet-currency').onchange=e=>{document.getElementById('jh-wallet-conversion').textContent=e.target.value+' selected. Verified live exchange conversion will be enabled when a rate source is connected.'};
+ };
+ panel.addEventListener('click',e=>{
+  const b=e.target.closest('[data-jh-wallet-link],[data-jh-extra]');if(!b)return;
+  e.preventDefault();e.stopPropagation();document.getElementById('joyhub-menu-backdrop')?.classList.remove('open');document.body.style.overflow='';
+  const kind=b.getAttribute('data-jh-extra');
+  if(b.hasAttribute('data-jh-wallet-link')){walletPage();return}
+  if(kind==='profile'){if(typeof showPage==='function')showPage('Account');return}
+  if(kind==='channel'){if(typeof showPage==='function')showPage('Account');setTimeout(()=>document.querySelector('#jh-create-channel,#create-channel,#channel-create')?.click(),150);return}
+  if(kind==='group'){if(typeof showPage==='function')showPage('Account');window.shortToast?.('Group creation is planned and is not active yet.');return}
+  if(kind==='switch'){if(typeof showPage==='function')showPage('Account');window.shortToast?.('Account switching will be enabled when separate account profiles are connected.');return}
+ });
+ const clean=()=>{
+  const title=main.querySelector('.jh-info-hero h1,.page-title');
+  const accountPage=title&&/your account|account/i.test(title.textContent||'');
+  if(accountPage){main.querySelectorAll('.jh-wallet').forEach(x=>x.remove());}
+  main.querySelectorAll('#account-downloads').forEach(x=>x.remove());
+  main.querySelectorAll('.channel-stats').forEach(x=>{if(x.children.length>2)x.lastElementChild.remove()});
+  main.querySelectorAll('.channel-dash-top').forEach(x=>{const b=x.querySelector('#switch-short');if(b)b.setAttribute('aria-label','Switch to Shorts account')});
+ };
+ new MutationObserver(clean).observe(main,{childList:true,subtree:true});clean();
+ const topChat=document.getElementById('top-inbox');
+ if(topChat){topChat.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>';topChat.setAttribute('aria-label','Chat');topChat.title='Chat'}
+})();
+</script>
 </body></html>
