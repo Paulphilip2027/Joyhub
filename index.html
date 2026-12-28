@@ -1632,6 +1632,8 @@ emailForm.addEventListener("submit",async e=>{
     // A successful legacy login proves the supplied password before provisioning
     // the same identity in the main project.
     try{
+     // Clear any stale legacy-project session before validating these credentials.
+     try{await socialAccount.deleteSession("current");}catch{}
      await socialAccount.createEmailPasswordSession(email,password);
      const legacyUser=await socialAccount.get();
      await account.create({userId:ID.unique(),email,password,name:legacyUser.name||"JoyHub User"});
@@ -1648,7 +1650,18 @@ emailForm.addEventListener("submit",async e=>{
   const user=await account.get();
   localStorage.setItem("joyhub-auth-user",JSON.stringify({id:user.$id,name:user.name,email:user.email}));
   hideGate();message("Signed in",false);
- }catch(err){message(err?.message||"Unable to sign in. Check your details and try again.");}
+ }catch(err){
+  const raw=String(err?.message||"");
+  if(/failed to fetch|networkerror|load failed|fetch failed/i.test(raw)){
+   message("Joy Hub could not reach its sign-in service. Check your internet connection, then reload the page. If the problem continues, the Appwrite project endpoint or allowed website domain needs checking.");
+  }else if(err?.code===401||err?.type==="user_invalid_credentials"){
+   message("Email or password was not accepted. Check both details or use Forgot password to reset it.");
+  }else if(err?.code===429){
+   message("Too many sign-in attempts. Wait a little and try again.");
+  }else{
+   message(raw||"Unable to sign in. Please try again.");
+  }
+ }
  finally{emailSubmit.disabled=false;}
 });
 phoneForm.addEventListener("submit",async e=>{
@@ -2094,6 +2107,35 @@ try{
  new MutationObserver(clean).observe(main,{childList:true,subtree:true});clean();
  const topChat=document.getElementById('top-inbox');
  if(topChat){topChat.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>';topChat.setAttribute('aria-label','Chat');topChat.title='Chat'}
+})();
+</script>
+
+<style id="joyhub-help-assistant-styles">
+.jh-ai-help{position:fixed;inset:0;z-index:21000;background:#07050bbd;display:none;align-items:flex-end;justify-content:center;padding:12px}.jh-ai-help.open{display:flex}.jh-ai-card{width:min(100%,620px);max-height:min(82vh,760px);overflow:auto;background:var(--bg,#101015);color:var(--ink,#fff);border:1px solid var(--line,#39313f);border-radius:22px;padding:17px;box-shadow:0 20px 70px #0008}.jh-ai-head{display:flex;align-items:center;gap:10px}.jh-ai-head b{font-size:17px;flex:1}.jh-ai-head button{border:0;background:var(--surface);color:var(--ink);border-radius:50%;width:36px;height:36px}.jh-ai-intro{font-size:12px;color:var(--muted);line-height:1.55}.jh-ai-questions{display:grid;gap:8px;margin:14px 0}.jh-ai-questions button{padding:12px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:12px}.jh-ai-answer{padding:13px;border-radius:14px;background:var(--purple-soft);font-size:13px;line-height:1.6;white-space:pre-wrap}.jh-ai-foot{font-size:10px;color:var(--muted);margin-top:12px}
+@media(min-width:700px){.jh-ai-help{align-items:center}.jh-ai-card{max-height:75vh}}
+</style>
+<div class="jh-ai-help" id="jh-ai-help" aria-hidden="true"><section class="jh-ai-card" role="dialog" aria-modal="true" aria-label="Joy Hub Help Assistant"><header class="jh-ai-head"><span style="font-size:24px">✦</span><b>Joy Hub Help Assistant</b><button id="jh-ai-close" aria-label="Close help">×</button></header><p class="jh-ai-intro">Ask about using Joy Hub. This guide answers platform and account questions only. It does not access private account data or internal systems.</p><div class="jh-ai-questions" id="jh-ai-questions"></div><div class="jh-ai-answer" id="jh-ai-answer" aria-live="polite">Choose a question to see a helpful answer.</div><p class="jh-ai-foot">Joy Hub Help · Safe-use guidance · No access to passwords, private keys, source code or confidential business information.</p></section></div>
+<script id="joyhub-safe-help-assistant">
+(()=>{
+ const menu=document.getElementById('joyhub-menu-panel'),host=document.getElementById('jh-ai-help'),list=document.getElementById('jh-ai-questions'),answer=document.getElementById('jh-ai-answer');
+ if(!menu||!host||!list||!answer)return;
+ const faq=[
+ ['How do I use Joy Hub?','Use the bottom navigation to explore Home, Music, Books, News and Shorts. Use the three-dot menu for your profile, library, settings, wallet and help.'],
+ ['How do I update my profile?','Open the three-dot menu and choose Profile or My account. Your profile area is where account details and verification status are managed.'],
+ ['How do I create a channel?','Open the three-dot menu and choose Create channel. Follow the on-screen steps. Channel publishing tools may depend on account eligibility and availability.'],
+ ['Where are my chats?','Tap the chat bubble at the top of Home or the Chat button at the top of Shorts. Both are intended to open the same private inbox. Sign in first to send and receive messages.'],
+ ['Where are notifications?','Tap the notification icon at the top of Home or Shorts. Both open your Joy Hub notification centre.'],
+ ['Where are downloads and saved items?','Open the three-dot menu and choose My library & downloads. Only content available for saving or downloading will appear there.'],
+ ['What is J Coin?','J Coin is Joy Hub’s in-platform coin concept for eligible Shorts creator rewards and gifts. A live balance and withdrawals will appear only when the wallet and payout services are enabled.'],
+ ['How do I stay safe?','Use respectful language, share only content you have rights to, protect your login details, and report harmful or misleading content through available reporting tools.'],
+ ['How do I get account help?','Use Help & Support in the menu or contact royaltytechlimited@gmail.com. Never send passwords, one-time codes or secret keys.']
+ ];
+ faq.forEach(([q,a])=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>answer.textContent=a;list.appendChild(b)});
+ const open=()=>{host.classList.add('open');host.setAttribute('aria-hidden','false')},close=()=>{host.classList.remove('open');host.setAttribute('aria-hidden','true')};
+ const b=document.createElement('button');b.type='button';b.className='jh-menu-link';b.setAttribute('data-jh-ai-help','true');b.innerHTML='<span class="jh-menu-ico">✦</span>AI assistance · Help centre<span class="jh-menu-arrow">›</span>';
+ const anchor=menu.querySelector('[data-jh-menu-page="Help"]');if(anchor)anchor.parentNode.insertBefore(b,anchor);
+ b.addEventListener('click',()=>{document.getElementById('joyhub-menu-backdrop')?.classList.remove('open');document.body.style.overflow='';open()});
+ document.getElementById('jh-ai-close').onclick=close;host.addEventListener('click',e=>{if(e.target===host)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 })();
 </script>
 </body></html>
