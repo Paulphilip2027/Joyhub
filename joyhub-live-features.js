@@ -17,13 +17,14 @@ async function jhVideoRequireUser(){if(!state.user){try{state.user=await account
 async function jhVideoRows(table,key){const r=await tables.listRows({databaseId:DB,tableId:table,queries:[Query.equal(table==="video_reactions"?"video_id":"post_id",[key]),Query.orderDesc("created_at"),Query.limit(100)]});return r.rows||[];}
 async function jhVideoLoad(key){await jhVideoDbReady;const reactions=await jhVideoRows("video_reactions",key);const comments=await jhVideoRows("comments",key);const uid=state.user?.$id||"";const mine=reactions.find(x=>x.user_id===uid);return {likes:reactions.filter(x=>x.reaction==="like").length,dislikes:reactions.filter(x=>x.reaction==="dislike").length,reaction:mine?.reaction||"",comments:comments.map(x=>({name:x.user_id===uid?(state.user?.name||"You"):"JoyHub member",text:x.body,at:x.created_at})).reverse()};}
 async function jhVideoReact(key,reaction){const u=await jhVideoRequireUser();const rows=await jhVideoRows("video_reactions",key);const mine=rows.find(x=>x.user_id===u.$id);if(mine&&mine.reaction===reaction){await tables.deleteRow({databaseId:DB,tableId:"video_reactions",rowId:mine.$id});}else if(mine){await tables.updateRow({databaseId:DB,tableId:"video_reactions",rowId:mine.$id,data:{reaction,created_at:new Date().toISOString()}});}else{await tables.createRow({databaseId:DB,tableId:"video_reactions",rowId:ID.unique(),data:{video_id:key,user_id:u.$id,reaction,created_at:new Date().toISOString()},permissions:jhVideoPerms(u.$id)});}return jhVideoLoad(key);}
-async function jhVideoComment(key,body){const u=await jhVideoRequireUser();let post=null;try{post=await tables.getRow({databaseId:DB,tableId:"posts",rowId:key})}catch(e){}if(post&&post.allow_comments===false)throw new Error("The creator has turned comments off for this Short.");await tables.createRow({databaseId:DB,tableId:"comments",rowId:ID.unique(),data:{post_id:key,user_id:u.$id,body,created_at:new Date().toISOString()},permissions:jhVideoPerms(u.$id)});return jhVideoLoad(key);}
+async function jhVideoComment(key,body){const u=await jhVideoRequireUser();let post=null;try{post=await tables.getRow({databaseId:DB,tableId:"posts",rowId:key})}catch(e){}if(post&&post.allow_comments===false)throw new Error("The creator has turned comments off for this Short.");const commentPerms=post?.visibility==="private"?[Permission.read(Role.user(u.$id)),Permission.update(Role.user(u.$id)),Permission.delete(Role.user(u.$id))]:jhVideoPerms(u.$id);await tables.createRow({databaseId:DB,tableId:"comments",rowId:ID.unique(),data:{post_id:key,user_id:u.$id,body,created_at:new Date().toISOString()},permissions:commentPerms});return jhVideoLoad(key);}
 window.jhVideoEngagement={ready:jhVideoDbReady,load:jhVideoLoad,react:jhVideoReact,comment:jhVideoComment};
 
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast = msg => { if (typeof window.shortToast === "function") window.shortToast(msg); else alert(msg); };
 const perms = userId => [Permission.read(Role.any()), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))];
+const privatePerms = userId => [Permission.read(Role.user(userId)), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))];
 const fileUrl = id => storage.getFileView({bucketId: BUCKET, fileId: id}).toString();
 async function signedIn() {
   try { state.user = await account.get(); return state.user; }
@@ -65,7 +66,7 @@ function renderChannelForm() {
 async function loadMyChannel() {
   if(state.channel)return state.channel;
   const u=state.user;if(!u)return null;
-  const r=await tables.listRows({databaseId:DB,tableId:"joyhub_channels",queries:[ 'equal("owner_id", ["'+u.$id+'"])', 'limit(1)' ]});
+  const r=await tables.listRows({databaseId:DB,tableId:"joyhub_channels",queries:[Query.equal("owner_id",u.$id),Query.limit(1)]});
   state.channel=r.rows?.[0]||null;
   if(state.channel) state.channel.type=state.channel.channel_type;
   return state.channel;
@@ -73,7 +74,7 @@ async function loadMyChannel() {
 async function renderStudio() {
   const c=await loadMyChannel();
   if(!c){renderChannelForm();return;}
-  const r=await tables.listRows({databaseId:DB,tableId:"joyhub_channel_items",queries:['equal("channel_id", ["'+c.$id+'"])','orderDesc("created_at")','limit(50)']}).catch(()=>({rows:[]}));
+  const r=await tables.listRows({databaseId:DB,tableId:"joyhub_channel_items",queries:[Query.equal("channel_id",c.$id),Query.orderDesc("created_at"),Query.limit(50)]}).catch(()=>({rows:[]}));
   state.uploads=r.rows||[];
   pageFrame("Creator studio",c.name+" · "+c.type+" channel",'<div class="jh-wallet"><small>CREATOR BALANCE</small><strong>Not connected</strong><p>Creator payments and withdrawals are not configured. This dashboard will not invent earnings.</p></div><div class="jh-form"><h3>Publish content</h3><label>Title<input id="jh-item-title" maxlength="180" placeholder="Content title"></label><label>Description<textarea id="jh-item-desc" placeholder="Describe your content"></textarea></label><label>Media file<input id="jh-item-file" type="file" accept="'+(c.type==="movie"?'video/mp4,video/webm,video/quicktime':c.type==="music"?'audio/*':'application/pdf,.epub')+'"></label><label>Cover image (optional)<input id="jh-item-cover" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Visibility<select id="jh-item-visibility"><option value="public">Public</option></select></label><button class="channel-submit" id="jh-publish-item">Upload and publish</button><p class="jh-note" id="jh-upload-status">Maximum file size: 50 MB.</p></div><h2 class="jh-subhead">Your published content</h2><div class="jh-upload-list">'+(state.uploads.length?state.uploads.map(x=>'<article class="jh-upload-row"><b>'+esc(x.title)+'</b><small>'+esc(x.item_type)+' · '+esc(x.visibility)+'</small></article>').join(''):'<div class="jh-empty">No channel uploads yet.</div>')+'</div><button class="locked" id="jh-back-account">Back to account</button>');
   view.querySelector("#jh-back-account").onclick=renderAccount;
@@ -96,15 +97,21 @@ async function publishChannelItem(){
 }
 async function uploadShort(file,title,caption,meta={},soundFile=null){
   const u=state.user;if(!u)throw new Error("Please sign in before publishing.");
+  if(!file||!file.type.startsWith("video/"))throw new Error("Choose a valid video file.");
   if(file.size>50000000)throw new Error("Short videos must be 50 MB or smaller.");
+  if(soundFile&&soundFile.size>20000000)throw new Error("Sound file is larger than 20 MB.");
   const audience=meta.audience==="private"?"private":"public";
-  const postPerms=audience==="private"?perms(u.$id):[Permission.read(Role.any()),Permission.update(Role.user(u.$id)),Permission.delete(Role.user(u.$id))];
-  const f=await storage.createFile({bucketId:BUCKET,fileId:ID.unique(),file,permissions:postPerms});
-  let soundId=null;
-  if(soundFile){if(soundFile.size>20000000)throw new Error("Sound file is larger than 20 MB.");const sf=await storage.createFile({bucketId:BUCKET,fileId:ID.unique(),file:soundFile,permissions:postPerms});soundId=sf.$id;}
-  const cleanCaption=[caption||"",meta.hashtags||"",meta.mentions||"",meta.location?("📍 "+meta.location):""].filter(Boolean).join("\n");
-  const row=await tables.createRow({databaseId:DB,tableId:"posts",rowId:ID.unique(),data:{user_id:u.$id,post_type:"video",text_content:cleanCaption,post_metadata:JSON.stringify({...meta,sound_file_id:soundId}),visibility:audience,allow_comments:!!meta.allow_comments,allow_downloads:!!meta.allow_downloads,allow_duet:!!meta.allow_duet,allow_stitch:!!meta.allow_stitch,sound_file_id:soundId,media_file_id:f.$id,source:"joyhub",title:title||file.name,likes_count:0,comments_count:0,created_at:new Date().toISOString()},permissions:postPerms});
-  return row;
+  const postPerms=audience==="private"?privatePerms(u.$id):perms(u.$id);
+  let videoId=null,soundId=null;
+  try{
+    const f=await storage.createFile({bucketId:BUCKET,fileId:ID.unique(),file,permissions:postPerms});videoId=f.$id;
+    if(soundFile){const sf=await storage.createFile({bucketId:BUCKET,fileId:ID.unique(),file:soundFile,permissions:postPerms});soundId=sf.$id;}
+    const cleanCaption=[caption||"",meta.hashtags||"",meta.mentions||"",meta.location?("📍 "+meta.location):""].filter(Boolean).join("\n");
+    return await tables.createRow({databaseId:DB,tableId:"posts",rowId:ID.unique(),data:{user_id:u.$id,post_type:"video",text_content:cleanCaption,post_metadata:JSON.stringify({...meta,sound_file_id:soundId}),visibility:audience,allow_comments:!!meta.allow_comments,allow_downloads:!!meta.allow_downloads,allow_duet:!!meta.allow_duet,allow_stitch:!!meta.allow_stitch,sound_file_id:soundId,media_file_id:videoId,source:"joyhub",title:title||file.name,likes_count:0,comments_count:0,created_at:new Date().toISOString()},permissions:postPerms});
+  }catch(e){
+    for(const id of [soundId,videoId])if(id){try{await storage.deleteFile({bucketId:BUCKET,fileId:id})}catch(cleanupError){}}
+    throw e;
+  }
 }
 function jhShortPostDetails(raw,storedMeta){let meta={};try{meta=storedMeta?JSON.parse(storedMeta):{}}catch(e){}raw=String(raw||"");const marker="\n\n[JOYHUB_META]",i=raw.indexOf(marker);if(i>=0){try{meta={...meta,...JSON.parse(raw.slice(i+marker.length))}}catch(e){}raw=raw.slice(0,i)}return {caption:raw,meta}}
 async function renderShorts() {
@@ -112,9 +119,9 @@ async function renderShorts() {
   pageFrame("JoyHub SHORT","Discover and publish short videos.",'<div class="jh-form"><button class="channel-submit" id="jh-short-upload-open">＋ Create a Short</button><p class="jh-note">Choose a video, preview it, add your caption and publishing details, then publish.</p></div><div id="jh-short-live-feed" class="jh-short-feed"><div class="jh-empty">Loading published Shorts…</div></div>');
   view.querySelector("#jh-short-upload-open").onclick=openShortUpload;
   try{
-    const r=await tables.listRows({databaseId:DB,tableId:"posts",queries:['equal("source", ["joyhub"])','orderDesc("created_at")','limit(40)']});
+    const r=await tables.listRows({databaseId:DB,tableId:"posts",queries:[Query.equal("source","joyhub"),Query.orderDesc("created_at"),Query.limit(40)]});
     const rows=r.rows||[];
-    view.querySelector("#jh-short-live-feed").innerHTML=rows.length?rows.map(x=>{const d=jhShortPostDetails(x.text_content,x.post_metadata);return '<article class="jh-short-card">'+(x.media_file_id?'<video controls playsinline preload="metadata" src="'+esc(fileUrl(x.media_file_id))+'"></video>':'')+'<b>'+esc(x.title||"JoyHub Short")+'</b><p>'+esc(d.caption)+'</p>'+(d.meta.sound_file_id?'<audio controls preload="none" src="'+esc(fileUrl(d.meta.sound_file_id))+'"></audio>':'')+'</article>'}).join(''):'<div class="jh-empty">No creator-published Shorts yet. Be the first to upload.</div>';
+    view.querySelector("#jh-short-live-feed").innerHTML=rows.length?rows.map(x=>{const d=jhShortPostDetails(x.text_content,x.post_metadata);return '<article class="jh-short-card">'+(x.media_file_id?'<video controls playsinline preload="metadata" src="'+esc(fileUrl(x.media_file_id))+'"></video>':'')+'<b>'+esc(x.title||"JoyHub Short")+'</b><p>'+esc(d.caption)+'</p>'+(d.meta.sound_file_id?'<audio controls preload="none" src="'+esc(fileUrl(d.meta.sound_file_id))+'"></audio>':'')+(x.allow_downloads&&x.media_file_id?'<a class="jh-short-download" href="'+esc(fileUrl(x.media_file_id))+'" download="'+esc((x.title||"JoyHub-Short").replace(/[^a-z0-9._-]/gi,"_"))+'">Download video</a>':'')+'</article>'}).join(''):'<div class="jh-empty">No creator-published Shorts yet. Be the first to upload.</div>';
   }catch(e){view.querySelector("#jh-short-live-feed").innerHTML='<div class="jh-empty">Could not load Shorts: '+esc(e.message)+'</div>';}
 }
 function openUploadChooser(){
@@ -216,7 +223,7 @@ function jhmClose(){const el=document.getElementById("jhm-overlay");el?.classLis
 async function jhmInit(){
  jhmUser=await signedIn();if(!jhmUser)return false;
  try{
-  const r=await tables.listRows({databaseId:DB,tableId:"profiles",queries:['equal("user_id", ["'+jhmUser.$id+'"])','limit(1)']});
+  const r=await tables.listRows({databaseId:DB,tableId:"profiles",queries:[Query.equal("user_id",jhmUser.$id),Query.limit(1)]});
   jhmProfile=r.rows?.[0]||null;
   if(!jhmProfile){
    const base=(jhmUser.name||"member").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,24)||"member";
@@ -261,8 +268,8 @@ async function jhmRenderInbox(tab="Friends",quiet=false){
  }
  try{
   const [mr,pr]=await Promise.all([
-   tables.listRows({databaseId:DB,tableId:"joyhub_messages",queries:['orderDesc("created_at")','limit(200)']}),
-   tables.listRows({databaseId:DB,tableId:"profiles",queries:['limit(500)']})
+   tables.listRows({databaseId:DB,tableId:"joyhub_messages",queries:[Query.orderDesc("created_at"),Query.limit(200)]}),
+   tables.listRows({databaseId:DB,tableId:"profiles",queries:[Query.limit(500)]})
   ]);
   const messages=(mr.rows||[]).filter(x=>x.sender_id===jhmUser.$id||x.recipient_id===jhmUser.$id);
   jhmProfiles=pr.rows||[];
@@ -298,11 +305,11 @@ async function jhmRenderInbox(tab="Friends",quiet=false){
   const q=input.value.trim().toLowerCase(),out=body.querySelector("#jhm-results");if(q.length<2){out.className="jhm-empty";out.textContent="Type at least 2 letters.";return}
   out.className="jhm-empty";out.textContent="Searching members…";
   try{
-   const r=await tables.listRows({databaseId:DB,tableId:"profiles",queries:['limit(100)']});
+   const r=await tables.listRows({databaseId:DB,tableId:"profiles",queries:[Query.limit(100)]});
    jhmProfiles=r.rows||[];
    const found=jhmProfiles.filter(p=>p.user_id!==jhmUser.$id&&((p.display_name||"").toLowerCase().includes(q)||(p.handle||"").toLowerCase().includes(q)));
    if(!found.length){out.className="jhm-empty";out.textContent="No matching JoyHub members found. They may need to create an account first.";return}
-   const rel=await tables.listRows({databaseId:DB,tableId:"follows",queries:['equal("follower_id", ["'+jhmUser.$id+'"])','limit(500)']}).catch(()=>({rows:[]}));
+   const rel=await tables.listRows({databaseId:DB,tableId:"follows",queries:[Query.equal("follower_id",jhmUser.$id),Query.limit(500)]}).catch(()=>({rows:[]}));
    const following=new Set((rel.rows||[]).map(x=>x.creator_id));
    out.className="";out.innerHTML=found.map(p=>'<div class="jhm-row jhm-result"><span class="jhm-avatar">'+jhmEsc((p.display_name||"J").slice(0,1).toUpperCase())+'</span><span class="jhm-copy"><b>'+jhmEsc(p.display_name)+'</b><small>@'+jhmEsc(p.handle)+'</small></span><button type="button" class="jhm-send" data-jhm-follow="'+jhmEsc(p.user_id)+'">'+(following.has(p.user_id)?"Following":"Follow")+'</button><button type="button" class="jhm-send" data-jhm-start="'+jhmEsc(p.user_id)+'">Message</button></div>').join("");
    out.querySelectorAll("[data-jhm-start]").forEach(b=>b.onclick=()=>jhmRenderConversation(b.dataset.jhmStart));
@@ -324,7 +331,7 @@ async function jhmRenderConversation(otherId,quiet=false){
  jhmSelected=otherId;form.hidden=false;el.querySelector("#jhm-title").textContent="Conversation";
  if(!quiet)body.innerHTML='<div class="jhm-empty">Loading messages…</div>';
  try{
-  const r=await tables.listRows({databaseId:DB,tableId:"joyhub_messages",queries:['orderAsc("created_at")','limit(100)']});
+  const r=await tables.listRows({databaseId:DB,tableId:"joyhub_messages",queries:[Query.orderAsc("created_at"),Query.limit(100)]});
   const rows=(r.rows||[]).filter(x=>(x.sender_id===jhmUser.$id&&x.recipient_id===otherId)||(x.sender_id===otherId&&x.recipient_id===jhmUser.$id));
   const p=jhmProfiles.find(x=>x.user_id===otherId);
   el.querySelector("#jhm-title").textContent=p?.display_name||"JoyHub chat";
@@ -349,7 +356,7 @@ async function jhmRenderNotifications(){
  const el=jhmEnsureOverlay(),body=el.querySelector("#jhm-content");el.querySelector("#jhm-title").textContent="Notifications";el.querySelector("#jhm-compose").hidden=true;
  body.innerHTML='<div class="jhm-empty">Loading notifications…</div>';
  try{
-  const r=await tables.listRows({databaseId:DB,tableId:"joyhub_notifications",queries:['equal("recipient_id", ["'+jhmUser.$id+'"])','orderDesc("created_at")','limit(100)']});
+  const r=await tables.listRows({databaseId:DB,tableId:"joyhub_notifications",queries:[Query.equal("recipient_id",jhmUser.$id),Query.orderDesc("created_at"),Query.limit(100)]});
   const rows=r.rows||[],unread=rows.filter(x=>!x.read_at).length;
   document.querySelectorAll(".jh-notify-dot").forEach(d=>d.classList.toggle("active",unread>0));
   if(!rows.length){body.innerHTML='<div class="jhm-empty"><div style="font-size:38px">🔔</div><b>You are all caught up</b><p>Likes, follows, messages and JoyHub announcements will appear here when events happen.</p></div>';return}
