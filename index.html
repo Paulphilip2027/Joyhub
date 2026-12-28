@@ -398,6 +398,77 @@ body.short-mode .bottom .nav{color:#d0d0d0}body.short-mode .bottom .nav.active{c
  .jh-auth-logo img{width:min(38vw,145px)!important}
 }
 </style>
+
+<style id="joyhub-fixed-center-and-full-page-redesign">
+/* Fixed, non-draggable launch mark: mathematically centered in the viewport. */
+#joyhub-launch-splash{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ display:grid!important;place-items:center!important;overflow:hidden!important;
+ padding:0!important;margin:0!important;transform:none!important;
+ background:linear-gradient(135deg,#c12c61 0%,#8b287b 48%,#522b91 100%)!important;
+}
+#joyhub-launch-splash>img{
+ position:absolute!important;left:50%!important;top:50%!important;
+ width:min(62vw,300px)!important;height:auto!important;max-height:42vh!important;
+ margin:0!important;object-fit:contain!important;
+ transform:translate(-50%,-50%)!important;transform-origin:center center!important;
+ animation:jhLogoCenterReveal .65s ease-out both!important;
+ pointer-events:none!important;user-select:none!important;-webkit-user-drag:none!important;
+ mix-blend-mode:screen!important;filter:none!important;
+}
+@keyframes jhLogoCenterReveal{from{opacity:0;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#joyhub-launch-splash .jh-launch-inner{position:absolute!important;left:50%!important;top:calc(50% + min(25vh,165px))!important;transform:translateX(-50%)!important;align-items:center!important}
+#joyhub-launch-splash .jh-launch-loading{justify-content:center!important}
+html,body{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important}
+body{margin:0!important}
+#app,#view,.app,.main,main#main{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-left:auto!important;margin-right:auto!important}
+#app *,#view *,main#main *{box-sizing:border-box}
+main#main{overflow-x:clip!important}
+.jh-news,.jh-library{
+ width:100%!important;max-width:1440px!important;min-width:0!important;
+ margin:0 auto!important;padding:0 clamp(12px,2.2vw,30px) 44px!important;
+}
+.jh-news-hero,.jh-library-hero{
+ margin:0 calc(clamp(12px,2.2vw,30px)*-1)!important;
+ padding:clamp(25px,4vw,54px) clamp(16px,3vw,42px) 24px!important;
+ border-radius:0 0 26px 26px!important;
+ background:linear-gradient(120deg,#9f244f 0%,#6b267c 48%,#39205f 100%)!important;
+}
+.jh-news-headline{max-width:1280px!important;margin:0 auto!important}
+.jh-news-search,.jh-news-regions,.jh-news-categories,.jh-news-toolbar,.jh-news-status,.jh-news-grid,.jh-news-footer,.jh-creator-news,
+.jh-library-meta,.jh-book-grid,.jh-book-rights{width:100%!important;max-width:1280px!important;margin-left:auto!important;margin-right:auto!important}
+.jh-news-categories{display:flex!important;gap:9px!important;overflow-x:auto!important;white-space:nowrap!important;padding:14px 0!important}
+.jh-news-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;align-items:stretch!important}
+.jh-news-card{min-width:0!important;width:100%!important;height:100%!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;border-radius:18px!important}
+.jh-news-card.lead{grid-column:1/-1!important;display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important}
+.jh-news-image{min-width:0!important;width:100%!important;overflow:hidden!important}
+.jh-news-card img{width:100%!important;max-width:100%!important;object-fit:cover!important}
+.jh-news-card-body{min-width:0!important;display:flex!important;flex:1!important;flex-direction:column!important}
+.jh-news-card-bottom{margin-top:auto!important}
+.jh-library-hero h1{max-width:950px!important;font-size:clamp(32px,5vw,60px)!important;line-height:1.04!important}
+.jh-library-hero p{max-width:760px!important;font-size:clamp(14px,1.4vw,17px)!important;line-height:1.65!important}
+.jh-book-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:clamp(12px,1.6vw,22px)!important;align-items:stretch!important}
+.jh-book-card{min-width:0!important;width:100%!important;height:100%!important;overflow:hidden!important;border-radius:16px!important}
+.jh-book-cover{width:100%!important;max-width:100%!important}
+.jh-book-card-info{min-width:0!important}
+.jh-book-card-info h3,.jh-book-card-info p{overflow-wrap:anywhere!important}
+@media(max-width:900px){
+ .jh-book-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:620px){
+ .jh-news-grid{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+ .jh-news-card.lead{grid-column:auto!important;display:flex!important}
+ .jh-book-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ .jh-news-headline{align-items:flex-start!important}
+ .jh-news-orbit{flex-basis:64px!important;width:64px!important;height:64px!important;font-size:8px!important}
+ .jh-news-headline h1{font-size:clamp(28px,8vw,40px)!important}
+}
+@media(min-width:1200px){
+ .jh-news-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .jh-news-card.lead{grid-column:1/-1!important}
+}
+@media(prefers-reduced-motion:reduce){#joyhub-launch-splash>img{animation:none!important;transform:translate(-50%,-50%)!important}}
+</style>
 </head>
 <body><div id="joyhub-launch-splash" aria-label="Joy Hub"><img src="/assets/joyhub-logo-transparent.png" alt="Joy Hub logo" onerror="this.hidden=true"><span class="jh-launch-dots" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="app">
 <header class="top"><div class="topline"><button class="round joyhub-menu-trigger" id="joyhub-menu-trigger" type="button" aria-label="Open main menu" aria-expanded="false" aria-controls="joyhub-menu-panel"><span aria-hidden="true">☰</span></button><div class="brand"><img class="joyhub-brand-logo" src="/assets/joyhub-logo-transparent.png" alt="Joy Hub logo" onerror="this.hidden=true">JOYHUb</div><div class="actions"><button class="round top-create" id="top-create" aria-label="Create or upload content" title="Create or upload content">＋</button><button class="round" id="top-notifications" aria-label="Notifications" title="Notifications">♧</button><button class="round" id="top-inbox" aria-label="Inbox">▤</button><button class="round" aria-label="Search" onclick="document.querySelector('#search').focus()">⌕</button><button class="round" id="theme" aria-label="Toggle theme">☾</button></div></div><div class="search"><span>⌕</span><input id="search" placeholder="Search movies, music, books and creators…"></div><div class="chips" id="home-movie-genres"><button class="chip active" data-home-genre="ALL">ALL</button><button class="chip" data-home-genre="NOLLYWOOD">NOLLYWOOD</button><button class="chip" data-home-genre="CHANNELS">CHANNELS</button><button class="chip" data-home-genre="BOLLYWOOD">BOLLYWOOD</button><button class="chip" data-home-genre="ACTION">ACTION</button><button class="chip" data-home-genre="COMEDY">COMEDY</button><button class="chip" data-home-genre="DRAMA">DRAMA</button><button class="chip" data-home-genre="THRILLER">THRILLER</button><button class="chip" data-home-genre="ROMANCE">ROMANCE</button><button class="chip" data-home-genre="HORROR">HORROR</button><button class="chip" data-home-genre="ADVENTURE">ADVENTURE</button><button class="chip" data-home-genre="FANTASY">FANTASY</button><button class="chip" data-home-genre="SCI-FI">SCI-FI</button><button class="chip" data-home-genre="CRIME">CRIME</button><button class="chip" data-home-genre="ANIMATION">ANIMATION</button><button class="chip" data-home-genre="FAMILY">FAMILY</button><button class="chip" data-home-genre="WAR">WAR</button><button class="chip" data-home-genre="WESTERN">WESTERN</button><button class="chip" data-home-genre="DOCUMENTARY">DOCUMENTARY</button><button class="chip" data-home-genre="SPORTS">SPORTS</button></div></header>
@@ -1303,7 +1374,7 @@ async function renderBooksPage(query='',source='all'){
  main.querySelectorAll('[data-book-source]').forEach(b=>b.onclick=()=>renderBooksPage(query,b.dataset.bookSource));
  const status=main.querySelector('#joy-books-status'),grid=main.querySelector('#joy-books-grid');
  const gutUrl='https://gutendex.com/books/?'+(query?'search='+encodeURIComponent(query)+'&':'')+'page=1';
- const iaParams=new URLSearchParams({q:'mediatype:texts AND (collection:opensource OR collection:inlibrary OR collection:internetarchivebooks)'+(query?' AND (title:('+query.replace(/[^\w\s-]/g,' ').trim()+') OR creator:('+query.replace(/[^\w\s-]/g,' ').trim()+'))':''),fl:'identifier,title,creator,year,description,language,downloads',rows:'36',page:'1',output:'json','sort[]':'downloads desc'});
+ const iaParams=new URLSearchParams({q:'mediatype:texts AND (collection:opensource OR collection:inlibrary OR collection:internetarchivebooks)'+(query?' AND (title:('+query.replace(/[^\w\s-]/g,' ').trim()+') OR creator:('+query.replace(/[^\w\s-]/g,' ').trim()+'))':''),fl:'identifier,title,creator,year,description,language,downloads',rows:'100',page:'1',output:'json','sort[]':'downloads desc'});
  const jobs=[];
  if(source!=='archive')jobs.push(fetch(gutUrl).then(r=>{if(!r.ok)throw new Error('Classic reading unavailable');return r.json()}).then(d=>(d.results||[]).map(b=>({source:'gutenberg',id:b.id,title:b.title,author:(b.authors||[]).map(a=>a.name).join(', '),cover:b.formats?.['image/jpeg']||'',year:'',description:'A classic title from Classic reading.',languages:(b.languages||[]).join(', '),downloads:b.download_count||0,formats:b.formats||{},raw:b}))));
  if(source!=='gutenberg')jobs.push(fetch('https://archive.org/advancedsearch.php?'+iaParams.toString()).then(r=>{if(!r.ok)throw new Error('Curated collection unavailable');return r.json()}).then(d=>(d.response?.docs||[]).map(b=>({source:'archive',id:b.identifier,title:b.title||'Untitled book',author:Array.isArray(b.creator)?b.creator.join(', '):(b.creator||'Author not listed'),cover:'https://archive.org/services/img/'+encodeURIComponent(b.identifier),year:b.year||'',description:Array.isArray(b.description)?b.description[0]:(b.description||'Explore this book in the Curated collection.'),languages:Array.isArray(b.language)?b.language.join(', '):(b.language||''),downloads:b.downloads||0,raw:b}))));
