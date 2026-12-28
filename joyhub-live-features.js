@@ -159,7 +159,7 @@ document.addEventListener("click",async e=>{
   const gift=e.target.closest("[data-short-gift]");
   if(gift){e.preventDefault();e.stopImmediatePropagation();openGiftPanel(gift.dataset.shortGift);}
   const create=e.target.closest("#top-create");
-  if(create){e.preventDefault();e.stopImmediatePropagation();if(!state.user){await signedIn();}if(state.user){setPage("Short");renderShorts().then(openShortUpload);}}
+  if(create){e.preventDefault();e.stopImmediatePropagation();if(!state.user){await signedIn();}if(state.user){setPage("Short");if(typeof window.showPage==="function")window.showPage("Short");else await renderShorts();openShortUpload();}}
 },{capture:true});
 document.addEventListener("input",e=>{if(e.target.id==="search"&&document.body.dataset.jhPage&&document.body.dataset.jhPage!=="Home")e.stopImmediatePropagation();},true);
 // Authentication is requested only when a protected action is used; public pages remain browsable.
