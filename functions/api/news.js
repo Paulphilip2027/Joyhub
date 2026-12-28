@@ -6,7 +6,7 @@ export async function onRequestGet({ request, env }) {
   const q = (incoming.searchParams.get("q") || "world").slice(0, 180);
   const endpoint = new URL("https://gnews.io/api/v4/search");
   endpoint.search = new URLSearchParams({
-    q, lang: "en", max: "30", sortby: "publishedAt", apikey: key
+    q, lang: "en", max: "10", sortby: "publishedAt", apikey: key
   }).toString();
   try {
     const upstream = await fetch(endpoint, { headers: { "Accept": "application/json" } });
