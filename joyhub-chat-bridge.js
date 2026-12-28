@@ -1,6 +1,6 @@
 (function(){
   const PROJECT="6b1aae58003e3f98611e",DB="gistme_core",ENDPOINT="https://nyc.cloud.appwrite.io/v1";
-  let sdk=null,client=null,account=null,tables=null,user=null,profiles=[],messages=[],selected=null,panel=null,poll=null,kind="chat";
+  let sdk=null,client=null,account=null,tables=null,user=null,profiles=[],messages=[],selected=null,panel=null,poll=null,kind="chat",unsubscribe=null;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function styles(){if(document.getElementById("jh-chat-bridge-style"))return;const s=document.createElement("style");s.id="jh-chat-bridge-style";s.textContent=`
   .jhcb-panel{position:fixed;inset:0;z-index:20050;background:var(--bg,#090a0c);color:var(--ink,#fff);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-family:inherit}
