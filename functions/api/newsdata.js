@@ -29,7 +29,6 @@ export async function onRequestGet({ request, env }) {
       image: a.image_url || a.media?.image_url || "",
       publishedAt: a.pubDate || a.published_at || "",
       source: { name: a.source_name || a.source?.name || a.source_id || "NewsData source" },
-      provider: "NewsData.io"
     })).filter(a => a.title && a.url);
     return Response.json({ articles, total: payload.totalResults || payload.total_results || articles.length, nextPage: payload.nextPage || payload.next_page || null }, {
       headers: { "Cache-Control": "public, max-age=120, s-maxage=120" }
