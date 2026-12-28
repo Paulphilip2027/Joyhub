@@ -1390,6 +1390,8 @@ loadYouTubeMovies('ALL');
    <button class="jh-auth-submit" type="submit" id="jh-phone-submit">Send verification code</button>
   </form>
   <button class="jh-auth-switch" id="jh-auth-switch" type="button">Forgot password?</button>
+  <button type="button" id="jh-preview-mode" class="jh-auth-submit" style="margin-top:10px;background:linear-gradient(100deg,#5b3a83,#c12c61);color:#fff">Preview Joy Hub without signing in</button>
+  <div class="jh-auth-note" style="text-align:center">Preview mode lets you inspect public pages. Posting, messaging, downloads tied to an account and admin actions remain protected.</div>
   <div class="jh-auth-status" id="jh-auth-status" role="status"></div>
   <div class="jh-auth-note">Phone sign-in uses a one-time SMS code. SMS delivery must be enabled for the project and may incur a charge. Email sign-in uses your email address and password.</div>
  </div>
@@ -1438,6 +1440,7 @@ function refreshForm(){
 const jhSplashStartedAt=Date.now();let jhSplashReleaseTimer=null;function jhReleaseSplash(){clearTimeout(jhSplashReleaseTimer);const remaining=Math.max(0,4200-(Date.now()-jhSplashStartedAt));jhSplashReleaseTimer=setTimeout(()=>document.getElementById("joyhub-launch-splash")?.classList.add("done"),remaining);}
 function showGate(){gate.classList.add("visible");document.body.style.overflow="hidden";jhReleaseSplash();}
 function hideGate(){gate.classList.remove("visible");document.body.style.overflow="";jhReleaseSplash();}
+document.getElementById("jh-preview-mode")?.addEventListener("click",()=>{sessionStorage.setItem("joyhub-preview-mode","1");hideGate();const banner=document.createElement("div");banner.id="joyhub-preview-banner";banner.textContent="PREVIEW MODE — public browsing only";banner.style.cssText="position:fixed;top:0;left:0;right:0;z-index:9998;text-align:center;padding:7px;background:#5b3a83;color:#fff;font:700 11px system-ui;letter-spacing:.4px";if(!document.getElementById(banner.id))document.body.appendChild(banner);});
 document.getElementById("jh-auth-close").hidden=true;
 loginTab.addEventListener("click",()=>{mode="login";phoneToken=null;message("");refreshForm()});
 signupTab.addEventListener("click",()=>{mode="signup";method="email";phoneToken=null;message("");refreshForm()});
