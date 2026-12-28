@@ -103,11 +103,10 @@ async function uploadShort(file,title,caption,meta={},soundFile=null){
   let soundId=null;
   if(soundFile){if(soundFile.size>20000000)throw new Error("Sound file is larger than 20 MB.");const sf=await storage.createFile({bucketId:BUCKET,fileId:ID.unique(),file:soundFile,permissions:postPerms});soundId=sf.$id;}
   const cleanCaption=[caption||"",meta.hashtags||"",meta.mentions||"",meta.location?("📍 "+meta.location):""].filter(Boolean).join("\n");
-  const storedText=cleanCaption+"\n\n[JOYHUB_META]"+JSON.stringify({...meta,sound_file_id:soundId});
-  const row=await tables.createRow({databaseId:DB,tableId:"posts",rowId:ID.unique(),data:{user_id:u.$id,post_type:"video",text_content:storedText,media_file_id:f.$id,source:"joyhub",title:title||file.name,likes_count:0,comments_count:0,created_at:new Date().toISOString()},permissions:postPerms});
+  const row=await tables.createRow({databaseId:DB,tableId:"posts",rowId:ID.unique(),data:{user_id:u.$id,post_type:"video",text_content:cleanCaption,post_metadata:JSON.stringify({...meta,sound_file_id:soundId}),visibility:audience,allow_comments:!!meta.allow_comments,allow_downloads:!!meta.allow_downloads,allow_duet:!!meta.allow_duet,allow_stitch:!!meta.allow_stitch,sound_file_id:soundId,media_file_id:f.$id,source:"joyhub",title:title||file.name,likes_count:0,comments_count:0,created_at:new Date().toISOString()},permissions:postPerms});
   return row;
 }
-function jhShortPostDetails(raw){raw=String(raw||"");const marker="\n\n[JOYHUB_META]",i=raw.indexOf(marker);let meta={};if(i>=0){try{meta=JSON.parse(raw.slice(i+marker.length))}catch(e){}raw=raw.slice(0,i)}return {caption:raw,meta}}
+function jhShortPostDetails(raw,storedMeta){let meta={};try{meta=storedMeta?JSON.parse(storedMeta):{}}catch(e){}raw=String(raw||"");const marker="\n\n[JOYHUB_META]",i=raw.indexOf(marker);if(i>=0){try{meta={...meta,...JSON.parse(raw.slice(i+marker.length))}}catch(e){}raw=raw.slice(0,i)}return {caption:raw,meta}}
 async function renderShorts() {
   setPage("Short");
   pageFrame("JoyHub SHORT","Discover and publish short videos.",'<div class="jh-form"><button class="channel-submit" id="jh-short-upload-open">＋ Create a Short</button><p class="jh-note">Choose a video, preview it, add your caption and publishing details, then publish.</p></div><div id="jh-short-live-feed" class="jh-short-feed"><div class="jh-empty">Loading published Shorts…</div></div>');
@@ -115,7 +114,7 @@ async function renderShorts() {
   try{
     const r=await tables.listRows({databaseId:DB,tableId:"posts",queries:['equal("source", ["joyhub"])','orderDesc("created_at")','limit(40)']});
     const rows=r.rows||[];
-    view.querySelector("#jh-short-live-feed").innerHTML=rows.length?rows.map(x=>{const d=jhShortPostDetails(x.text_content);return '<article class="jh-short-card">'+(x.media_file_id?'<video controls playsinline preload="metadata" src="'+esc(fileUrl(x.media_file_id))+'"></video>':'')+'<b>'+esc(x.title||"JoyHub Short")+'</b><p>'+esc(d.caption)+'</p>'+(d.meta.sound_file_id?'<audio controls preload="none" src="'+esc(fileUrl(d.meta.sound_file_id))+'"></audio>':'')+'</article>'}).join(''):'<div class="jh-empty">No creator-published Shorts yet. Be the first to upload.</div>';
+    view.querySelector("#jh-short-live-feed").innerHTML=rows.length?rows.map(x=>{const d=jhShortPostDetails(x.text_content,x.post_metadata);return '<article class="jh-short-card">'+(x.media_file_id?'<video controls playsinline preload="metadata" src="'+esc(fileUrl(x.media_file_id))+'"></video>':'')+'<b>'+esc(x.title||"JoyHub Short")+'</b><p>'+esc(d.caption)+'</p>'+(d.meta.sound_file_id?'<audio controls preload="none" src="'+esc(fileUrl(d.meta.sound_file_id))+'"></audio>':'')+'</article>'}).join(''):'<div class="jh-empty">No creator-published Shorts yet. Be the first to upload.</div>';
   }catch(e){view.querySelector("#jh-short-live-feed").innerHTML='<div class="jh-empty">Could not load Shorts: '+esc(e.message)+'</div>';}
 }
 function openUploadChooser(){
