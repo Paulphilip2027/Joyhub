@@ -1520,7 +1520,24 @@ const shortUpload=document.createElement('input');shortUpload.type='file';shortU
 function openShortUploader(){shortUpload.click()}
 document.querySelector('#top-create')?.addEventListener('click',openShortUploader);
 shortUpload.addEventListener('change',()=>{const file=shortUpload.files?.[0];if(!file)return;if(file.size>50000000){alert('Short videos must be 50 MB or smaller.');shortUpload.value='';return;}document.body.classList.add('short-mode');showPage('Short');const feed=document.querySelector('#short-feed');if(feed){const url=URL.createObjectURL(file),card=document.createElement('article');card.className='short-post';card.innerHTML='<video controls playsinline autoplay muted></video><div class="short-post-caption"><strong>Your Short · local preview</strong><p>'+shortEsc(file.name)+' — publishing requires account and storage connection.</p></div>';card.querySelector('video').src=url;feed.prepend(card);shortToast('Local preview only. Publishing is not connected yet.');}shortUpload.value='';});
-function openJoyInbox(){let chats=[];try{chats=JSON.parse(localStorage.getItem('joyhub-inbox')||'[]')}catch(e){}const panel=document.createElement('section');panel.className='joy-inbox';panel.innerHTML='<div class="joy-inbox-header"><button class="round" id="inbox-back">←</button><div><h2>Inbox</h2><small>Private conversations</small></div><button class="round" id="new-chat">＋</button></div><div class="joy-inbox-list">'+(chats.length?chats.map((c,i)=>'<button class="joy-chat-row" data-chat="'+i+'"><span class="joy-chat-avatar">'+shortEsc((c.name||'U').charAt(0).toUpperCase())+'</span><span><b>'+shortEsc(c.name)+'</b><small>'+shortEsc((c.messages||[]).slice(-1)[0]?.body||'Start a conversation')+'</small></span></button>').join(''):'<div class="account-video-empty">Your messages will appear here. Start a new chat with someone on JOYHUb.</div>')+'</div><div class="joy-inbox-foot">Messaging preview · stored only on this device until account messaging is connected.</div>';document.body.appendChild(panel);panel.querySelector('#inbox-back').onclick=()=>panel.remove();panel.querySelector('#new-chat').onclick=()=>{const name=prompt('Enter the JOYHUb username to chat with:');if(!name||!name.trim())return;chats.push({name:name.trim().replace(/^@/,''),messages:[]});localStorage.setItem('joyhub-inbox',JSON.stringify(chats));panel.remove();openJoyInbox();};panel.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.chat),c=chats[i];panel.innerHTML='<div class="joy-inbox-header"><button class="round" id="chat-back">←</button><div><h2>@'+shortEsc(c.name)+'</h2><small>Conversation</small></div></div><div class="joy-chat-messages">'+(c.messages||[]).map(m=>'<div class="joy-message">'+shortEsc(m.body)+'</div>').join('')+'</div><form class="joy-chat-compose" id="chat-form"><input id="chat-text" placeholder="Write a message…"><button>Send</button></form><div class="joy-inbox-foot">Local preview only · not yet delivered to another account.</div>';panel.querySelector('#chat-back').onclick=()=>{panel.remove();openJoyInbox()};panel.querySelector('#chat-form').onsubmit=e=>{e.preventDefault();const body=panel.querySelector('#chat-text').value.trim();if(!body)return;c.messages=c.messages||[];c.messages.push({body,at:Date.now()});localStorage.setItem('joyhub-inbox',JSON.stringify(chats));panel.remove();openJoyInbox();};});}
+function openJoyInbox(){
+ let chats=[];try{chats=JSON.parse(localStorage.getItem('joyhub-inbox')||'[]')}catch(e){}
+ const svg=(name)=>({phone:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.7a15 15 0 0 0 5.8 5.8L16 13l5 2v4c0 1.1-.9 2-2 2C10 21 3 14 3 5c0-1.1.9-2 2-2Z"/></svg>',video:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>',back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',send:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>'}[name]||'');
+ const panel=document.createElement('section');panel.className='joy-inbox';
+ const renderList=()=>{
+  panel.innerHTML='<div class="joy-inbox-header"><button class="joy-inbox-icon" id="inbox-back" aria-label="Close chat">×</button><div><h2>Chats</h2><small>Messages and calls</small></div><button class="joy-inbox-icon" id="new-chat" aria-label="New chat">'+svg('plus')+'</button></div><div class="joy-chat-actions"><button data-chat-tab="all" class="active">All</button><button data-chat-tab="unread">Unread</button><button data-chat-tab="groups">Groups</button><button data-chat-tab="calls">Calls</button></div><div class="joy-call-shortcuts"><button data-call="voice">'+svg('phone')+'<span>Voice call</span></button><button data-call="video">'+svg('video')+'<span>Video call</span></button></div><div class="joy-inbox-list">'+(chats.length?chats.map((c,i)=>'<button class="joy-chat-row" data-chat="'+i+'"><span class="joy-chat-avatar">'+shortEsc((c.name||'U').charAt(0).toUpperCase())+'</span><span class="joy-chat-row-copy"><b>'+shortEsc(c.name)+'</b><small>'+shortEsc((c.messages||[]).slice(-1)[0]?.body||'Start a conversation')+'</small></span><small class="joy-chat-state">'+((c.messages||[]).length?'✓ Sent':'New chat')+'</small></button>').join(''):'<div class="joy-chat-empty"><div class="joy-chat-empty-icon">'+svg('send')+'</div><h3>Your chats start here</h3><p>Find a JOYHUb member to start a private conversation. Your messages will appear here.</p><button id="empty-new-chat">Start a chat</button></div>')+'</div><div class="joy-inbox-foot">Chat preview is currently saved on this device. Account-to-account delivery, live read receipts and calling are not connected yet.</div>';
+  panel.querySelector('#inbox-back').onclick=()=>panel.remove();
+  panel.querySelector('#new-chat')?.addEventListener('click',newChat);
+  panel.querySelector('#empty-new-chat')?.addEventListener('click',newChat);
+  panel.querySelectorAll('[data-call]').forEach(x=>x.onclick=()=>callNotice(x.dataset.call));
+  panel.querySelectorAll('[data-chat]').forEach(x=>x.onclick=()=>openThread(Number(x.dataset.chat)));
+  panel.querySelectorAll('[data-chat-tab]').forEach(x=>x.onclick=()=>{panel.querySelectorAll('[data-chat-tab]').forEach(y=>y.classList.toggle('active',y===x));if(x.dataset.chatTab==='calls')callNotice('voice');});
+ };
+ const callNotice=type=>{const kind=type==='video'?'Video calling':'Voice calling';const n=document.createElement('div');n.className='joy-call-notice';n.innerHTML='<div class="joy-call-notice-card"><h3>'+kind+'</h3><p>Call controls are displayed, but live calls are not connected to JOYHUb accounts yet.</p><button id="call-notice-close">Close</button></div>';panel.appendChild(n);n.querySelector('button').onclick=()=>n.remove();};
+ const newChat=()=>{const name=prompt('Enter the exact JOYHUb username:');if(!name||!name.trim())return;chats.push({name:name.trim().replace(/^@/,''),messages:[]});localStorage.setItem('joyhub-inbox',JSON.stringify(chats));renderList();};
+ const openThread=i=>{const c=chats[i];if(!c)return;panel.innerHTML='<div class="joy-inbox-header"><button class="joy-inbox-icon" id="chat-back" aria-label="Back to chats">'+svg('back')+'</button><div><h2>@'+shortEsc(c.name)+'</h2><small>Private conversation</small></div><button class="joy-inbox-icon" data-call="voice" aria-label="Voice call">'+svg('phone')+'</button><button class="joy-inbox-icon" data-call="video" aria-label="Video call">'+svg('video')+'</button></div><div class="joy-chat-messages">'+(c.messages||[]).map(m=>'<div class="joy-message">'+shortEsc(m.body)+'<small>✓ Sent</small></div>').join('')+'</div><form class="joy-chat-compose" id="chat-form"><input id="chat-text" autocomplete="off" placeholder="Write a message…" aria-label="Write a message"><button aria-label="Send message">'+svg('send')+'</button></form><div class="joy-inbox-foot">Local preview only. Sent messages are not delivered to another JOYHUb account.</div>';panel.querySelector('#chat-back').onclick=renderList;panel.querySelectorAll('[data-call]').forEach(x=>x.onclick=()=>callNotice(x.dataset.call));panel.querySelector('#chat-form').onsubmit=e=>{e.preventDefault();const body=panel.querySelector('#chat-text').value.trim();if(!body)return;c.messages=c.messages||[];c.messages.push({body,at:Date.now(),status:'sent'});localStorage.setItem('joyhub-inbox',JSON.stringify(chats));openThread(i);};};
+ document.body.appendChild(panel);renderList();
+}
 document.querySelector('#top-inbox')?.addEventListener('click',openJoyInbox);
 document.querySelector('#theme').addEventListener('click',()=>{document.body.classList.toggle('dark');document.querySelector('#theme').textContent=document.body.classList.contains('dark')?'☀':'☾'});
 document.querySelector('#search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('.content-card').forEach(c=>c.classList.toggle('hidden',!c.innerText.toLowerCase().includes(q)))});
@@ -2214,7 +2231,7 @@ try{
    let data={};try{data=await response.json()}catch{}
    if(!response.ok)throw new Error(data.error||'The assistant is temporarily unavailable.');
    if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('No answer was returned. Please try again.');
-   const wait=Math.max(0,2200-(Date.now()-thinkingStarted));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));const reply=data.reply.trim();history.push({role:'assistant',content:reply});addMessage('assistant',reply);status.textContent='';
+   const wait=Math.max(0,2200-(Date.now()-thinkingStarted));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));const reply=data.reply.trim().replace(/\\*+/g,'');history.push({role:'assistant',content:reply});addMessage('assistant',reply);status.textContent='';
   }catch(error){const bubble=addMessage('error',error.message||'Connection failed. Please try again.');const retry=document.createElement('button');retry.type='button';retry.className='jh-ai-retry';retry.textContent='↻ Retry';retry.setAttribute('aria-label','Retry sending your message');retry.addEventListener('click',()=>{bubble.remove();if(history[history.length-1]?.role==='user')history.pop();send(question)});bubble.appendChild(retry);status.textContent='';}
   finally{sendBtn.disabled=false;mic.disabled=false;input.focus()}
  };
@@ -2577,6 +2594,34 @@ body.jh-media-actually-playing .joyhub-3d{display:none!important}
  setInterval(sync,500);
  sync();
 })();
+</script>
+
+
+<style id="joyhub-chat-icons-and-ai-clean">
+.joy-inbox-icon,.joy-call-shortcuts button,.joy-chat-empty button{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);min-width:42px;min-height:42px}
+.joy-inbox-icon svg,.joy-call-shortcuts svg,.joy-chat-empty-icon svg,.joy-chat-compose svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.joy-chat-actions{display:flex;gap:8px;padding:12px 14px;overflow:auto}
+.joy-chat-actions button{border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:8px 14px;border-radius:20px;white-space:nowrap}
+.joy-chat-actions button.active{background:var(--purple-soft);color:var(--ink);border-color:var(--purple)}
+.joy-call-shortcuts{display:flex;gap:10px;padding:0 14px 12px}
+.joy-call-shortcuts button{flex:1;padding:10px;font-size:12px;font-weight:700}
+.joy-chat-row-copy{flex:1;min-width:0}
+.joy-chat-state{color:var(--muted);font-size:10px}
+.joy-chat-empty{min-height:48vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
+.joy-chat-empty-icon{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--purple-soft);color:var(--purple)}
+.joy-chat-empty-icon svg{width:30px;height:30px}
+.joy-chat-empty h3{margin:6px 0 0;font-size:19px}
+.joy-chat-empty p{max-width:290px;color:var(--muted);font-size:12px;line-height:1.55}
+.joy-chat-empty button{background:var(--purple);color:white;padding:0 18px;border:0}
+.joy-message small{display:block;text-align:right;font-size:9px;opacity:.7;margin-top:4px}
+.joy-call-notice{position:absolute;inset:0;background:#0009;display:grid;place-items:center;padding:24px}
+.joy-call-notice-card{background:var(--surface);color:var(--ink);border-radius:18px;padding:22px;max-width:320px;width:100%;text-align:center}
+.joy-call-notice-card p{font-size:12px;line-height:1.5;color:var(--muted)}
+.joy-call-notice-card button{border:0;border-radius:12px;padding:10px 20px;background:var(--purple);color:white}
+#top-inbox svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<script id="joyhub-inbox-icon-polish">
+(()=>{const b=document.getElementById('top-inbox');if(b){b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 7l8 6 8-6"/></svg>';b.setAttribute('aria-label','Open chats');b.title='Chats';}})();
 </script>
 
 </body></html>
