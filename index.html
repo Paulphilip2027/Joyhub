@@ -898,7 +898,7 @@ function shortStore(key, fallback){try{return JSON.parse(localStorage.getItem('j
 function shortSave(key,value){try{localStorage.setItem('joyhub-short-'+key,JSON.stringify(value))}catch(e){}}
 function shortToast(message){let el=document.querySelector('.short-toast');if(!el){el=document.createElement('div');el.className='short-toast';document.body.appendChild(el)}el.textContent=message;el.hidden=false;clearTimeout(shortToastTimer);shortToastTimer=setTimeout(()=>el.remove(),2400)}
 function shortEsc(s){return String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
-function shortCard(x){
+function shortCard(x,index=0){
  const id=shortEsc(x.id),title=shortEsc(x.title),channel=shortEsc(x.channel),desc=shortEsc(x.description||'');
  const liked=shortStore('likes',[]).includes(x.id),followed=shortStore('follows',[]).includes(x.channel);
  const saved=shortStore('saved',[]).some(v=>v.id===x.id);
@@ -2447,8 +2447,8 @@ async function renderChannelsDirectory(){
 .short-sound-switch i{position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .18s ease}
 .short-sound-toggle.is-on .short-sound-switch{background:#20c968}
 .short-sound-toggle.is-on .short-sound-switch i{transform:translateX(15px)}
-.short-fast-forward-zone{position:absolute;z-index:5;right:0;top:0;width:29%;height:72%;background:transparent;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.short-fast-indicator{position:absolute;z-index:8;right:18%;top:42%;transform:translate(50%,-50%);padding:9px 13px;border-radius:24px;background:#0009;color:#fff;font-weight:850;font-size:16px;opacity:0;pointer-events:none;transition:opacity .12s}
+.short-fast-forward-zone{position:absolute;z-index:5;right:0;top:0;width:26%;height:72%;background:transparent;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.short-post-actions{z-index:6}.short-fast-indicator{position:absolute;z-index:8;right:18%;top:42%;transform:translate(50%,-50%);padding:9px 13px;border-radius:24px;background:#0009;color:#fff;font-weight:850;font-size:16px;opacity:0;pointer-events:none;transition:opacity .12s}
 .short-post.short-fast-active .short-fast-indicator{opacity:1}
 .short-post.short-fast-active .short-fast-forward-zone{background:linear-gradient(90deg,transparent,#ffffff0a)}
 </style>
