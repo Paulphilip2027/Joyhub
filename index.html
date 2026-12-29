@@ -2197,13 +2197,13 @@ try{
  const send=async text=>{
   const question=String(text||'').trim();if(!question||sendBtn.disabled)return;
   if(question.length>2000){status.textContent='Please keep each question under 2,000 characters.';return}
-  history.push({role:'user',content:question});addMessage('user',question);input.value='';sendBtn.disabled=true;mic.disabled=true;status.textContent='Thinking…';
+  history.push({role:'user',content:question});addMessage('user',question);input.value='';sendBtn.disabled=true;mic.disabled=true;status.innerHTML='<span class="jh-ai-thinking">Thinking<span class="jh-ai-thinking-dots"><i></i><i></i><i></i></span></span>';const thinkingStarted=Date.now();
   try{
    const response=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json','X-JOYHUb-Client':clientId},body:JSON.stringify({messages:history.slice(-10)})});
    let data={};try{data=await response.json()}catch{}
    if(!response.ok)throw new Error(data.error||'The assistant is temporarily unavailable.');
    if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('No answer was returned. Please try again.');
-   const reply=data.reply.trim();history.push({role:'assistant',content:reply});addMessage('assistant',reply);status.textContent='';
+   const wait=Math.max(0,2200-(Date.now()-thinkingStarted));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));const reply=data.reply.trim();history.push({role:'assistant',content:reply});addMessage('assistant',reply);status.textContent='';
   }catch(error){const bubble=addMessage('error',error.message||'Connection failed. Please try again.');const retry=document.createElement('button');retry.type='button';retry.className='jh-ai-retry';retry.textContent='↻ Retry';retry.setAttribute('aria-label','Retry sending your message');retry.addEventListener('click',()=>{bubble.remove();if(history[history.length-1]?.role==='user')history.pop();send(question)});bubble.appendChild(retry);status.textContent='';}
   finally{sendBtn.disabled=false;mic.disabled=false;input.focus()}
  };
@@ -2452,6 +2452,54 @@ async function renderChannelsDirectory(){
  document.addEventListener('play',sync,true);document.addEventListener('pause',sync,true);document.addEventListener('ended',sync,true);
  document.addEventListener('visibilitychange',sync);new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
  setInterval(sync,1200);sync();
+})();
+</script>
+
+<style id="joyhub-home-card-clean-actions">
+/* Clean cinematic poster cards: no descriptive text below artwork. */
+#youtube-regular .youtube-card .card-info,#home-regular .archive-card .card-info{padding:9px 11px 10px!important;display:flex!important;flex-direction:column!important;gap:7px!important}
+#youtube-regular .youtube-card .card-info .meta,#home-regular .archive-card .card-info .meta,
+#youtube-regular .youtube-card .card-info p,#home-regular .archive-card .card-info p,
+#youtube-regular .youtube-card .card-bottom,#home-regular .archive-card .card-bottom{display:none!important}
+.jh-home-engagement{display:flex;align-items:center;gap:0;justify-content:space-between;width:100%;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+.jh-home-engagement button,.jh-home-engagement span{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:4px 7px;border:0;background:transparent;color:inherit;font-size:11px;font-weight:650}
+.jh-home-engagement button{cursor:pointer}
+.jh-home-engagement svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.jh-home-engagement button:active{color:var(--purple)}
+.jh-home-engagement .jh-card-share{margin-left:auto}
+.jh-ai-thinking{display:inline-flex;align-items:center;gap:7px}
+.jh-ai-thinking-dots{display:inline-flex;gap:4px;align-items:center}
+.jh-ai-thinking-dots i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:jhThinkingPulse 1s infinite ease-in-out}
+.jh-ai-thinking-dots i:nth-child(2){animation-delay:.15s}.jh-ai-thinking-dots i:nth-child(3){animation-delay:.3s}
+@keyframes jhThinkingPulse{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.jh-ai-thinking-line{display:flex;align-items:center;gap:8px;padding:9px 12px;color:var(--muted);font-size:12px}
+.jh-ai-thinking-line .jh-ai-thinking-dots i{width:6px;height:6px}
+</style>
+<script id="joyhub-home-card-actions">
+(()=>{
+ const icons={
+ like:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8a3 3 0 0 1 2 3v4h4.5a2.5 2.5 0 0 1 2.45 3.01l-1.5 8A2.5 2.5 0 0 1 17 22H7"/></svg>',
+ dislike:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8a3 3 0 0 0 2-3v-4h4.5a2.5 2.5 0 0 0 2.45-3.01l-1.5-8A2.5 2.5 0 0 0 17 2H7"/></svg>',
+ comments:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>',
+ views:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+ share:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4"/></svg>'
+ };
+ const markup=()=>'<div class="jh-home-engagement">'+
+ '<button type="button" data-home-action="like" aria-label="Like">'+icons.like+'</button>'+
+ '<button type="button" data-home-action="dislike" aria-label="Dislike">'+icons.dislike+'</button>'+
+ '<button type="button" data-home-action="comments" aria-label="Comments">'+icons.comments+'</button>'+
+ '<span aria-label="Views">'+icons.views+'<small>Views</small></span>'+
+ '<button type="button" class="jh-card-share" data-home-action="share" aria-label="Share">'+icons.share+'</button></div>';
+ const enhance=root=>root.querySelectorAll('.youtube-card .card-info,.archive-card .card-info').forEach(info=>{if(!info.querySelector('.jh-home-engagement'))info.insertAdjacentHTML('beforeend',markup())});
+ const action=e=>{const b=e.target.closest('[data-home-action]');if(!b)return;const card=b.closest('.content-card'),kind=b.dataset.homeAction;
+  if(kind==='share'){const title=card?.querySelector('h3')?.textContent||'JOYHUb';const url=card?.querySelector('[data-youtube-id]')?.dataset.youtubeId?'https://www.youtube.com/watch?v='+card.querySelector('[data-youtube-id]').dataset.youtubeId:location.href;if(navigator.share)navigator.share({title,text:'Watch on JOYHUb',url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>{b.setAttribute('aria-label','Link copied')}).catch(()=>{});return}
+  const play=card?.querySelector('[data-youtube-id],.archive-poster');if(kind==='comments'){play?.click();setTimeout(()=>document.querySelector('#jh-comment-input')?.focus(),400);return}
+  if(kind==='like'||kind==='dislike'){play?.click();return}
+ };
+ document.addEventListener('click',action);
+ const obs=new MutationObserver(()=>{enhance(document);});
+ const start=()=>{enhance(document);const y=document.getElementById('youtube-regular'),h=document.getElementById('home-regular');if(y)obs.observe(y,{childList:true,subtree:true});if(h)obs.observe(h,{childList:true,subtree:true});};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
 </body></html>
