@@ -7,6 +7,7 @@ export async function onRequestGet({ request, env }) {
   const page = Math.max(1, Math.min(100, Number(incoming.searchParams.get("page") || 1)));
   const cursor = (incoming.searchParams.get("cursor") || "").slice(0, 500);
   const jobs = [];
+  let nextCursor = "";
   if (env.GNEWS_API_KEY) {
     const u = new URL("https://gnews.io/api/v4/search");
     u.search = new URLSearchParams({ q, lang: "en", max: "10", page: String(page), sortby: "publishedAt", apikey: env.GNEWS_API_KEY }).toString();
@@ -38,7 +39,6 @@ export async function onRequestGet({ request, env }) {
     }));
   }
   const settled = await Promise.allSettled(jobs);
-  let nextCursor = "";
   let articles = settled.filter(x=>x.status==="fulfilled").flatMap(x=>x.value);
   const seen = new Set();
   articles = articles.filter(a=>{
