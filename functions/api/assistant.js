@@ -39,14 +39,16 @@ export async function onRequest({ request, env }) {
     };
     let response, data = {};
     // Keep a compatible fallback in case the primary model is temporarily unavailable.
-    for (const model of ["gemini-2.5-flash", "gemini-2.0-flash"]) {
+    for (const model of ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"]) {
       response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify(requestBody)
       });
       try { data = await response.json(); } catch { data = {}; }
-      if (response.ok || ![400, 404].includes(response.status)) break;
+      if (response.ok) break;
+      // Try the next compatible model for unavailable-model, rate-limit, and transient service errors.
+      if (![400, 404, 429, 500, 502, 503].includes(response.status)) break;
     }
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) return json({ error: "JOYHUb AI could not authenticate with its configured service. Please try again later." }, 502);
