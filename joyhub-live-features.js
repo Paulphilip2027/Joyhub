@@ -120,15 +120,27 @@ async function uploadShort(file,title,caption,meta={},soundFile=null){
   }
 }
 function jhShortPostDetails(raw,storedMeta){let meta={};try{meta=storedMeta?JSON.parse(storedMeta):{}}catch(e){}raw=String(raw||"");const marker="\n\n[JOYHUB_META]",i=raw.indexOf(marker);if(i>=0){try{meta={...meta,...JSON.parse(raw.slice(i+marker.length))}}catch(e){}raw=raw.slice(0,i)}return {caption:raw,meta}}
+let jhShortOffset=0,jhShortLoading=false,jhShortHasMore=true,jhShortObserver=null;
 async function renderShorts() {
   setPage("Short");
-  pageFrame("JOYHUb SHORT","Discover and publish short videos.",'<div class="jh-form"><button class="channel-submit" id="jh-short-upload-open">＋ Create a Short</button><p class="jh-note">Choose a video, preview it, add your caption and publishing details, then publish.</p></div><div id="jh-short-live-feed" class="jh-short-feed"><div class="jh-empty">Loading published Shorts…</div></div>');
+  pageFrame("JOYHUb SHORT","Discover and publish short videos.",'<div class="jh-form"><button class="channel-submit" id="jh-short-upload-open">＋ Create a Short</button></div><div id="jh-short-live-feed" class="jh-short-feed"></div><div id="jh-short-loader" class="jh-endless-loader" aria-hidden="true"></div>');
   view.querySelector("#jh-short-upload-open").onclick=openShortUpload;
-  try{
-    const r=await tables.listRows({databaseId:DB,tableId:"posts",queries:[Query.equal("source","joyhub"),Query.orderDesc("created_at"),Query.limit(40)]});
-    const rows=r.rows||[];
-    view.querySelector("#jh-short-live-feed").innerHTML=rows.length?rows.map(x=>{const d=jhShortPostDetails(x.text_content,x.post_metadata);return '<article class="jh-short-card">'+(x.media_file_id?'<video controls playsinline preload="metadata" src="'+esc(fileUrl(x.media_file_id))+'"></video>':'')+'<b>'+esc(x.title||"JOYHUb Short")+'</b><p>'+esc(d.caption)+'</p>'+(d.meta.sound_file_id?'<audio controls preload="none" src="'+esc(fileUrl(d.meta.sound_file_id))+'"></audio>':'')+(x.allow_downloads&&x.media_file_id?'<a class="jh-short-download" href="'+esc(fileUrl(x.media_file_id))+'" download="'+esc((x.title||"JOYHUb-Short").replace(/[^a-z0-9._-]/gi,"_"))+'">Download video</a>':'')+'</article>'}).join(''):'<div class="jh-empty">No creator-published Shorts yet. Be the first to upload.</div>';
-  }catch(e){view.querySelector("#jh-short-live-feed").innerHTML='<div class="jh-empty">Could not load Shorts: '+esc(e.message)+'</div>';}
+  jhShortOffset=0;jhShortHasMore=true;
+  if(jhShortObserver)jhShortObserver.disconnect();
+  const feed=view.querySelector("#jh-short-live-feed"),loader=view.querySelector("#jh-short-loader");
+  const load=async()=>{
+    if(jhShortLoading||!jhShortHasMore||!feed.isConnected)return;
+    jhShortLoading=true;loader.style.display="flex";
+    try{
+      const r=await tables.listRows({databaseId:DB,tableId:"posts",queries:[Query.equal("source","joyhub"),Query.orderDesc("created_at"),Query.limit(40),Query.offset(jhShortOffset)]});
+      const rows=r.rows||[];jhShortOffset+=rows.length;jhShortHasMore=rows.length===40;
+      if(rows.length)feed.insertAdjacentHTML("beforeend",rows.map(x=>{const d=jhShortPostDetails(x.text_content,x.post_metadata);return '<article class="jh-short-card">'+(x.media_file_id?'<video controls playsinline preload="metadata" src="'+esc(fileUrl(x.media_file_id))+'"></video>':'')+'<b>'+esc(x.title||"JOYHUb Short")+'</b><p>'+esc(d.caption)+'</p>'+(d.meta.sound_file_id?'<audio controls preload="none" src="'+esc(fileUrl(d.meta.sound_file_id))+'"></audio>':'')+(x.allow_downloads&&x.media_file_id?'<a class="jh-short-download" href="'+esc(fileUrl(x.media_file_id))+'" download="'+esc((x.title||"JOYHUb-Short").replace(/[^a-z0-9._-]/gi,"_"))+'">Download video</a>':'')+'</article>'}).join(""));
+      loader.style.display=jhShortHasMore?"flex":"none";
+    }catch(e){loader.style.display="none";}
+    finally{jhShortLoading=false;}
+  };
+  jhShortObserver=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))load();},{rootMargin:"900px 0px"});
+  jhShortObserver.observe(loader);await load();
 }
 function openUploadChooser(){
   const chooser=document.createElement("div");chooser.className="jh-modal jh-upload-chooser";
