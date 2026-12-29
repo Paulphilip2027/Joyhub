@@ -2231,7 +2231,7 @@ try{
    let data={};try{data=await response.json()}catch{}
    if(!response.ok)throw new Error(data.error||'The assistant is temporarily unavailable.');
    if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('No answer was returned. Please try again.');
-   const wait=Math.max(0,2200-(Date.now()-thinkingStarted));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));const reply=data.reply.trim().replace(/\\*+/g,'');history.push({role:'assistant',content:reply});addMessage('assistant',reply);status.textContent='';
+   const wait=Math.max(0,2200-(Date.now()-thinkingStarted));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));const reply=data.reply.trim().replace(/\*+/g,'');history.push({role:'assistant',content:reply});addMessage('assistant',reply);status.textContent='';
   }catch(error){const bubble=addMessage('error',error.message||'Connection failed. Please try again.');const retry=document.createElement('button');retry.type='button';retry.className='jh-ai-retry';retry.textContent='↻ Retry';retry.setAttribute('aria-label','Retry sending your message');retry.addEventListener('click',()=>{bubble.remove();if(history[history.length-1]?.role==='user')history.pop();send(question)});bubble.appendChild(retry);status.textContent='';}
   finally{sendBtn.disabled=false;mic.disabled=false;input.focus()}
  };
