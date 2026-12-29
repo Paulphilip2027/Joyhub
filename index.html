@@ -2166,8 +2166,11 @@ try{
  const speak=text=>{
   if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance){status.textContent='Read aloud is not supported by this browser.';return}
   window.speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(text);
-  utterance.lang=navigator.language||'en-US';utterance.rate=1;utterance.pitch=1;
+  const synth=window.speechSynthesis;
+  const utterance=new SpeechSynthesisUtterance(String(text||'').trim());
+  const lang=(navigator.language||'en-US').toLowerCase();utterance.lang=lang;utterance.rate=0.98;utterance.pitch=1;
+  const chooseVoice=()=>{const voices=synth.getVoices()||[];const matching=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang.split('-')[0]));const selected=matching.find(v=>/natural|neural|google|microsoft|premium/i.test(v.name))||matching.find(v=>/english/i.test(v.lang))||matching[0];if(selected)utterance.voice=selected;};
+  chooseVoice();if(!utterance.voice)synth.onvoiceschanged=()=>{chooseVoice();synth.onvoiceschanged=null;};
   utterance.onstart=()=>status.textContent='Reading answer aloud…';
   utterance.onend=()=>status.textContent='';
   utterance.onerror=()=>status.textContent='Audio playback could not start.';
@@ -2262,11 +2265,11 @@ try{
  menu.querySelector('[data-jh-ai-help]')?.remove();
  const launcher=document.createElement('button');
  launcher.type='button';launcher.className='jh-ai-floating';
- launcher.innerHTML='<img src="/assets/joyhub-logo-transparent.png" alt=""><span>AI Assistant</span>';
+ launcher.innerHTML='<img src="/assets/joyhub-logo-transparent.png" alt=""><span>AI Assistance</span>';
  launcher.setAttribute('aria-label','Open JOYHUb AI Assistant');
  document.body.appendChild(launcher);
  launcher.addEventListener('click',()=>{host.classList.add('open');host.setAttribute('aria-hidden','false');setTimeout(()=>document.getElementById('jh-ai-input')?.focus(),80)});
- const menuAI=document.createElement('button');menuAI.type='button';menuAI.className='jh-menu-link jh-ai-launcher';menuAI.innerHTML='<span class="jh-menu-ico"><img src="/assets/joyhub-logo-transparent.png" alt=""></span><span class="jh-ai-label">AI Assistant</span><span class="jh-menu-arrow">›</span>';menuAI.addEventListener('click',()=>{document.getElementById('joyhub-menu-backdrop')?.classList.remove('open');document.body.style.overflow='';host.classList.add('open');host.setAttribute('aria-hidden','false');setTimeout(()=>document.getElementById('jh-ai-input')?.focus(),80)});menu.querySelector('.jh-menu-list')?.appendChild(menuAI);
+ const menuAI=document.createElement('button');menuAI.type='button';menuAI.className='jh-menu-link jh-ai-launcher';menuAI.innerHTML='<span class="jh-menu-ico"><img src="/assets/joyhub-logo-transparent.png" alt=""></span><span class="jh-ai-label">AI Assistance</span><span class="jh-menu-arrow">›</span>';menuAI.addEventListener('click',()=>{document.getElementById('joyhub-menu-backdrop')?.classList.remove('open');document.body.style.overflow='';host.classList.add('open');host.setAttribute('aria-hidden','false');setTimeout(()=>document.getElementById('jh-ai-input')?.focus(),80)});menu.querySelector('.jh-menu-list')?.appendChild(menuAI);
   const close=document.getElementById('jh-ai-close');
  close?.addEventListener('click',()=>{host.classList.remove('open');host.setAttribute('aria-hidden','true')});
 })();
@@ -2435,11 +2438,13 @@ async function renderChannelsDirectory(){
 
 
 <style id="joyhub-ai-media-and-logo-fixes">
-/* Use the approved logo artwork without a square tile behind it. */
 .logo,.jh-ai-floating,.jh-ai-launcher .jh-menu-ico,.jh-ai-head .jh-ai-logo,.jh-auth-logo img,.joyhub-brand-logo{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;object-fit:contain!important}
-.jh-ai-floating{background:transparent!important;padding:0!important;box-shadow:none!important}
-.jh-ai-floating img,.jh-ai-launcher .jh-menu-ico img,.jh-ai-head .jh-ai-logo,.jh-auth-logo img{background:transparent!important;object-fit:contain!important;mix-blend-mode:normal!important}
-.jh-ai-floating span{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:5px 8px}
+.jh-ai-floating{position:fixed!important;right:12px!important;top:calc(67px + env(safe-area-inset-top))!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;width:76px!important;min-height:76px!important;padding:2px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important}
+.jh-ai-floating img{display:block!important;width:52px!important;height:52px!important;object-fit:contain!important;background:transparent!important;mix-blend-mode:normal!important}
+.jh-ai-floating span{display:block!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:11px!important;font-weight:800!important;text-align:center!important;white-space:nowrap!important}
+.jh-ai-launcher .jh-menu-ico{width:56px!important;height:56px!important;padding:0!important;background:transparent!important}
+.jh-ai-launcher .jh-menu-ico img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;background:transparent!important}
+.jh-ai-head .jh-ai-logo{width:44px!important;height:44px!important;background:transparent!important}
 .jh-ai-floating.jh-ai-hidden{display:none!important}
 .jh-loading-spinner{display:inline-block;width:22px;height:22px;border:2px solid #ffffff35;border-top-color:var(--purple);border-radius:50%;animation:jhSpin .75s linear infinite}
 @keyframes jhSpin{to{transform:rotate(360deg)}}
@@ -2447,11 +2452,11 @@ async function renderChannelsDirectory(){
 </style>
 <script id="joyhub-ai-activity-visibility">
 (()=>{const button=document.querySelector('.jh-ai-floating');if(!button)return;
- const mediaBusy=()=>{const player=document.querySelector('.player-overlay.open,.music-player-screen,.short-feed-card video:playing');const playing=[...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended&&m.readyState>1);const speech=!!(window.speechSynthesis&&window.speechSynthesis.speaking);return !!player||playing||speech;};
+ const mediaBusy=()=>{const player=document.querySelector('.player-overlay.open,.music-player-screen,.short-feed-card video:playing');const playing=[...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended&&m.readyState>1);return !!player||playing;};
  const sync=()=>button.classList.toggle('jh-ai-hidden',mediaBusy());
  document.addEventListener('play',sync,true);document.addEventListener('pause',sync,true);document.addEventListener('ended',sync,true);
  document.addEventListener('visibilitychange',sync);new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
- setInterval(sync,1200);sync();
+ setInterval(sync,700);sync();
 })();
 </script>
 
