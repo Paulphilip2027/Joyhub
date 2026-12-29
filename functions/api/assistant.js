@@ -20,8 +20,8 @@ export async function onRequest({ request, env }) {
           signal: AbortSignal.timeout(18000)
         });
         const result = await probe.json().catch(() => ({}));
-        return json({ configured: true, probe: probe.ok ? "success" : "provider_error", status: probe.status, detail: result.error?.message || (probe.ok ? "Gemini returned a response." : "Provider request failed.") }, probe.ok ? 200 : 502);
-      } catch (error) { return json({ configured: true, probe: "connection_error", detail: String(error?.name || "Request failed") }, 502); }
+        return json({ configured: true, probe: probe.ok ? "success" : "provider_error", status: probe.status, detail: result.error?.message || (probe.ok ? "Gemini returned a response." : "Provider request failed.") }, 200);
+      } catch (error) { return json({ configured: true, probe: "connection_error", detail: String(error?.name || "Request failed") }, 200); }
     }
     return json({ service: "JOYHUb AI", configured: Boolean(apiKey) });
   }
