@@ -317,7 +317,7 @@ body.short-mode .bottom .nav{color:#d0d0d0}body.short-mode .bottom .nav.active{c
  background:linear-gradient(135deg,#c12c61 0%,#8b287b 48%,#522b91 100%)!important;
 }
 #joyhub-launch-splash>img{
- mix-blend-mode:screen!important;
+ mix-blend-mode:normal!important
  filter:none!important;
  width:min(58vw,290px)!important;
  max-height:38vh!important;
@@ -355,7 +355,7 @@ body.short-mode .bottom .nav{color:#d0d0d0}body.short-mode .bottom .nav.active{c
  height:auto!important;
  max-height:120px!important;
  object-fit:contain!important;
- mix-blend-mode:screen!important;
+ mix-blend-mode:normal!important
  filter:none!important;
 }
 .jh-auth-sub{color:#f0dff4!important;text-align:center!important}
@@ -414,7 +414,7 @@ body.short-mode .bottom .nav{color:#d0d0d0}body.short-mode .bottom .nav.active{c
  transform:translate(-50%,-50%)!important;transform-origin:center center!important;
  animation:jhLogoCenterReveal .65s ease-out both!important;
  pointer-events:none!important;user-select:none!important;-webkit-user-drag:none!important;
- mix-blend-mode:screen!important;filter:none!important;
+ mix-blend-mode:normal!importantfilter:none!important;
 }
 @keyframes jhLogoCenterReveal{from{opacity:0;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 #joyhub-launch-splash .jh-launch-inner{position:absolute!important;left:50%!important;top:calc(50% + min(25vh,165px))!important;transform:translateX(-50%)!important;align-items:center!important}
@@ -2560,7 +2560,7 @@ async function renderChannelsDirectory(){
 #joyhub-launch-splash>img,
 .jh-auth-logo img{
   background:transparent!important;
-  mix-blend-mode:screen!important;
+  mix-blend-mode:normal!important
   object-fit:contain!important;
   border:0!important;
   border-radius:0!important;
@@ -2581,7 +2581,7 @@ async function renderChannelsDirectory(){
   background-image:url('/assets/joyhub-logo-mark.svg')!important;background-size:contain!important;
   background-repeat:no-repeat!important;background-position:center!important;
   -webkit-background-clip:border-box!important;background-clip:border-box!important;
-  text-shadow:none!important;filter:none!important;mix-blend-mode:screen!important;
+  text-shadow:none!important;filter:none!important;mix-blend-mode:normal!important
 }
 body.jh-media-playing .joyhub-brand-logo,
 body.jh-media-playing .jh-ai-floating,
@@ -2657,7 +2657,7 @@ body.jh-media-playing .jh-ai-floating,body.jh-media-playing .jh-ai-launcher{disp
 </style>
 
 <style id="joyhub-transparent-logo-final-override">
-/* Keep only the red/purple JOYHUb mark visible, even if a cached logo asset has a black canvas. */
+/* Use the original JOYHUb artwork with real transparency; no blend trick or background tile. */
 .jh-ai-floating img,
 .jh-ai-launcher .jh-menu-ico img,
 .jh-ai-head .jh-ai-logo,
@@ -2668,7 +2668,7 @@ body.jh-media-playing .jh-ai-floating,body.jh-media-playing .jh-ai-launcher{disp
 .jh-auth-logo img,
 .joyhub-3d{
   background:transparent!important;
-  mix-blend-mode:screen!important;
+  mix-blend-mode:normal!important
   isolation:auto!important;
   border:0!important;
   border-radius:0!important;
