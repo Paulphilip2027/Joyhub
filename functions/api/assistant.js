@@ -9,7 +9,22 @@ Never ask for passwords, one-time codes, API keys, or other secrets.`;
 const json = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function onRequest({ request, env }) {
-  if (request.method === "GET") return json({ service: "JOYHUb AI", configured: Boolean(env.GEMINI_API_KEY || env["Gemini API Key"]) });
+  if (request.method === "GET") {
+    const apiKey = env.GEMINI_API_KEY || env["Gemini API Key"];
+    if (new URL(request.url).searchParams.get("probe") === "jh-ai-check-2026") {
+      if (!apiKey) return json({ configured: false, probe: "missing_key" }, 503);
+      try {
+        const probe = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply with OK." }] }], generationConfig: { maxOutputTokens: 8 } }),
+          signal: AbortSignal.timeout(18000)
+        });
+        const result = await probe.json().catch(() => ({}));
+        return json({ configured: true, probe: probe.ok ? "success" : "provider_error", status: probe.status, detail: result.error?.message || (probe.ok ? "Gemini returned a response." : "Provider request failed.") }, probe.ok ? 200 : 502);
+      } catch (error) { return json({ configured: true, probe: "connection_error", detail: String(error?.name || "Request failed") }, 502); }
+    }
+    return json({ service: "JOYHUb AI", configured: Boolean(apiKey) });
+  }
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
   const origin = request.headers.get("Origin");
   if (origin && origin !== new URL(request.url).origin) return json({ error: "This assistant is available through JOYHUb only." }, 403);
