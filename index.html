@@ -2515,4 +2515,66 @@ async function renderChannelsDirectory(){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
+
+<style id="joyhub-logo-clean-final">
+/* The current logo artwork contains an opaque black canvas. Screen blending removes that canvas visually while preserving the red/purple mark. */
+.joyhub-brand-logo,
+.jh-ai-floating img,
+.jh-ai-launcher .jh-menu-ico img,
+.jh-ai-head .jh-ai-logo,
+.jh-menu-head img,
+#joyhub-launch-splash>img,
+.jh-auth-logo img{
+  background:transparent!important;
+  mix-blend-mode:screen!important;
+  object-fit:contain!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+.joyhub-brand-logo{width:68px!important;height:68px!important;max-width:68px!important;max-height:68px!important;flex-basis:68px!important}
+.brand{gap:8px!important}
+.jh-ai-floating{width:94px!important;min-height:94px!important}
+.jh-ai-floating img{width:72px!important;height:72px!important}
+.jh-ai-launcher .jh-menu-ico{width:72px!important;height:72px!important}
+.jh-ai-head .jh-ai-logo{width:64px!important;height:64px!important}
+.jh-menu-head img{width:68px!important;height:68px!important}
+#joyhub-launch-splash>img{width:min(72vw,380px)!important;max-height:54vh!important}
+.joyhub-3d{
+  display:block!important;width:clamp(190px,56vw,430px)!important;height:clamp(190px,56vw,430px)!important;
+  font-size:0!important;letter-spacing:0!important;color:transparent!important;
+  background-image:url('/assets/joyhub-logo-transparent.png')!important;background-size:contain!important;
+  background-repeat:no-repeat!important;background-position:center!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;
+  text-shadow:none!important;filter:none!important;mix-blend-mode:screen!important;
+}
+body.jh-media-playing .joyhub-brand-logo,
+body.jh-media-playing .jh-ai-floating,
+body.jh-media-playing .jh-ai-head .jh-ai-logo,
+body.jh-media-playing .jh-menu-head img{display:none!important}
+@media(max-width:480px){
+ .joyhub-brand-logo{width:62px!important;height:62px!important;max-width:62px!important;max-height:62px!important;flex-basis:62px!important}
+ .jh-ai-floating{width:86px!important;min-height:86px!important}
+ .jh-ai-floating img{width:66px!important;height:66px!important}
+}
+</style>
+<script id="joyhub-logo-media-visibility">
+(()=> {
+ const busy=()=>{
+  const activePlayer=!!document.querySelector('.player-overlay.open,.music-player-screen');
+  const activeMedia=[...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended&&m.readyState>1);
+  return activePlayer||activeMedia;
+ };
+ const sync=()=>document.body.classList.toggle('jh-media-playing',busy());
+ document.addEventListener('play',sync,true);
+ document.addEventListener('playing',sync,true);
+ document.addEventListener('pause',sync,true);
+ document.addEventListener('ended',sync,true);
+ new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
+ setInterval(sync,500);
+ sync();
+})();
+</script>
+
 </body></html>
