@@ -2287,4 +2287,79 @@ async function renderChannelsDirectory(){
 }
 </script>
 
+
+<style id="jh-directory-and-feed-upgrade">
+.jh-menu-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+.jh-menu-box{min-height:88px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,var(--surface),var(--purple-soft));color:var(--ink);display:flex;align-items:center;gap:11px;padding:12px;text-align:left;font-weight:800}
+.jh-menu-box .jh-menu-box-icon{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#c12c61,#7836a8);color:#fff;font-size:19px}
+.jh-menu-box small{display:block;color:var(--muted);font-size:10px;font-weight:500;margin-top:3px}
+.jh-directory-tabs,.jh-feed-channel-tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 0 13px;scrollbar-width:none}
+.jh-directory-tabs button,.jh-feed-channel-tabs button{white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:22px;padding:9px 14px;font-size:12px;font-weight:800}
+.jh-directory-tabs button.active,.jh-feed-channel-tabs button.active{background:linear-gradient(110deg,#c12c61,#7836a8);color:#fff;border-color:transparent}
+.jh-feed-channel-tabs{margin:8px 0 4px}
+.jh-feed-more{display:block;width:100%;padding:13px;margin:14px 0;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);font-weight:800}
+.jh-feed-more[disabled]{opacity:.6}
+.jh-news-card,.jh-book-card{content-visibility:auto;contain-intrinsic-size:360px}
+</style>
+<script id="jh-navigation-and-infinite-feed-upgrade">
+(()=>{
+ const menu=document.getElementById('joyhub-menu-panel');
+ if(menu){
+  const firstNav=menu.querySelector('.jh-menu-list');
+  if(firstNav&&!menu.querySelector('[data-jh-open-directory]')){
+   const box=document.createElement('section');box.className='jh-menu-boxes';box.setAttribute('aria-label','Explore Joy Hub');
+   box.innerHTML='<button class="jh-menu-box" data-jh-open-directory="1"><span class="jh-menu-box-icon">▣</span><span>Channels<small>Movies · Music · Books · News</small></span></button><button class="jh-menu-box" data-jh-extra="channel"><span class="jh-menu-box-icon">＋</span><span>Create channel<small>Start your creator space</small></span></button><button class="jh-menu-box" data-jh-extra="group"><span class="jh-menu-box-icon">♧</span><span>Groups<small>Community spaces</small></span></button><button class="jh-menu-box" data-jh-switch-account="1"><span class="jh-menu-box-icon">⇄</span><span>Switch account<small>Manage signed-in accounts</small></span></button>';
+   firstNav.insertAdjacentElement('afterend',box);
+   box.querySelector('[data-jh-open-directory]').addEventListener('click',()=>{menu.closest('.jh-menu-backdrop')?.classList.remove('open');document.body.style.overflow='';renderChannelsDirectory();});
+   box.querySelector('[data-jh-extra="channel"]').addEventListener('click',()=>{menu.closest('.jh-menu-backdrop')?.classList.remove('open');document.body.style.overflow='';renderChannelSetup();});
+   box.querySelector('[data-jh-extra="group"]').addEventListener('click',()=>{menu.closest('.jh-menu-backdrop')?.classList.remove('open');document.body.style.overflow='';shortToast?.('Groups are being prepared.');});
+   box.querySelector('[data-jh-switch-account]').addEventListener('click',()=>{menu.closest('.jh-menu-backdrop')?.classList.remove('open');document.body.style.overflow='';if(typeof renderInfo==='function')renderInfo('Account');shortToast?.('Use your account settings to sign out before signing in with another account.');});
+  }
+  const create=menu.querySelector('[data-jh-extra="channel"]');if(create)create.setAttribute('aria-label','Quickly create a channel');
+ }
+ const oldDirectory=window.renderChannelsDirectory;
+ window.renderChannelsDirectory=async function(){
+  document.body.classList.remove('short-mode');
+  main.innerHTML='<section class="jh-channels-page"><header class="jh-channels-head"><div><h1>Channels</h1><p>Find creators and follow or subscribe to their channels.</p></div><button type="button" class="jh-channels-create" id="jh-directory-create">＋ Create channel</button></header><nav class="jh-directory-tabs" aria-label="Channel categories"><button class="active" data-channel-filter="all">All</button><button data-channel-filter="Movie">Movies</button><button data-channel-filter="Music">Music</button><button data-channel-filter="E-books">Books</button><button data-channel-filter="News">News</button></nav><div id="jh-channels-status" class="empty-note">Loading channels…</div><div id="jh-channels-grid" class="jh-channels-grid"></div></section>';
+  main.querySelector('#jh-directory-create').onclick=()=>renderChannelSetup();
+  const status=main.querySelector('#jh-channels-status'),grid=main.querySelector('#jh-channels-grid');let rows=[];
+  try{rows=await window.joyhubNewsBackend.publicChannels();}catch(e){status.textContent='Channels could not be loaded right now.';return;}
+  let filter='all';
+  const paint=()=>{const list=filter==='all'?rows:rows.filter(r=>String(r.category||'').toLowerCase()===filter.toLowerCase());status.textContent=list.length?list.length+' channels':'No channels in this category yet.';
+   grid.innerHTML=list.map((r,i)=>'<button type="button" class="jh-channel-public-card" data-channel-card="'+i+'"><span class="jh-channel-public-icon">'+(r.category==='Music'?'♫':r.category==='E-books'?'▤':r.category==='News'?'◉':'▣')+'</span><span class="jh-channel-public-copy"><b>'+shortEsc(r.channel_name||'Joy Hub channel')+'</b><small>'+shortEsc(r.category||'Creator')+' · @'+shortEsc(r.handle||'')+'</small><span>'+shortEsc(r.description||'Discover this creator channel.')+'</span></span><span class="jh-menu-arrow">›</span></button>').join('')||'<div class="empty-note">Creators will appear here as channels are published.</div>';
+   grid.querySelectorAll('[data-channel-card]').forEach(b=>b.onclick=()=>{const row=list[Number(b.dataset.channelCard)],mine=JSON.parse(localStorage.getItem('joyhub-auth-user')||'null');if(mine&&row.owner_user_id===mine.id){localStorage.setItem('joyhub-channel',JSON.stringify({type:row.category,name:row.channel_name,handle:row.handle,description:row.description||'',id:row.$id,backend:true}));renderChannelDashboard();}else{main.innerHTML='<section class="jh-channels-page"><button class="round" id="jh-channel-back">←</button><div class="jh-channel-public-card" style="margin-top:18px"><span class="jh-channel-public-icon">▣</span><span class="jh-channel-public-copy"><b>'+shortEsc(row.channel_name)+'</b><small>'+shortEsc(row.category)+' · @'+shortEsc(row.handle)+'</small><span>'+shortEsc(row.description||'Joy Hub creator channel')+'</span></span></div><p class="empty-note">Follow or subscribe to this creator channel. Paid subscriptions will be enabled when creator payments are connected.</p></section>';main.querySelector('#jh-channel-back').onclick=window.renderChannelsDirectory;}});};
+  main.querySelectorAll('[data-channel-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.channelFilter;main.querySelectorAll('[data-channel-filter]').forEach(x=>x.classList.toggle('active',x===b));paint();});
+  paint();
+ };
+ // News: add a Channel filter and fetch additional pages as the reader reaches the bottom.
+ const originalNews=window.renderNewsPage;
+ if(typeof originalNews==='function')window.renderNewsPage=async function(query='',category='top',country=''){
+  await originalNews(query,category,country);
+  const list=main.querySelector('#joy-news-list');if(!list||list.dataset.endless==='1')return;
+  list.dataset.endless='1';
+  const nav=document.createElement('nav');nav.className='jh-feed-channel-tabs';nav.innerHTML='<button class="active" data-news-channel="all">All news</button><button data-news-channel="Movie">Movies</button><button data-news-channel="Music">Music</button><button data-news-channel="Books">Books</button><button data-news-channel="News">News channels</button>';
+  const cats=main.querySelector('.jh-news-categories');if(cats)cats.insertAdjacentElement('afterend',nav);
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));const wanted=b.dataset.newsChannel;list.querySelectorAll('.jh-news-card').forEach(card=>{card.hidden=wanted!=='all'&&!(card.textContent||'').toLowerCase().includes(wanted.toLowerCase());});});
+  let page=1,loading=false,seen=new Set(Array.from(list.querySelectorAll('.jh-news-card h3')).map(h=>h.textContent));
+  const more=document.createElement('button');more.className='jh-feed-more';more.textContent='Scroll for more news';list.insertAdjacentElement('afterend',more);
+  const load=async()=>{if(loading||more.dataset.done==='1')return;loading=true;more.disabled=true;more.textContent='Loading more news…';try{const p=new URLSearchParams({q:query||({top:'world OR breaking news',world:'world news international',politics:'politics government election',business:'business economy markets',technology:'technology artificial intelligence',science:'science research discovery',health:'health medicine public health',entertainment:'entertainment film music',sports:'sports football',education:'education universities'}[category]||'world news'),category:category==='top'?'':category,country,page:String(++page)});const r=await fetch('/api/news?'+p);if(!r.ok)throw new Error('More stories unavailable');const d=await r.json(),items=d.articles||[];const fresh=items.filter(a=>a.title&&!seen.has(a.title));fresh.forEach(a=>seen.add(a.title));list.insertAdjacentHTML('beforeend',fresh.map(a=>'<article class="jh-news-card"><div class="jh-news-card-body"><div class="jh-news-meta">'+shortEsc(a.source?.name||'Publisher')+' · '+shortEsc(a.publishedAt||'')+'</div><h3>'+shortEsc(a.title)+'</h3><p>'+shortEsc(a.description||'Open the publisher report for the full story.')+'</p><div class="jh-news-card-bottom"><span>JOY HUB NEWS</span><a target="_blank" rel="noopener" href="'+shortEsc(a.url)+'">Read report ↗</a></div></div></article>').join(''));if(!d.hasMore||!fresh.length&&page>8){more.dataset.done='1';more.textContent='You’re all caught up for now.';}else{more.disabled=false;more.textContent='Scroll for more news';}}catch(e){more.disabled=false;more.textContent='Tap to retry loading news';}finally{loading=false;}};
+  more.onclick=load;const scroll=()=>{if(more.dataset.done!=='1'&&more.getBoundingClientRect().top<window.innerHeight+700)load();};window.addEventListener('scroll',scroll,{passive:true});scroll();
+ };
+ // Books: preserve the source's first page, then append subsequent Gutendex and Archive.org pages.
+ const originalBooks=window.renderBooksPage;
+ if(typeof originalBooks==='function')window.renderBooksPage=async function(query='',source='all'){
+  await originalBooks(query,source);
+  const grid=main.querySelector('#joy-books-grid');if(!grid||grid.dataset.endless==='1')return;grid.dataset.endless='1';
+  let gutPage=1,archivePage=1,loading=false;const seen=new Set(joyBooks.map(b=>b.source+':'+b.id));
+  const more=document.createElement('button');more.className='jh-feed-more';more.textContent='Scroll for more books';grid.insertAdjacentElement('afterend',more);
+  const load=async()=>{if(loading||more.dataset.done==='1')return;loading=true;more.disabled=true;more.textContent='Loading more books…';try{const jobs=[];
+   if(source!=='archive'){gutPage++;jobs.push(fetch('https://gutendex.com/books/?'+(query?'search='+encodeURIComponent(query)+'&':'')+'page='+gutPage).then(r=>r.ok?r.json():Promise.reject()).then(d=>(d.results||[]).map(b=>({source:'gutenberg',id:b.id,title:b.title,author:(b.authors||[]).map(x=>x.name).join(', '),cover:b.formats?.['image/jpeg']||'',year:'',languages:(b.languages||[]).join(', '),downloads:b.download_count||0,formats:b.formats||{},raw:b}))));}
+   if(source!=='gutenberg'){archivePage++;const q='mediatype:texts AND (collection:opensource OR collection:inlibrary OR collection:internetarchivebooks)'+(query?' AND (title:('+query.replace(/[^\\w\\s-]/g,' ').trim()+') OR creator:('+query.replace(/[^\\w\\s-]/g,' ').trim()+'))':'');const u=new URLSearchParams({q,fl:'identifier,title,creator,year,description,language,downloads',rows:'100',page:String(archivePage),output:'json','sort[]':'downloads desc'});jobs.push(fetch('https://archive.org/advancedsearch.php?'+u).then(r=>r.ok?r.json():Promise.reject()).then(d=>(d.response?.docs||[]).map(b=>({source:'archive',id:b.identifier,title:b.title||'Untitled book',author:Array.isArray(b.creator)?b.creator.join(', '):(b.creator||'Author not listed'),cover:'https://archive.org/services/img/'+encodeURIComponent(b.identifier),year:b.year||'',description:Array.isArray(b.description)?b.description[0]:(b.description||''),languages:Array.isArray(b.language)?b.language.join(', '):(b.language||''),downloads:b.downloads||0,raw:b}))));}
+   const batches=await Promise.allSettled(jobs),added=batches.filter(x=>x.status==='fulfilled').flatMap(x=>x.value).filter(b=>{const k=b.source+':'+b.id;if(!b.id||seen.has(k))return false;seen.add(k);return true;});joyBooks.push(...added);grid.insertAdjacentHTML('beforeend',added.map(b=>{const i=joyBooks.indexOf(b);return '<article class="jh-book-card"><button class="jh-book-cover" data-book-open="'+i+'" aria-label="Open '+shortEsc(b.title)+'">'+(b.cover?'<img loading="lazy" src="'+shortEsc(b.cover)+'" alt="Cover of '+shortEsc(b.title)+'" onerror="this.style.display=\'none\'">':'<span>▤</span>')+'<i>OPEN BOOK</i></button><div class="jh-book-card-info"><span class="jh-book-source">JOY HUB '+(b.source==='archive'?'COLLECTION':'CLASSICS')+'</span><h3>'+shortEsc(b.title)+'</h3><p>'+shortEsc(b.author||'Author not listed')+'</p><small>'+shortEsc(b.year||b.languages||'Classic reading')+'</small></div></article>';}).join(''));grid.querySelectorAll('[data-book-open]').forEach(btn=>btn.onclick=()=>openJoyBook(Number(btn.dataset.bookOpen)));if(!added.length||added.length<5){more.dataset.done='1';more.textContent='You’re all caught up in this collection.';}else{more.disabled=false;more.textContent='Scroll for more books';}
+  }catch(e){more.disabled=false;more.textContent='Tap to retry loading books';}finally{loading=false;}};
+  more.onclick=load;const scroll=()=>{if(more.dataset.done!=='1'&&more.getBoundingClientRect().top<window.innerHeight+700)load();};window.addEventListener('scroll',scroll,{passive:true});scroll();
+ };
+})();
+</script>
+
 </body></html>
