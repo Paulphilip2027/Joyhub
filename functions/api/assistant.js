@@ -32,22 +32,26 @@ export async function onRequest({ request, env }) {
   if (!apiKey) return json({ error: "Joy Hub AI is not configured on this deployment yet." }, 503);
 
   try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-        contents: messages.slice(-10),
-        generationConfig: { temperature: 0.55, maxOutputTokens: 900 }
-      })
-    });
-    let data = {};
-    try { data = await response.json(); } catch {}
+    const requestBody = {
+      systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+      contents: messages.slice(-10),
+      generationConfig: { temperature: 0.55, maxOutputTokens: 900 }
+    };
+    let response, data = {};
+    // Keep a compatible fallback in case the primary model is temporarily unavailable.
+    for (const model of ["gemini-2.5-flash", "gemini-2.0-flash"]) {
+      response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify(requestBody)
+      });
+      try { data = await response.json(); } catch { data = {}; }
+      if (response.ok || ![400, 404].includes(response.status)) break;
+    }
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) return json({ error: "Joy Hub AI could not authenticate with its configured service. Please try again later." }, 502);
-      if (response.status === 429) return json({ error: "Joy Hub AI is receiving too many requests right now. Please try again shortly." }, 429);
-      if (response.status === 404) return json({ error: "Joy Hub AI is temporarily unavailable. Please try again shortly." }, 502);
-      return json({ error: "Joy Hub AI is temporarily unavailable. Please try again shortly." }, 503);
+      if (response.status === 429) return json({ error: "Joy Hub AI is busy right now. Please wait a moment and try again." }, 429);
+      return json({ error: "Joy Hub AI could not complete that reply. Please try again shortly." }, 503);
     }
     const reply = (data.candidates || []).flatMap(c => c.content?.parts || []).map(p => typeof p.text === "string" ? p.text : "").join("").trim();
     if (!reply) return json({ error: "Joy Hub AI did not return a text answer. Please try again." }, 502);
