@@ -476,6 +476,7 @@ main#main{overflow-x:clip!important}
 }
 </style>
 <style id="jh-quiet-endless-feed">.jh-feed-loader{height:38px;display:flex;align-items:center;justify-content:center;margin:10px auto;color:var(--muted)}.jh-loader-spinner{width:19px;height:19px;border:2px solid #a875f544;border-top-color:var(--purple);border-radius:50%;animation:jhspin .75s linear infinite}.jh-feed-retry button{border:1px solid var(--line);border-radius:50%;width:34px;height:34px;background:var(--surface);color:var(--purple);font-size:20px}@keyframes jhspin{to{transform:rotate(360deg)}}#archive-status{font-size:0;padding:0;background:transparent;min-height:0}</style>
+<style id="jh-global-endless-loader">.jh-feed-more{height:34px!important;min-height:34px!important;width:100%;font-size:0!important;color:transparent!important;background:transparent!important;border:0!important;padding:8px!important;margin:8px 0!important;display:flex!important;align-items:center;justify-content:center}.jh-feed-more:after{content:"";width:18px;height:18px;border:2px solid #a875f544;border-top-color:var(--purple,#a875f5);border-radius:50%;animation:jhspin .75s linear infinite}.jh-feed-more[data-done="1"]{display:none!important}.jh-news-status,.music-empty{font-size:0!important;background:transparent!important;padding:0!important;min-height:0!important}.jh-endless-loader{height:34px;display:flex;align-items:center;justify-content:center}.jh-endless-loader:after{content:"";width:18px;height:18px;border:2px solid #a875f544;border-top-color:var(--purple,#a875f5);border-radius:50%;animation:jhspin .75s linear infinite}@keyframes jhspin{to{transform:rotate(360deg)}}</style>
 </head>
 <body><div id="joyhub-launch-splash" aria-label="JOYHUb"><img src="/assets/joyhub-logo-transparent.png" alt="JOYHUb logo" onerror="this.hidden=true"><span class="jh-launch-dots" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="app">
 <header class="top"><div class="topline"><button class="round joyhub-menu-trigger" id="joyhub-menu-trigger" type="button" aria-label="Open main menu" aria-expanded="false" aria-controls="joyhub-menu-panel"><span aria-hidden="true">☰</span></button><div class="brand"><img class="joyhub-brand-logo" src="/assets/joyhub-logo-transparent.png" alt="JOYHUb logo" onerror="this.hidden=true">JOYHUb</div><div class="actions"><button class="round top-create" id="top-create" aria-label="Create or upload content" title="Create or upload content">＋</button><button class="round" id="top-notifications" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></button><button class="round" id="top-inbox" aria-label="Inbox">▤</button><button class="round" aria-label="Search" onclick="document.querySelector('#search').focus()">⌕</button><button class="round" id="theme" aria-label="Toggle theme">☾</button></div></div><div class="search"><span>⌕</span><input id="search" placeholder="Search movies, music, books and creators…"></div><div class="chips" id="home-movie-genres"><button class="chip active" data-home-genre="ALL">ALL</button><button class="chip" data-home-genre="NOLLYWOOD">NOLLYWOOD</button><button class="chip" data-home-genre="CHANNELS">CHANNELS</button><button class="chip" data-home-genre="BOLLYWOOD">BOLLYWOOD</button><button class="chip" data-home-genre="ACTION">ACTION</button><button class="chip" data-home-genre="COMEDY">COMEDY</button><button class="chip" data-home-genre="DRAMA">DRAMA</button><button class="chip" data-home-genre="THRILLER">THRILLER</button><button class="chip" data-home-genre="ROMANCE">ROMANCE</button><button class="chip" data-home-genre="HORROR">HORROR</button><button class="chip" data-home-genre="ADVENTURE">ADVENTURE</button><button class="chip" data-home-genre="FANTASY">FANTASY</button><button class="chip" data-home-genre="SCI-FI">SCI-FI</button><button class="chip" data-home-genre="CRIME">CRIME</button><button class="chip" data-home-genre="ANIMATION">ANIMATION</button><button class="chip" data-home-genre="FAMILY">FAMILY</button><button class="chip" data-home-genre="WAR">WAR</button><button class="chip" data-home-genre="WESTERN">WESTERN</button><button class="chip" data-home-genre="DOCUMENTARY">DOCUMENTARY</button><button class="chip" data-home-genre="SPORTS">SPORTS</button></div></header>
@@ -649,7 +650,7 @@ async function loadYouTubeMovies(genre='ALL'){
  youtubeLoadToken++;youtubeGenreActive=genre;youtubePageToken='';youtubeSeenIds=new Set();youtubeLoadedCount=0;youtubeMoreLoading=false;youtubeItemsCount=0;
  const feed=document.querySelector('#youtube-regular'),status=document.querySelector('#youtube-status'),wrap=document.querySelector('#youtube-more-wrap');
  if(feed)feed.innerHTML='';
- if(status){status.textContent='Finding full-length movies on YouTube…';status.classList.remove('hidden');}
+ if(status){status.innerHTML='<span class="jh-loader-spinner" aria-hidden="true"></span>';status.className='jh-feed-loader';status.classList.remove('hidden');}
  if(wrap)wrap.hidden=true;
  if(feed)feed.innerHTML='';
  const moreButton=document.querySelector('#youtube-load-more');
@@ -660,10 +661,10 @@ async function loadMoreYouTubeMovies(){
  if(youtubeMoreLoading||!youtubePageToken||youtubeLoadedCount>=3000)return;
  youtubeMoreLoading=true;
  const token=youtubeLoadToken,more=document.querySelector('#youtube-load-more'),status=document.querySelector('#youtube-status');
- if(more){more.disabled=true;more.textContent='Loading…';}
+ if(more){more.disabled=true;more.innerHTML='';}
  await fetchYouTubeMoviePage(token,youtubePageToken);
  youtubeMoreLoading=false;
- if(more){more.disabled=false;more.textContent='Load more YouTube movies';}
+ if(more){more.disabled=false;more.innerHTML='';}
 }
 async function fetchYouTubeMoviePage(token,pageToken){
  const status=document.querySelector('#youtube-status'),feed=document.querySelector('#youtube-regular'),wrap=document.querySelector('#youtube-more-wrap'),more=document.querySelector('#youtube-load-more');
@@ -681,7 +682,7 @@ async function fetchYouTubeMoviePage(token,pageToken){
   youtubePageToken=data.nextPageToken||'';
   const hasMore=!!youtubePageToken&&youtubeLoadedCount<3000;
   if(wrap)wrap.hidden=!hasMore;
-  if(status){status.textContent=items.length?('Loaded '+youtubeLoadedCount+' YouTube movie search results. '+(hasMore?'More results can be loaded.':'No further eligible results are available from this search.')):(youtubeLoadedCount?'No new eligible movies on this page.':'No YouTube movie search results were returned for this genre yet.');status.classList.remove('hidden');}
+  if(status){status.innerHTML=hasMore?'<span class="jh-loader-spinner" aria-hidden="true"></span>':'';status.classList.toggle('hidden',!hasMore);}
  }catch(e){if(token===youtubeLoadToken&&status){status.textContent='YouTube movie catalogue is temporarily unavailable. Please try again later.';status.classList.remove('hidden');}if(wrap)wrap.hidden=true;}
 }
 function setPlayerTools(type,id,title,downloadUrl){const tools=document.querySelector('#player-tools');const saveButton=tools.querySelector('[data-player-action="save"]');const downloadButton=document.querySelector('#player-tools [data-player-action="download"]');const youtubeButton=document.querySelector('.jh-video-actions [data-player-action="youtube"]');saveButton.disabled=false;saveButton.textContent='＋ Save to Library';if(downloadButton)downloadButton.classList.toggle('hidden',!downloadUrl);if(youtubeButton)youtubeButton.classList.toggle('hidden',type!=='youtube');tools.dataset.type=type;tools.dataset.id=id||'';tools.dataset.title=title||'';tools.dataset.download=downloadUrl||'';}
@@ -1042,19 +1043,20 @@ function musicRenderSections(){
  root.innerHTML='<section class="music-section"><div class="music-section-head"><h2>Discovery songs</h2><small>'+musicTracks.length+' playable songs</small></div><div class="music-track-list">'+musicTracks.map((t,i)=>musicRenderTrack(t,i)).join('')+'</div></section>';
  musicBind(root);if(audiusTab==='Songs')audiusRenderTab();
 }
-async function musicFetch(genre='ALL MUSIC'){
- musicGenre=genre;const token=++musicLoadId,root=document.querySelector('#music-results'),status=document.querySelector('#music-status');if(!root||!status)return;root.hidden=false;status.hidden=false;
- root.innerHTML='<div class="music-skeleton"></div><div class="music-skeleton"></div><div class="music-skeleton"></div>';status.textContent='Finding music and checking available playback files…';musicTracks=[];
+let musicPage=1,musicHasMore=false,musicMoreLoading=false,musicCurrentGenre='ALL MUSIC';
+async function musicFetch(genre='ALL MUSIC',append=false){
+ musicGenre=genre;musicCurrentGenre=genre;if(!append)musicPage=1;const token=++musicLoadId,root=document.querySelector('#music-results'),status=document.querySelector('#music-status');if(!root||!status)return;root.hidden=false;status.hidden=false;
+ if(!append){root.innerHTML='<div class="music-skeleton"></div><div class="music-skeleton"></div><div class="music-skeleton"></div>';musicTracks=[];}status.innerHTML='<span class="jh-loader-spinner" aria-hidden="true"></span>';musicHasMore=false;
  try{
   const term=musicGenreTerms[genre]||'music';
   const words=term.split(' OR ').map(x=>x.trim()).filter(Boolean);
   const q=genre==='ALL MUSIC'?'mediatype:audio':'mediatype:audio AND ('+words.map(w=>'(title:"'+w+'" OR subject:"'+w+'" OR description:"'+w+'")').join(' OR ')+')';
-  const p=new URLSearchParams({q,output:'json',rows:'100',page:'1','sort[]':'date desc'});
+  const p=new URLSearchParams({q,output:'json',rows:'100',page:String(musicPage),'sort[]':'date desc'});
   ['identifier','title','creator','date','year','licenseurl','subject','downloads','collection'].forEach(x=>p.append('fl[]',x));
   const r=await fetch('https://archive.org/advancedsearch.php?'+p.toString(),{headers:{Accept:'application/json'}});
   if(!r.ok)throw new Error('Music catalogue request failed ('+r.status+')');
   const data=await r.json();if(token!==musicLoadId)return;
-  const docs=data.response?.docs||[];
+  const docs=data.response?.docs||[];musicHasMore=(Number(data.response?.start||0)+docs.length)<Number(data.response?.numFound||0)&&docs.length===100;musicPage++;
   const candidates=docs.filter(x=>x.identifier).slice(0,60);
   const checked=[];
   for(let n=0;n<candidates.length;n+=8){
@@ -1080,9 +1082,9 @@ async function musicFetch(genre='ALL MUSIC'){
    checked.push(...batch.filter(Boolean));
   }
   if(token!==musicLoadId)return;
-  const seen=new Set();musicTracks=checked.filter(x=>!seen.has(x.id)&&seen.add(x.id));
+  const seen=new Set(musicTracks.map(x=>x.id));musicTracks=musicTracks.concat(checked.filter(x=>!seen.has(x.id)&&seen.add(x.id)));
   if(!musicTracks.length){root.innerHTML='<div class="music-empty">No matching licensed audio files were found in this batch. Try another music style or search for a song.</div>';status.textContent='No verified playable tracks found in this batch.';if(audiusTracks.length&&audiusTab==='Songs')audiusRenderTab();return;}
-  status.textContent=musicTracks.length+' more playable songs discovered.';
+  status.innerHTML=musicHasMore?'<span class="jh-loader-spinner" aria-hidden="true"></span>':'';
   musicRenderSections();
  }catch(e){if(token===musicLoadId){root.innerHTML='<div class="music-empty">Music could not be loaded. '+musicEsc(e.message)+'<br><br>Check your connection and try again.</div>';status.textContent='Music catalogue unavailable.'}}
 }
@@ -1363,7 +1365,7 @@ function renderMusicPage(){
  const search=document.querySelector('#music-search');let searchTimer;search.addEventListener('input',()=>{clearTimeout(searchTimer);const q=search.value.trim();if(q.length<2)return;searchTimer=setTimeout(()=>{audiusView={type:'library',id:null};audiusTab='Songs';audiusSearch(q);musicFetch(q);},450)});search.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(searchTimer);const q=search.value.trim();audiusView={type:'library',id:null};audiusTab='Songs';audiusSearch(q);musicFetch(q||'ALL MUSIC');}});
  document.querySelectorAll('[data-joy-library]').forEach(b=>b.addEventListener('click',()=>{joyMusicRenderLibrary(document.querySelector('#audius-results'),b.dataset.joyLibrary);document.querySelector('#audius-status').textContent='Your personal music collection';}));
  document.querySelectorAll('[data-audius-tab]').forEach(b=>b.addEventListener('click',()=>{audiusView={type:'library',id:null};audiusTab=b.dataset.audiusTab;audiusRenderTab()}));
- audiusTab='Songs';audiusSearch();musicFetch('ALL MUSIC');
+ audiusTab='Songs';audiusSearch();musicFetch('ALL MUSIC');const musicRoot=document.querySelector('#music-results');if(musicRoot&&!musicRoot.dataset.endless){musicRoot.dataset.endless='1';const sentinel=document.createElement('div');sentinel.className='jh-feed-more';sentinel.setAttribute('aria-hidden','true');musicRoot.insertAdjacentElement('afterend',sentinel);const observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting)&&musicHasMore&&!musicMoreLoading){musicMoreLoading=true;musicFetch(musicCurrentGenre,true).finally(()=>{musicMoreLoading=false;});}},{rootMargin:'850px 0px'});observer.observe(sentinel);}
 }
 let joyBooks=[],joyNews=[];
 function joyEsc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1382,7 +1384,7 @@ async function renderBooksPage(query='',source='all'){
  joyBooks=results.filter(x=>x.status==='fulfilled').flatMap(x=>x.value);
  const failed=results.filter(x=>x.status==='rejected').length;
  joyBooks.sort((a,b)=>(Number(b.downloads)||0)-(Number(a.downloads)||0));
- status.textContent=joyBooks.length+' books loaded'+(failed?' · one catalogue temporarily unavailable':'')+'.';
+ status.textContent='';
  main.querySelector('#jh-book-heading').textContent=source==='archive'?'Curated collection collection':source==='gutenberg'?'Classic reading classics':'Discover books';
  grid.innerHTML=joyBooks.map((b,i)=>'<article class="jh-book-card"><button class="jh-book-cover" data-book-open="'+i+'" aria-label="Open '+joyEsc(b.title)+'">'+(b.cover?'<img loading="lazy" src="'+joyEsc(b.cover)+'" alt="Cover of '+joyEsc(b.title)+'" onerror="this.style.display=\'none\'">':'<span>▤</span>')+'<i>OPEN BOOK</i></button><div class="jh-book-card-info"><span class="jh-book-source">'+(b.source==='archive'?'JOY HUB COLLECTION':'JOY HUB CLASSICS')+'</span><h3>'+joyEsc(b.title)+'</h3><p>'+joyEsc(b.author||'Author not listed')+'</p><small>'+joyEsc(b.year||b.languages||'Classic reading')+'</small></div></article>').join('')||'<div class="empty-note">No matching books were found. Try another title or switch collections.</div>';
  grid.querySelectorAll('[data-book-open]').forEach(btn=>btn.onclick=()=>openJoyBook(Number(btn.dataset.bookOpen)));
@@ -1438,13 +1440,13 @@ async function renderNewsPage(query='',category='top',country=''){
   if(!response.ok)throw new Error('News feed temporarily unavailable');
   const data=await response.json();let articles=data.articles||[];
   joyNews=articles;
-  status.textContent=articles.length?articles.length+' headlines · latest available':'No headlines matched this search.';
+  status.textContent='';
   list.innerHTML=articles.map((a,i)=>'<article class="jh-news-card '+(i===0?'lead':'')+'">'+(a.image?'<a class="jh-news-image" target="_blank" rel="noopener" href="'+joyEsc(a.url)+'"><img loading="lazy" src="'+joyEsc(a.image)+'" alt=""></a>':'<div class="jh-news-image jh-news-no-image">JOY HUB<br>WORLD DESK</div>')+'<div class="jh-news-card-body"><div class="jh-news-meta"><span>'+joyEsc(a.source?.name||'Publisher')+'</span><i>·</i><time>'+joyEsc(a.publishedAt||'Latest')+'</time></div><h3>'+joyEsc(a.title||'Untitled story')+'</h3><p>'+joyEsc(a.description||'Open the report for the full story.')+'</p><div class="jh-news-card-bottom"><span>JOY HUB NEWS</span><a target="_blank" rel="noopener" href="'+joyEsc(a.url)+'">Read report ↗</a></div></div></article>').join('')||'<div class="empty-note">No stories are available for this selection yet. Try another category or refresh.</div>';
  }catch(e){
   try{
    const gdelt='https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(query||categoryQuery[category]||'world OR Nigeria')+'&mode=ArtList&format=json&sort=DateDesc&maxrecords=50&timespan=24h';
    const res=await fetch(gdelt);if(!res.ok)throw e;const d=await res.json();joyNews=(d.articles||[]).map(a=>({title:a.title,url:a.url,description:a.domain||'',publishedAt:a.seendate,source:{name:a.domain}}));
-   status.textContent=joyNews.length+' headlines · latest available';
+   status.textContent='';
    list.innerHTML=joyNews.map((a,i)=>'<article class="jh-news-card '+(i===0?'lead':'')+'"><div class="jh-news-image jh-news-no-image">JOY HUB<br>WORLD DESK</div><div class="jh-news-card-body"><div class="jh-news-meta">'+joyEsc(a.source?.name||'Publisher')+' · '+joyEsc(a.publishedAt||'')+'</div><h3>'+joyEsc(a.title)+'</h3><p>'+joyEsc(a.description)+'</p><div class="jh-news-card-bottom"><span>JOY HUB NEWS</span><a target="_blank" rel="noopener" href="'+joyEsc(a.url)+'">Read report ↗</a></div></div></article>').join('');
   }catch(fallbackError){status.textContent='JOYHUb News is temporarily unavailable. Please refresh in a moment.';list.innerHTML='<div class="empty-note">We could not retrieve headlines right now. Please try again shortly.</div>'}
  }
@@ -2335,8 +2337,8 @@ async function renderChannelsDirectory(){
   const cats=main.querySelector('.jh-news-categories');if(cats)cats.insertAdjacentElement('afterend',nav);
   nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));const wanted=b.dataset.newsChannel;list.querySelectorAll('.jh-news-card').forEach(card=>{card.hidden=wanted!=='all'&&!(card.textContent||'').toLowerCase().includes(wanted.toLowerCase());});});
   let page=1,cursor='',loading=false,seen=new Set(Array.from(list.querySelectorAll('.jh-news-card h3')).map(h=>h.textContent));
-  const more=document.createElement('button');more.className='jh-feed-more';more.textContent='Scroll for more news';list.insertAdjacentElement('afterend',more);
-  const load=async()=>{if(loading||more.dataset.done==='1')return;loading=true;more.disabled=true;more.textContent='Loading more news…';try{const p=new URLSearchParams({q:query||({top:'world OR breaking news',world:'world news international',politics:'politics government election',business:'business economy markets',technology:'technology artificial intelligence',science:'science research discovery',health:'health medicine public health',entertainment:'entertainment film music',sports:'sports football',education:'education universities'}[category]||'world news'),category:category==='top'?'':category,country,page:String(++page)});if(cursor)p.set('cursor',cursor);const r=await fetch('/api/news?'+p);if(!r.ok)throw new Error('More stories unavailable');const d=await r.json(),items=d.articles||[];cursor=d.nextCursor||'';const fresh=items.filter(a=>a.title&&!seen.has(a.title));fresh.forEach(a=>seen.add(a.title));list.insertAdjacentHTML('beforeend',fresh.map(a=>'<article class="jh-news-card"><div class="jh-news-card-body"><div class="jh-news-meta">'+shortEsc(a.source?.name||'Publisher')+' · '+shortEsc(a.publishedAt||'')+'</div><h3>'+shortEsc(a.title)+'</h3><p>'+shortEsc(a.description||'Open the publisher report for the full story.')+'</p><div class="jh-news-card-bottom"><span>JOY HUB NEWS</span><a target="_blank" rel="noopener" href="'+shortEsc(a.url)+'">Read report ↗</a></div></div></article>').join(''));if(!d.hasMore||!fresh.length&&page>8){more.dataset.done='1';more.textContent='You’re all caught up for now.';}else{more.disabled=false;more.textContent='Scroll for more news';}}catch(e){more.disabled=false;more.textContent='Tap to retry loading news';}finally{loading=false;}};
+  const more=document.createElement('button');more.className='jh-feed-more';more.innerHTML='';list.insertAdjacentElement('afterend',more);
+  const load=async()=>{if(loading||more.dataset.done==='1')return;loading=true;more.disabled=true;more.innerHTML='';try{const p=new URLSearchParams({q:query||({top:'world OR breaking news',world:'world news international',politics:'politics government election',business:'business economy markets',technology:'technology artificial intelligence',science:'science research discovery',health:'health medicine public health',entertainment:'entertainment film music',sports:'sports football',education:'education universities'}[category]||'world news'),category:category==='top'?'':category,country,page:String(++page)});if(cursor)p.set('cursor',cursor);const r=await fetch('/api/news?'+p);if(!r.ok)throw new Error('More stories unavailable');const d=await r.json(),items=d.articles||[];cursor=d.nextCursor||'';const fresh=items.filter(a=>a.title&&!seen.has(a.title));fresh.forEach(a=>seen.add(a.title));list.insertAdjacentHTML('beforeend',fresh.map(a=>'<article class="jh-news-card"><div class="jh-news-card-body"><div class="jh-news-meta">'+shortEsc(a.source?.name||'Publisher')+' · '+shortEsc(a.publishedAt||'')+'</div><h3>'+shortEsc(a.title)+'</h3><p>'+shortEsc(a.description||'Open the publisher report for the full story.')+'</p><div class="jh-news-card-bottom"><span>JOY HUB NEWS</span><a target="_blank" rel="noopener" href="'+shortEsc(a.url)+'">Read report ↗</a></div></div></article>').join(''));if(!d.hasMore||!fresh.length&&page>8){more.dataset.done='1';more.dataset.done='1';}else{more.disabled=false;more.textContent='Scroll for more news';}}catch(e){more.disabled=false;more.innerHTML='↻';}finally{loading=false;}};
   more.onclick=load;const scroll=()=>{if(more.dataset.done!=='1'&&more.getBoundingClientRect().top<window.innerHeight+700)load();};window.addEventListener('scroll',scroll,{passive:true});scroll();
  };
  // Books: preserve the source's first page, then append subsequent Gutendex and Archive.org pages.
@@ -2345,12 +2347,12 @@ async function renderChannelsDirectory(){
   await originalBooks(query,source);
   const grid=main.querySelector('#joy-books-grid');if(!grid||grid.dataset.endless==='1')return;grid.dataset.endless='1';
   let gutPage=1,archivePage=1,loading=false;const seen=new Set(joyBooks.map(b=>b.source+':'+b.id));
-  const more=document.createElement('button');more.className='jh-feed-more';more.textContent='Scroll for more books';grid.insertAdjacentElement('afterend',more);
-  const load=async()=>{if(loading||more.dataset.done==='1')return;loading=true;more.disabled=true;more.textContent='Loading more books…';try{const jobs=[];
+  const more=document.createElement('button');more.className='jh-feed-more';more.innerHTML='';grid.insertAdjacentElement('afterend',more);
+  const load=async()=>{if(loading||more.dataset.done==='1')return;loading=true;more.disabled=true;more.innerHTML='';try{const jobs=[];
    if(source!=='archive'){gutPage++;jobs.push(fetch('https://gutendex.com/books/?'+(query?'search='+encodeURIComponent(query)+'&':'')+'page='+gutPage).then(r=>r.ok?r.json():Promise.reject()).then(d=>(d.results||[]).map(b=>({source:'gutenberg',id:b.id,title:b.title,author:(b.authors||[]).map(x=>x.name).join(', '),cover:b.formats?.['image/jpeg']||'',year:'',languages:(b.languages||[]).join(', '),downloads:b.download_count||0,formats:b.formats||{},raw:b}))));}
    if(source!=='gutenberg'){archivePage++;const q='mediatype:texts AND (collection:opensource OR collection:inlibrary OR collection:internetarchivebooks)'+(query?' AND (title:('+query.replace(/[^\\w\\s-]/g,' ').trim()+') OR creator:('+query.replace(/[^\\w\\s-]/g,' ').trim()+'))':'');const u=new URLSearchParams({q,fl:'identifier,title,creator,year,description,language,downloads',rows:'100',page:String(archivePage),output:'json','sort[]':'downloads desc'});jobs.push(fetch('https://archive.org/advancedsearch.php?'+u).then(r=>r.ok?r.json():Promise.reject()).then(d=>(d.response?.docs||[]).map(b=>({source:'archive',id:b.identifier,title:b.title||'Untitled book',author:Array.isArray(b.creator)?b.creator.join(', '):(b.creator||'Author not listed'),cover:'https://archive.org/services/img/'+encodeURIComponent(b.identifier),year:b.year||'',description:Array.isArray(b.description)?b.description[0]:(b.description||''),languages:Array.isArray(b.language)?b.language.join(', '):(b.language||''),downloads:b.downloads||0,raw:b}))));}
-   const batches=await Promise.allSettled(jobs),added=batches.filter(x=>x.status==='fulfilled').flatMap(x=>x.value).filter(b=>{const k=b.source+':'+b.id;if(!b.id||seen.has(k))return false;seen.add(k);return true;});joyBooks.push(...added);grid.insertAdjacentHTML('beforeend',added.map(b=>{const i=joyBooks.indexOf(b);return '<article class="jh-book-card"><button class="jh-book-cover" data-book-open="'+i+'" aria-label="Open '+shortEsc(b.title)+'">'+(b.cover?'<img loading="lazy" src="'+shortEsc(b.cover)+'" alt="Cover of '+shortEsc(b.title)+'" onerror="this.style.display=\'none\'">':'<span>▤</span>')+'<i>OPEN BOOK</i></button><div class="jh-book-card-info"><span class="jh-book-source">JOY HUB '+(b.source==='archive'?'COLLECTION':'CLASSICS')+'</span><h3>'+shortEsc(b.title)+'</h3><p>'+shortEsc(b.author||'Author not listed')+'</p><small>'+shortEsc(b.year||b.languages||'Classic reading')+'</small></div></article>';}).join(''));grid.querySelectorAll('[data-book-open]').forEach(btn=>btn.onclick=()=>openJoyBook(Number(btn.dataset.bookOpen)));if(!added.length||added.length<5){more.dataset.done='1';more.textContent='You’re all caught up in this collection.';}else{more.disabled=false;more.textContent='Scroll for more books';}
-  }catch(e){more.disabled=false;more.textContent='Tap to retry loading books';}finally{loading=false;}};
+   const batches=await Promise.allSettled(jobs),added=batches.filter(x=>x.status==='fulfilled').flatMap(x=>x.value).filter(b=>{const k=b.source+':'+b.id;if(!b.id||seen.has(k))return false;seen.add(k);return true;});joyBooks.push(...added);grid.insertAdjacentHTML('beforeend',added.map(b=>{const i=joyBooks.indexOf(b);return '<article class="jh-book-card"><button class="jh-book-cover" data-book-open="'+i+'" aria-label="Open '+shortEsc(b.title)+'">'+(b.cover?'<img loading="lazy" src="'+shortEsc(b.cover)+'" alt="Cover of '+shortEsc(b.title)+'" onerror="this.style.display=\'none\'">':'<span>▤</span>')+'<i>OPEN BOOK</i></button><div class="jh-book-card-info"><span class="jh-book-source">JOY HUB '+(b.source==='archive'?'COLLECTION':'CLASSICS')+'</span><h3>'+shortEsc(b.title)+'</h3><p>'+shortEsc(b.author||'Author not listed')+'</p><small>'+shortEsc(b.year||b.languages||'Classic reading')+'</small></div></article>';}).join(''));grid.querySelectorAll('[data-book-open]').forEach(btn=>btn.onclick=()=>openJoyBook(Number(btn.dataset.bookOpen)));if(!added.length||added.length<5){more.dataset.done='1';more.dataset.done='1';}else{more.disabled=false;more.textContent='Scroll for more books';}
+  }catch(e){more.disabled=false;more.innerHTML='↻';}finally{loading=false;}};
   more.onclick=load;const scroll=()=>{if(more.dataset.done!=='1'&&more.getBoundingClientRect().top<window.innerHeight+700)load();};window.addEventListener('scroll',scroll,{passive:true});scroll();
  };
 })();
