@@ -2494,7 +2494,7 @@ async function renderChannelsDirectory(){
  const action=e=>{const b=e.target.closest('[data-home-action]');if(!b)return;const card=b.closest('.content-card'),kind=b.dataset.homeAction;
   if(kind==='share'){const title=card?.querySelector('h3')?.textContent||'JOYHUb';const url=card?.querySelector('[data-youtube-id]')?.dataset.youtubeId?'https://www.youtube.com/watch?v='+card.querySelector('[data-youtube-id]').dataset.youtubeId:location.href;if(navigator.share)navigator.share({title,text:'Watch on JOYHUb',url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>{b.setAttribute('aria-label','Link copied')}).catch(()=>{});return}
   const play=card?.querySelector('[data-youtube-id],.archive-poster');if(kind==='comments'){play?.click();setTimeout(()=>document.querySelector('#jh-comment-input')?.focus(),400);return}
-  if(kind==='like'||kind==='dislike'){play?.click();return}
+  if(kind==='like'||kind==='dislike'){play?.click();setTimeout(()=>document.querySelector('[data-jh-video-action=\"'+kind+'\"]')?.click(),650);return}
  };
  document.addEventListener('click',action);
  const obs=new MutationObserver(()=>{enhance(document);});
