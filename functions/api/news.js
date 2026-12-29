@@ -4,10 +4,12 @@ export async function onRequestGet({ request, env }) {
   const q = (incoming.searchParams.get("q") || "world").slice(0, 180);
   const country = (incoming.searchParams.get("country") || "").slice(0, 2);
   const category = (incoming.searchParams.get("category") || "").slice(0, 40);
+  const page = Math.max(1, Math.min(100, Number(incoming.searchParams.get("page") || 1)));
+  const cursor = (incoming.searchParams.get("cursor") || "").slice(0, 500);
   const jobs = [];
   if (env.GNEWS_API_KEY) {
     const u = new URL("https://gnews.io/api/v4/search");
-    u.search = new URLSearchParams({ q, lang: "en", max: "10", sortby: "publishedAt", apikey: env.GNEWS_API_KEY }).toString();
+    u.search = new URLSearchParams({ q, lang: "en", max: "10", page: String(page), sortby: "publishedAt", apikey: env.GNEWS_API_KEY }).toString();
     if (country) u.searchParams.set("country", country);
     jobs.push(fetch(u).then(async r => {
       if (!r.ok) throw new Error("GNews unavailable");
@@ -21,12 +23,13 @@ export async function onRequestGet({ request, env }) {
   if (env.NEWSDATA_API_KEY) {
     const u = new URL("https://newsdata.io/api/2/news");
     if (q && q !== "world") u.searchParams.set("q", q);
-    u.searchParams.set("language", "en"); u.searchParams.set("size", "10"); u.searchParams.set("remove_duplicate", "1");
+    u.searchParams.set("language", "en"); u.searchParams.set("size", "10"); u.searchParams.set("remove_duplicate", "1"); if (cursor) u.searchParams.set("page", cursor);
     if (country) u.searchParams.set("country", country);
     if (category) u.searchParams.set("category", category);
     jobs.push(fetch(u,{headers:{"X-ACCESS-KEY":env.NEWSDATA_API_KEY,"Accept":"application/json"}}).then(async r=>{
       if(!r.ok) throw new Error("NewsData.io unavailable");
       const p=await r.json(); if(p.status==="error") throw new Error("NewsData.io error");
+      nextCursor = p.nextPage || "";
       return (p.results||[]).map(a=>({
         title:a.title||"", description:a.description||a.meta_description||"", content:a.content||"",
         url:a.link||a.url||"", image:a.image_url||a.media?.image_url||"",
@@ -35,6 +38,7 @@ export async function onRequestGet({ request, env }) {
     }));
   }
   const settled = await Promise.allSettled(jobs);
+  let nextCursor = "";
   let articles = settled.filter(x=>x.status==="fulfilled").flatMap(x=>x.value);
   const seen = new Set();
   articles = articles.filter(a=>{
@@ -42,7 +46,7 @@ export async function onRequestGet({ request, env }) {
     if(!key||seen.has(key)) return false; seen.add(key); return true;
   }).sort((a,b)=>Date.parse(b.publishedAt||0)-Date.parse(a.publishedAt||0));
   if (!articles.length) return Response.json({ articles: [], error: "No current headlines are available." }, { status: jobs.length ? 502 : 503 });
-  return Response.json({ articles }, {
+  return Response.json({ articles, page, nextCursor, hasMore: Boolean(nextCursor) || (articles.length >= 8 && page < 100) }, {
     headers: { "Cache-Control": "public, max-age=120, s-maxage=120" }
   });
 }
