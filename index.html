@@ -475,6 +475,7 @@ main#main{overflow-x:clip!important}
  transform:translateX(-50%)!important;margin:0!important;z-index:2!important;
 }
 </style>
+<style id="jh-quiet-endless-feed">.jh-feed-loader{height:38px;display:flex;align-items:center;justify-content:center;margin:10px auto;color:var(--muted)}.jh-loader-spinner{width:19px;height:19px;border:2px solid #a875f544;border-top-color:var(--purple);border-radius:50%;animation:jhspin .75s linear infinite}.jh-feed-retry button{border:1px solid var(--line);border-radius:50%;width:34px;height:34px;background:var(--surface);color:var(--purple);font-size:20px}@keyframes jhspin{to{transform:rotate(360deg)}}#archive-status{font-size:0;padding:0;background:transparent;min-height:0}</style>
 </head>
 <body><div id="joyhub-launch-splash" aria-label="Joy Hub"><img src="/assets/joyhub-logo-transparent.png" alt="Joy Hub logo" onerror="this.hidden=true"><span class="jh-launch-dots" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="app">
 <header class="top"><div class="topline"><button class="round joyhub-menu-trigger" id="joyhub-menu-trigger" type="button" aria-label="Open main menu" aria-expanded="false" aria-controls="joyhub-menu-panel"><span aria-hidden="true">☰</span></button><div class="brand"><img class="joyhub-brand-logo" src="/assets/joyhub-logo-transparent.png" alt="Joy Hub logo" onerror="this.hidden=true">JOYHUb</div><div class="actions"><button class="round top-create" id="top-create" aria-label="Create or upload content" title="Create or upload content">＋</button><button class="round" id="top-notifications" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></button><button class="round" id="top-inbox" aria-label="Inbox">▤</button><button class="round" aria-label="Search" onclick="document.querySelector('#search').focus()">⌕</button><button class="round" id="theme" aria-label="Toggle theme">☾</button></div></div><div class="search"><span>⌕</span><input id="search" placeholder="Search movies, music, books and creators…"></div><div class="chips" id="home-movie-genres"><button class="chip active" data-home-genre="ALL">ALL</button><button class="chip" data-home-genre="NOLLYWOOD">NOLLYWOOD</button><button class="chip" data-home-genre="CHANNELS">CHANNELS</button><button class="chip" data-home-genre="BOLLYWOOD">BOLLYWOOD</button><button class="chip" data-home-genre="ACTION">ACTION</button><button class="chip" data-home-genre="COMEDY">COMEDY</button><button class="chip" data-home-genre="DRAMA">DRAMA</button><button class="chip" data-home-genre="THRILLER">THRILLER</button><button class="chip" data-home-genre="ROMANCE">ROMANCE</button><button class="chip" data-home-genre="HORROR">HORROR</button><button class="chip" data-home-genre="ADVENTURE">ADVENTURE</button><button class="chip" data-home-genre="FANTASY">FANTASY</button><button class="chip" data-home-genre="SCI-FI">SCI-FI</button><button class="chip" data-home-genre="CRIME">CRIME</button><button class="chip" data-home-genre="ANIMATION">ANIMATION</button><button class="chip" data-home-genre="FAMILY">FAMILY</button><button class="chip" data-home-genre="WAR">WAR</button><button class="chip" data-home-genre="WESTERN">WESTERN</button><button class="chip" data-home-genre="DOCUMENTARY">DOCUMENTARY</button><button class="chip" data-home-genre="SPORTS">SPORTS</button></div></header>
@@ -541,8 +542,7 @@ main#main{overflow-x:clip!important}
 <div class="section-head"><h2>Movies</h2></div><div class="feed regular-feed" id="youtube-regular" aria-live="polite"></div><div class="load-more-wrap" id="youtube-more-wrap" hidden><button class="secondary-button" id="youtube-load-more" type="button">Load more YouTube movies</button></div>
 <div id="archive-status" class="notice">Connecting to the Curated collection catalogue…</div>
 <div class="feed regular-feed" id="home-regular" aria-live="polite"></div>
-<div class="notice">Movie listings are fetched from Curated collection. JoyHub only displays items with a recognised licence that permits commercial reuse. Open the Archive item page to review its licence, details and available playback options.</div>
-<div class="notice">Promoted listings show trailers or previews first. Regular movie listings use real Curated collection cover images and open the original Archive item page.</div>
+
 </main></div>
 <div class="player-overlay" id="joyhub-player" role="dialog" aria-modal="true" aria-label="JoyHub movie player"><button class="player-close" onclick="closePlayer()" aria-label="Close player">×</button><div class="movie-stage" id="movie-stage"><div class="jh-player-controls" id="jh-player-controls"><div class="jh-seek-row"><span id="jh-current-time">0:00</span><input id="jh-seek" type="range" min="0" max="1000" value="0" aria-label="Seek movie"><span id="jh-total-time">0:00</span></div><div class="jh-control-buttons"><button type="button" data-jh-control="back" aria-label="Back 10 seconds">↶ 10</button><button type="button" data-jh-control="play" aria-label="Play or pause">▶</button><button type="button" data-jh-control="forward" aria-label="Forward 10 seconds">10 ↷</button><button type="button" data-jh-control="rotate" aria-label="Rotate screen">↻ Rotate</button><button type="button" data-jh-control="next" aria-label="Next movie">Next ›</button><button type="button" data-jh-control="cast" aria-label="Play on another device">▣ Cast</button></div></div><video id="archive-video" controls playsinline style="display:none;width:100%;height:100%;max-height:100%;object-fit:contain;background:#000"></video><div id="player-message"><h2 id="player-title">JoyHub movie</h2><p>Preparing this video…</p></div></div><section class="jh-video-details" id="jh-video-details"><h1 id="jh-video-title">Movie title</h1><div class="jh-video-channel"><div class="jh-video-avatar" id="jh-video-avatar">J</div><div class="jh-video-channel-copy"><b id="jh-video-channel">JoyHub Movies</b><small id="jh-video-channel-meta">Movie channel</small></div><button type="button" class="jh-subscribe" id="jh-video-subscribe">Subscribe</button></div><div class="jh-video-actions"><button type="button" data-jh-video-action="like"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8a3 3 0 0 1 2 3v4h4.5a2.5 2.5 0 0 1 2.45 3.01l-1.5 8A2.5 2.5 0 0 1 17 22H7"/></svg> Like</button><button type="button" data-jh-video-action="dislike"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8a3 3 0 0 0 2-3v-4h4.5a2.5 2.5 0 0 0 2.45-3.01l-1.5-8A2.5 2.5 0 0 0 17 2H7"/></svg> Dislike</button><button type="button" data-player-action="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></svg> Share</button><button type="button" data-player-action="youtube" class="hidden"><span>▶</span> YouTube</button></div><div class="jh-comments"><div class="jh-comments-head"><b>Comments</b><span id="jh-comment-count">0</span></div><form id="jh-comment-form"><input id="jh-comment-input" maxlength="500" placeholder="Add a comment…" autocomplete="off"><button type="submit">Comment</button></form><div class="player-tools" id="player-tools"><button type="button" data-player-action="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/></svg> Save to Library</button><button type="button" data-player-action="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg> Fullscreen</button><button type="button" data-player-action="download" class="hidden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg> Download</button></div><div id="jh-comment-list"><p class="jh-comments-empty">Join the conversation.</p></div></div></section><section class="jh-related" id="jh-related-movies"><h2>Related movies</h2><div id="jh-related-list" class="jh-related-list"></div></section></div>
 <nav class="bottom" aria-label="Main navigation">
@@ -618,69 +618,27 @@ function bindArchiveCards(root){
  });
 }
 async function loadArchiveMovies(selectedGenre='ALL',append=false){
- const status=document.querySelector('#archive-status'),feed=document.querySelector('#home-regular');
- if(!status||!feed)return;
- if(archiveLoading){
-  if(!append){archivePendingGenre=selectedGenre;archiveLoadToken++;status.textContent='Switching to '+selectedGenre.toLowerCase()+'…';}
-  return;
- }
+ const status=document.querySelector('#archive-status'),feed=document.querySelector('#home-regular');if(!status||!feed)return;
+ if(archiveLoading){if(!append){archivePendingGenre=selectedGenre;archiveLoadToken++;}return;}
  const token=append?archiveLoadToken:++archiveLoadToken;
- if(!append){
-  archiveGenre=selectedGenre;archivePage=1;archiveTotal=0;archiveHasMore=true;archiveItems=[];feed.innerHTML='';
- }
+ if(!append){archiveGenre=selectedGenre;archivePage=1;archiveTotal=0;archiveHasMore=true;archiveItems=[];feed.innerHTML='';}
  if(selectedGenre==='CHANNELS'){archiveHasMore=false;renderChannelsDirectory();return;}
- archiveLoading=true;
- status.textContent=append?'Loading more movies…':'Searching the '+selectedGenre.toLowerCase()+' catalogue…';
+ archiveLoading=true;status.className='jh-feed-loader';status.innerHTML='<span class="jh-loader-spinner" aria-hidden="true"></span>';status.classList.remove('hidden');
  try{
   const term=genreTerms[archiveGenre];
-  // Use the curated feature-film collections for general genres; regional cinemas and documentaries need the wider archive.
-  const wideGenres=['NOLLYWOOD','BOLLYWOOD','DOCUMENTARY'];
-  const collections='';
-  const regionalClause=archiveGenre==='NOLLYWOOD'
-   ? ' AND (subject:Nollywood OR title:Nollywood OR description:Nollywood OR subject:"Nigerian film" OR title:"Nigerian movie" OR description:"Nigerian cinema")'
-   : archiveGenre==='BOLLYWOOD'
-    ? ' AND (subject:Bollywood OR title:Bollywood OR description:Bollywood OR subject:"Hindi film" OR title:"Indian film" OR description:"Indian cinema")'
-    : term?' AND (subject:"'+term+'" OR title:"'+term+'" OR description:"'+term+'")':'';
-  const q='mediatype:movies'+collections+regionalClause;
-  const pageSize=100;
-  // Curated collection Advanced Search uses a 1-based page number; keep the page size fixed.
-  const params=new URLSearchParams({q,output:'json',rows:String(pageSize),page:String(archivePage),'sort[]':'downloads desc'});
+  const regionalClause=archiveGenre==='NOLLYWOOD'?' AND (subject:Nollywood OR title:Nollywood OR description:Nollywood OR subject:"Nigerian film" OR title:"Nigerian movie" OR description:"Nigerian cinema")':archiveGenre==='BOLLYWOOD'?' AND (subject:Bollywood OR title:Bollywood OR description:Bollywood OR subject:"Hindi film" OR title:"Indian film" OR description:"Indian cinema")':term?' AND (subject:"'+term+'" OR title:"'+term+'" OR description:"'+term+'")':'';
+  const params=new URLSearchParams({q:'mediatype:movies'+regionalClause,output:'json',rows:'100',page:String(archivePage),'sort[]':'downloads desc'});
   ['identifier','title','description','year','creator','licenseurl','subject','downloads','collection','runtime'].forEach(f=>params.append('fl[]',f));
-  const response=await fetch(IA_SEARCH+'?'+params.toString(),{headers:{'Accept':'application/json'}});
-  if(!response.ok)throw new Error('Archive search HTTP '+response.status);
-  const data=await response.json();if(token!==archiveLoadToken)return;
-  archiveTotal=Number(data.response&&data.response.numFound)||0;
-  const docs=((data.response&&data.response.docs)||[]).filter(x=>x.identifier&&iaAllowed(x.licenseurl));
-  const genreDocs=docs.filter(x=>archiveMatchesGenre(x,archiveGenre));
-  // Enrich in small batches to avoid flooding Archive metadata servers.
-  const enriched=[];
-  for(let start=0;start<genreDocs.length;start+=10){
-   if(token!==archiveLoadToken)return;
-   const batch=await Promise.all(genreDocs.slice(start,start+10).map(enrichArchiveItem));
-   enriched.push(...batch.filter(Boolean));
-  }
-  if(token!==archiveLoadToken)return;
-  const seen=new Set(archiveItems.map(x=>x.identifier));
-  const accepted=enriched.filter(x=>!seen.has(x.identifier));
-  archiveItems=append?archiveItems.concat(accepted):accepted;
-  if(accepted.length)feed.insertAdjacentHTML('beforeend',accepted.map(archiveCard).join(''));
-  bindArchiveCards(feed);
-  archivePage++;
-  archiveHasMore=(Number(data.response&&data.response.start||0)+((data.response&&data.response.docs)||[]).length)<archiveTotal && ((data.response&&data.response.docs)||[]).length===pageSize;
-  if(!archiveItems.length&&!archiveHasMore){
-   status.textContent='No matching films with both a recognised commercial-use licence and playable video were found in this search.';
-  }else{
-   status.textContent='Showing '+archiveItems.length.toLocaleString()+' playable films with reuse licences checked in this genre. '+(archiveHasMore?'Scroll down to load more.':'All matching results in these collections have been checked.');
-  }
- }catch(err){
-  if(token===archiveLoadToken)status.textContent='The catalogue could not load more films. Check your connection and try again.';
- }finally{
-  archiveLoading=false;
-  if(archivePendingGenre){
-   const next=archivePendingGenre;archivePendingGenre='';
-   if(next!==archiveGenre)loadArchiveMovies(next);
-  }
- }
+  const response=await fetch(IA_SEARCH+'?'+params.toString(),{headers:{'Accept':'application/json'}});if(!response.ok)throw new Error('Archive search HTTP '+response.status);
+  const data=await response.json();if(token!==archiveLoadToken)return;archiveTotal=Number(data.response?.numFound)||0;
+  const docs=(data.response?.docs||[]).filter(x=>x.identifier&&iaAllowed(x.licenseurl));const genreDocs=docs.filter(x=>archiveMatchesGenre(x,archiveGenre));const enriched=[];
+  for(let i=0;i<genreDocs.length;i+=10){if(token!==archiveLoadToken)return;const batch=await Promise.all(genreDocs.slice(i,i+10).map(enrichArchiveItem));enriched.push(...batch.filter(Boolean));}
+  if(token!==archiveLoadToken)return;const seen=new Set(archiveItems.map(x=>x.identifier));const accepted=enriched.filter(x=>!seen.has(x.identifier));archiveItems=append?archiveItems.concat(accepted):accepted;
+  if(accepted.length)feed.insertAdjacentHTML('beforeend',accepted.map(archiveCard).join(''));bindArchiveCards(feed);archivePage++;
+  archiveHasMore=Number(data.response?.start||0)+(data.response?.docs||[]).length<archiveTotal&&(data.response?.docs||[]).length===100;
+  if(!archiveHasMore){status.classList.add('hidden');status.innerHTML='';}else{status.className='jh-feed-loader';status.innerHTML='<span class="jh-loader-spinner" aria-hidden="true"></span>';}
+ }catch(err){if(token===archiveLoadToken){status.className='jh-feed-loader jh-feed-retry';status.innerHTML='<button type="button" id="jh-movie-retry" aria-label="Retry loading movies">↻</button>';status.querySelector('button').onclick=()=>loadArchiveMovies(archiveGenre,true);}}
+ finally{archiveLoading=false;if(archivePendingGenre){const next=archivePendingGenre;archivePendingGenre='';if(next!==archiveGenre)loadArchiveMovies(next);}}
 }
 let youtubePageToken='';
 let youtubeSeenIds=new Set();
@@ -874,7 +832,7 @@ async function jhLoadVideoEngagement(key){const list=document.querySelector('#jh
 function renderHome(){main.innerHTML=homeMarkup;document.querySelectorAll('[data-jh-video-action]').forEach(b=>b.addEventListener('click',async()=>{const kind=b.dataset.jhVideoAction,key=jhEngagementKey();try{if(!window.jhVideoEngagement)throw new Error('JoyHub is still connecting. Please try again.');const data=await window.jhVideoEngagement.react(key,kind);jhLoadVideoEngagement(key);}catch(e){document.querySelector('#jh-comment-list').innerHTML='<p class="jh-comments-empty">'+iaEscape(e.message||'Please sign in to react.')+'</p>';document.querySelector('#joyhub-auth-gate')?.classList.add('visible');}}));
 document.querySelector('#jh-video-subscribe').addEventListener('click',()=>{const tools=document.querySelector('#player-tools');if(tools.dataset.type==='youtube'){window.open('https://www.youtube.com/watch?v='+encodeURIComponent(tools.dataset.id),'_blank','noopener');}else{document.querySelector('#jh-comment-list').innerHTML='<p class="jh-comments-empty">This Curated collection movie does not have a JoyHub creator channel to subscribe to.</p>'; }});
 document.querySelector('#jh-comment-form').addEventListener('submit',async e=>{e.preventDefault();const input=document.querySelector('#jh-comment-input'),value=input.value.trim();if(!value)return;try{if(!window.jhVideoEngagement)throw new Error('JoyHub is still connecting. Please try again.');await window.jhVideoEngagement.comment(jhEngagementKey(),value);input.value='';jhLoadVideoEngagement(jhEngagementKey());}catch(err){document.querySelector('#jh-comment-list').innerHTML='<p class="jh-comments-empty">'+iaEscape(err.message||'Please sign in to comment.')+'</p>';document.querySelector('#joyhub-auth-gate')?.classList.add('visible');}});
-wireHomeFilters();loadArchiveMovies();loadYouTubeMovies('ALL')}
+wireHomeFilters();loadArchiveMovies();loadYouTubeMovies('ALL');const status=document.querySelector('#archive-status');if(status){let sentinel=document.querySelector('#jh-home-feed-sentinel');if(!sentinel){sentinel=document.createElement('div');sentinel.id='jh-home-feed-sentinel';sentinel.style.height='2px';status.insertAdjacentElement('afterend',sentinel);}if(window.jhHomeFeedObserver)window.jhHomeFeedObserver.disconnect();window.jhHomeFeedObserver=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting)&&archiveHasMore&&!archiveLoading)loadArchiveMovies(archiveGenre,true);},{rootMargin:'900px 0px'});window.jhHomeFeedObserver.observe(sentinel);}
 function wireHomeFilters(){
  const bar=document.querySelector('#home-movie-genres');
  if(!bar||bar.dataset.filtersBound==='1')return;
