@@ -1500,6 +1500,9 @@ function showPage(name){
  main.innerHTML='<div class="eyebrow">JOYHUb</div><h1 class="page-title">'+name+'</h1><div class="empty-note">'+(descriptions[name]||'This section is coming soon.')+'<br><br>This section will connect to the JOYHUb account and content system as development continues.</div>'+(name==='Account'?'<div class="notice"><b>Creator channel</b><br>Create a separate channel when you are ready to publish your own movies, music, books or documentaries.<br><br><button class="locked" onclick="preview(\'Create a channel\')">Create a channel</button></div><div class="notice">Affiliate programme: Coming Soon</div>':'');
 }
 document.querySelectorAll('.nav[data-page]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();const page=b.dataset.page;if(!page)return;document.body.classList.toggle('short-mode',page==='Short');if(page==='Music'){document.body.dataset.jhPage='Music';document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x===b));renderMusicPage();return;}showPage(page);}));
+// Stable delegated navigation keeps the bottom tabs responsive after feed re-renders.
+window.showPage=showPage;
+document.addEventListener('click',e=>{const b=e.target.closest?.('.nav[data-page]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const page=b.dataset.page;if(!page)return;try{document.body.classList.toggle('short-mode',page==='Short');showPage(page);}catch(err){console.error('JOYHUb navigation error:',err);main.innerHTML='<div class="empty-note">This section could not load. Please try again.</div>'; }},true);
 
 const shortUpload=document.createElement('input');shortUpload.type='file';shortUpload.accept='video/mp4,video/webm,video/quicktime';shortUpload.hidden=true;shortUpload.id='global-short-upload';document.body.appendChild(shortUpload);
 function openShortUploader(){shortUpload.click()}
@@ -1633,7 +1636,9 @@ phoneMode.addEventListener("click",()=>{method="phone";phoneToken=null;message("
 emailForm.addEventListener("submit",async e=>{
  e.preventDefault();emailSubmit.disabled=true;message("Please wait…",false);
  try{
-  const email=emailInput.value.trim().toLowerCase(),password=passwordInput.value;
+  const email=emailInput.value.trim().toLowerCase(),password=String(passwordInput?.value??"");
+   if(!password){message("Enter your password before continuing.");passwordInput?.focus();return;}
+   if(mode==="signup"&&password.length<8){message("Choose a password with at least 8 characters.");passwordInput?.focus();return;}
    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){message("Enter a valid email address, for example name@gmail.com.");emailInput.focus();return;}
   const displayName=nameInput.value.trim()||"JOYHUb User";
   if(mode==="signup"){
