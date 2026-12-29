@@ -1640,7 +1640,7 @@ emailForm.addEventListener("submit",async e=>{
  e.preventDefault();emailSubmit.disabled=true;message("Please wait…",false);
  try{
   const email=emailInput.value.trim().toLowerCase(),password=passwordInput.value;
-   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){message("Enter a valid email address, for example name@gmail.com.");emailInput.focus();return;}
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){message("Enter a valid email address, for example name@gmail.com.");emailInput.focus();return;}
   const displayName=nameInput.value.trim()||"JoyHub User";
   if(mode==="signup"){
    await account.create({userId:ID.unique(),email,password,name:displayName});
