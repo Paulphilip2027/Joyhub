@@ -985,13 +985,20 @@ function renderShortPage(){
 }
 
 function joyChannel(){try{return JSON.parse(localStorage.getItem('joyhub-channel')||'null')}catch(e){return null}}
-function renderJoyAccount(){
+async function renderJoyAccount(){
  const c=joyChannel(),likes=shortStore('likes',[]).length,follows=shortStore('follows',[]).length;
- main.innerHTML='<button type="button" id="account-downloads" class="notice" style="display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;border:1px solid var(--line);cursor:pointer;margin:0 0 16px"><span><b>↓ Downloads</b><br><small>Open your downloaded and saved media library</small></span><strong style="font-size:22px">›</strong></button><section class="account-profile"><div class="account-avatar">J</div><div class="account-profile-main"><h2>JoyHub User</h2><p>@joyhubuser · Short Video account</p></div><button class="locked" id="edit-short-profile">Edit profile</button></section><div class="account-stats"><div><b>0</b><small>Followers</small></div><div><b>'+follows+'</b><small>Following</small></div><div><b>'+likes+'</b><small>Likes</small></div></div><div class="account-section-head"><h2>My Short videos</h2><span>SHORT VIDEO ACCOUNT</span></div><div class="account-video-empty">Your published Short videos will appear here. Your Shorts profile uses followers, following and likes.</div>'+(c?'<button class="channel-switch" id="switch-channel">Switch to Channel dashboard <span>→</span></button>':'<div class="channel-create-card"><h3>Have a Creator Channel?</h3><p>Create a separate Movie, Music or E-books channel. Your channel dashboard and earnings stay separate from your Short Video account.</p><button class="locked" id="create-channel">Create a channel</button></div>');
+ main.innerHTML='<button type="button" id="account-downloads" class="notice" style="display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;border:1px solid var(--line);cursor:pointer;margin:0 0 16px"><span><b>↓ Downloads</b><br><small>Open your downloaded and saved media library</small></span><strong style="font-size:22px">›</strong></button><section class="account-profile"><div class="account-avatar">J</div><div class="account-profile-main"><h2>JoyHub User</h2><p>@joyhubuser · Short Video account</p></div><button class="locked" id="edit-short-profile">Edit profile</button></section><div class="account-stats"><div><b>0</b><small>Followers</small></div><div><b>'+follows+'</b><small>Following</small></div><div><b>'+likes+'</b><small>Likes</small></div></div><div class="account-section-head"><h2>My Short videos</h2><span>SHORT VIDEO ACCOUNT</span></div><div class="account-video-empty">Your published Short videos will appear here. Your Shorts profile uses followers, following and likes.</div><section class="jh-my-channels"><div class="account-section-head"><h2>My Channels</h2><button id="create-channel" class="locked">＋ Create</button></div><div id="jh-my-channels-list" class="account-video-empty">Loading your channels…</div></section>';
  main.querySelector('#account-downloads').onclick=()=>showPage('Library');
  main.querySelector('#edit-short-profile').onclick=()=>shortToast('Profile editing will be connected when account sign-in is enabled.');
- const create=main.querySelector('#create-channel');if(create)create.onclick=renderChannelSetup;
- const sw=main.querySelector('#switch-channel');if(sw)sw.onclick=renderChannelDashboard;
+ main.querySelector('#create-channel').onclick=renderChannelSetup;
+ try{
+  const rows=await window.joyhubNewsBackend.myChannels();
+  const box=main.querySelector('#jh-my-channels-list');if(!box)return;
+  if(!rows.length){box.textContent='You have not created a channel yet. Create one to start building your audience.';return;}
+  box.className='jh-my-channel-list';
+  box.innerHTML=rows.map((row,i)=>'<button class="jh-my-channel-card" data-jh-channel-index="'+i+'"><span class="jh-my-channel-icon">'+(row.category==='Music'?'♫':row.category==='E-books'?'▤':row.category==='News'?'◉':'▣')+'</span><span><b>'+shortEsc(row.channel_name)+'</b><small>'+shortEsc(row.category)+' · @'+shortEsc(row.handle)+'</small></span><span class="jh-menu-arrow">›</span></button>').join('');
+  box.querySelectorAll('[data-jh-channel-index]').forEach(button=>button.onclick=()=>{const row=rows[Number(button.dataset.jhChannelIndex)];localStorage.setItem('joyhub-channel',JSON.stringify({type:row.category,name:row.channel_name,handle:row.handle,description:row.description||'',id:row.$id,backend:true}));renderChannelDashboard();});
+ }catch(error){const box=main.querySelector('#jh-my-channels-list');if(box)box.textContent='Your channels could not be loaded. Please sign in and try again.';}
 }
 function renderChannelSetup(){
  main.innerHTML='<div class="channel-create-page"><button class="round" id="cancel-channel">←</button><div class="eyebrow">JOYHUB CREATOR STUDIO</div><h1>Create your channel</h1><p>Build your own space on Joy Hub and publish work for your audience.</p><div class="channel-type-list"><button class="channel-type" data-type="Movie"><span>▣</span><b>Movie Channel</b><small>Publish films and movie content</small><i>›</i></button><button class="channel-type" data-type="Music"><span>♫</span><b>Music Channel</b><small>Publish songs, albums and audio</small><i>›</i></button><button class="channel-type" data-type="E-books"><span>▤</span><b>E-books Channel</b><small>Publish books and reading content</small><i>›</i></button><button class="channel-type" data-type="News"><span>◉</span><b>News Channel</b><small>Publish reports, articles, photos and video links</small><i>›</i></button></div><label>Channel name<input id="channel-name" maxlength="60" placeholder="Enter channel name"></label><label>Channel username<input id="channel-handle" maxlength="30" placeholder="Choose a username"></label><label>Channel description<textarea id="channel-description" maxlength="500" placeholder="What will your channel cover?"></textarea></label><button class="channel-submit" id="save-channel">Create channel</button><small class="channel-note">News channels are linked to your signed-in Joy Hub account.</small></div>';
@@ -1002,14 +1009,9 @@ function renderChannelSetup(){
   if(!type||!name||!handle){shortToast('Select a channel type and enter the channel name and username.');return;}
   const save=main.querySelector('#save-channel');save.disabled=true;save.textContent='Creating…';
   try{
-   if(type==='News'){
-    const created=await window.joyhubNewsBackend.createChannel({name,handle,description});
-    localStorage.setItem('joyhub-channel',JSON.stringify({type,name,handle,description,id:created.$id,backend:true}));
-    renderChannelDashboard();
-   }else{
-    localStorage.setItem('joyhub-channel',JSON.stringify({type,name,handle,description}));
-    renderChannelDashboard();
-   }
+   const created=await window.joyhubNewsBackend.createChannel({name,handle,description,type});
+   localStorage.setItem('joyhub-channel',JSON.stringify({type,name,handle,description,id:created.$id,backend:true}));
+   renderChannelDashboard();
   }catch(err){shortToast(err?.message||'Could not create your channel. Please sign in and try again.');save.disabled=false;save.textContent='Create channel';}
  };
 }
@@ -1935,7 +1937,8 @@ const ownPerms=id=>[Permission.read(Role.any()),Permission.update(Role.user(id))
 const publicPerms=id=>[Permission.read(Role.any()),Permission.update(Role.user(id)),Permission.delete(Role.user(id))];
 const api={
  async getUser(){return await userNow()},
- async createChannel({name,handle,description}){const u=await userNow();return await db.createRow({databaseId,tableId:channels,rowId:ID.unique(),data:{owner_user_id:u.$id,channel_name:name,handle,category:"News",description:description||"",status:"active",created_at:new Date().toISOString()},permissions:ownPerms(u.$id)});},
+ async createChannel({name,handle,description,type="News"}){const u=await userNow();return await db.createRow({databaseId,tableId:channels,rowId:ID.unique(),data:{owner_user_id:u.$id,channel_name:name,handle,category:type,description:description||"",status:"active",created_at:new Date().toISOString()},permissions:ownPerms(u.$id)});},
+ async myChannels(){const u=await userNow();const r=await db.listRows({databaseId,tableId:channels,queries:[Query.equal("owner_user_id",u.$id),Query.orderDesc("created_at"),Query.limit(50)]});return r.rows||r.documents||[];},
  async uploadFile(file){const u=await userNow();if(!file)throw new Error("Choose a file first.");if(file.size>26214400)throw new Error("Each upload must be 25 MB or smaller.");const ext=(file.name.split(".").pop()||"").toLowerCase();if(!["jpg","jpeg","png","webp","gif","mp4","webm"].includes(ext))throw new Error("This file type is not supported.");const f=await storage.createFile({bucketId,fileId:ID.unique(),file,permissions:[Permission.read(Role.any()),Permission.update(Role.user(u.$id)),Permission.delete(Role.user(u.$id))]});return {fileId:f.$id,url:storage.getFileView({bucketId,fileId:f.$id}).toString()};},
  async myArticles(channelId){const u=await userNow();const r=await db.listRows({databaseId,tableId:articles,queries:[Query.equal("channel_id",channelId),Query.equal("creator_user_id",u.$id),Query.orderDesc("created_at"),Query.limit(50)]});return r.rows||r.documents||[];},
  async createArticle(a){const u=await userNow();const slug=(a.headline.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,190)||"joyhub-story")+"-"+ID.unique().slice(0,8);const published=a.status==="published";const now=new Date().toISOString();return await db.createRow({databaseId,tableId:articles,rowId:ID.unique(),data:{channel_id:a.channelId,creator_user_id:u.$id,headline:a.headline,slug,summary:a.summary||"",body:a.body,category:a.category||"World",cover_url:a.coverUrl||undefined,media_url:a.mediaUrl||undefined,status:published?"published":"draft",published_at:published?now:undefined,created_at:now,updated_at:now},permissions:published?publicPerms(u.$id):[Permission.read(Role.user(u.$id)),Permission.update(Role.user(u.$id)),Permission.delete(Role.user(u.$id))]});},
@@ -2193,4 +2196,6 @@ try{
  }
 })();
 </script>
-</body></html>
+<style id="joyhub-my-channels-style">
+.jh-my-channels{margin:22px 0 34px}.jh-my-channel-list{display:grid;gap:9px;margin:12px 0}.jh-my-channel-card{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-align:left}.jh-my-channel-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--purple-soft);color:var(--purple);font-size:20px}.jh-my-channel-card>span:nth-child(2){display:grid;gap:4px;flex:1;min-width:0}.jh-my-channel-card small{font-size:11px;color:var(--muted)}
+</style></body></html>
