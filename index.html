@@ -1599,17 +1599,17 @@ function message(value, bad=true){status.textContent=value;status.style.color=ba
 async function ensureSocialSession(email,password,displayName){
  try{await socialAccount.deleteSession("current");}catch{}
  try{
-  await socialAccount.createEmailPasswordSession({email,password});
+  await socialAccount.createEmailPasswordSession(email,password);
   return true;
  }catch(err){
   if(err?.code===404||err?.type==="user_not_found"){
    try{
-    await socialAccount.create({userId:ID.unique(),email,password,name:displayName||"JOYHUb User"});
-    await socialAccount.createEmailPasswordSession({email,password});
+    await socialAccount.create(ID.unique(),email,password,displayName||"JOYHUb User");
+    await socialAccount.createEmailPasswordSession(email,password);
     return true;
    }catch(createErr){
     if(createErr?.code===409){
-     try{await socialAccount.createEmailPasswordSession({email,password});return true;}catch(loginErr){console.warn("Social account password needs recovery:",loginErr?.type||loginErr?.code);}
+     try{await socialAccount.createEmailPasswordSession(email,password);return true;}catch(loginErr){console.warn("Social account password needs recovery:",loginErr?.type||loginErr?.code);}
     }else console.warn("Social account provisioning needs attention:",createErr?.type||createErr?.code);
    }
   }else if(err?.code===401||err?.type==="user_invalid_credentials"){
@@ -1646,15 +1646,15 @@ emailForm.addEventListener("submit",async e=>{
    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){message("Enter a valid email address, for example name@gmail.com.");emailInput.focus();return;}
   const displayName=nameInput.value.trim()||"JOYHUb User";
   if(mode==="signup"){
-   await account.create({userId:ID.unique(),email,password,name:displayName});
+   await account.create(ID.unique(),email,password,displayName);
    // Provision the matching social identity too, so Shorts and social features
    // can continue using the existing social database without losing its schema.
-   try{await socialAccount.create({userId:ID.unique(),email,password,name:displayName});}
+   try{await socialAccount.create(ID.unique(),email,password,displayName);}
    catch(socialErr){console.warn("Social account provisioning needs attention:",socialErr);}
-   await account.createEmailPasswordSession({email,password});
+   await account.createEmailPasswordSession(email,password);
   }else{
    try{
-    await account.createEmailPasswordSession({email,password});
+    await account.createEmailPasswordSession(email,password);
    }catch(mainErr){
     // Existing JOYHUb members may have registered in the legacy social project.
     // A successful legacy login proves the supplied password before provisioning
@@ -1662,10 +1662,10 @@ emailForm.addEventListener("submit",async e=>{
     try{
      // Clear any stale legacy-project session before validating these credentials.
      try{await socialAccount.deleteSession("current");}catch{}
-     await socialAccount.createEmailPasswordSession({email,password});
+     await socialAccount.createEmailPasswordSession(email,password);
      const legacyUser=await socialAccount.get();
-     await account.create({userId:ID.unique(),email,password,name:legacyUser.name||"JOYHUb User"});
-     await account.createEmailPasswordSession({email,password});
+     await account.create(ID.unique(),email,password,legacyUser.name||"JOYHUb User");
+     await account.createEmailPasswordSession(email,password);
     }catch(legacyErr){
      console.error("JOYHUb legacy sign-in failed", {mainCode:mainErr?.code,legacyCode:legacyErr?.code,mainType:mainErr?.type,legacyType:legacyErr?.type});
      if(legacyErr?.code===409)throw new Error("Your JOYHUb account is already being linked. Please use Forgot password to reset your main JOYHUb password.");
@@ -2222,8 +2222,8 @@ try{
    }catch{mic.disabled=false;status.textContent='Voice input could not start in this browser.'}
   });
  }else{
-  mic.disabled=true;mic.title='Voice input is not supported in this browser';mic.setAttribute('aria-label','Voice input not supported');
-  status.textContent='Voice input is unavailable in this browser. You can still type questions.';
+  mic.disabled=false;mic.title='Use your keyboard voice input';mic.setAttribute('aria-label','Use keyboard voice input');
+  mic.addEventListener('click',()=>{input.focus();status.textContent='Tap the microphone on your phone keyboard to dictate your question.';});
  }
 })();
 </script>
@@ -2350,22 +2350,33 @@ async function renderChannelsDirectory(){
   const load=async()=>{if(loading||more.dataset.done==='1')return;loading=true;more.disabled=true;more.innerHTML='';try{const p=new URLSearchParams({q:query||({top:'world OR breaking news',world:'world news international',politics:'politics government election',business:'business economy markets',technology:'technology artificial intelligence',science:'science research discovery',health:'health medicine public health',entertainment:'entertainment film music',sports:'sports football',education:'education universities'}[category]||'world news'),category:category==='top'?'':category,country,page:String(++page)});if(cursor)p.set('cursor',cursor);const r=await fetch('/api/news?'+p);if(!r.ok)throw new Error('More stories unavailable');const d=await r.json(),items=d.articles||[];cursor=d.nextCursor||'';const fresh=items.filter(a=>a.title&&!seen.has(a.title));fresh.forEach(a=>seen.add(a.title));list.insertAdjacentHTML('beforeend',fresh.map(a=>'<article class="jh-news-card"><div class="jh-news-card-body"><div class="jh-news-meta">'+shortEsc(a.source?.name||'Publisher')+' · '+shortEsc(a.publishedAt||'')+'</div><h3>'+shortEsc(a.title)+'</h3><p>'+shortEsc(a.description||'Open the publisher report for the full story.')+'</p><div class="jh-news-card-bottom"><span>JOY HUB NEWS</span><a target="_blank" rel="noopener" href="'+shortEsc(a.url)+'">Read report ↗</a></div></div></article>').join(''));if(!d.hasMore||!fresh.length&&page>8){more.dataset.done='1';more.dataset.done='1';}else{more.disabled=false;more.textContent='Scroll for more news';}}catch(e){more.disabled=false;more.innerHTML='↻';}finally{loading=false;}};
   more.onclick=load;const scroll=()=>{if(more.dataset.done!=='1'&&more.getBoundingClientRect().top<window.innerHeight+700)load();};window.addEventListener('scroll',scroll,{passive:true});scroll();
  };
- // Books: preserve the source's first page, then append subsequent Gutendex and Archive.org pages.
+ // Books: load endless pages through the same-origin catalogue proxy.
  const originalBooks=window.renderBooksPage;
  if(typeof originalBooks==='function')window.renderBooksPage=async function(query='',source='all'){
   await originalBooks(query,source);
-  const grid=main.querySelector('#joy-books-grid');if(!grid||grid.dataset.endless==='1')return;grid.dataset.endless='1';
-  let gutPage=1,archivePage=1,loading=false;const seen=new Set(joyBooks.map(b=>b.source+':'+b.id));
-  const more=document.createElement('button');more.className='jh-feed-more';more.innerHTML='';grid.insertAdjacentElement('afterend',more);
-  const load=async()=>{if(loading||more.dataset.done==='1')return;loading=true;more.disabled=true;more.innerHTML='';try{const jobs=[];
-   if(source!=='archive'){gutPage++;jobs.push(fetch('https://gutendex.com/books/?'+(query?'search='+encodeURIComponent(query)+'&':'')+'page='+gutPage).then(r=>r.ok?r.json():Promise.reject()).then(d=>(d.results||[]).map(b=>({source:'gutenberg',id:b.id,title:b.title,author:(b.authors||[]).map(x=>x.name).join(', '),cover:b.formats?.['image/jpeg']||'',year:'',languages:(b.languages||[]).join(', '),downloads:b.download_count||0,formats:b.formats||{},raw:b}))));}
-   if(source!=='gutenberg'){archivePage++;const q='mediatype:texts AND (collection:opensource OR collection:inlibrary OR collection:internetarchivebooks)'+(query?' AND (title:('+query.replace(/[^\\w\\s-]/g,' ').trim()+') OR creator:('+query.replace(/[^\\w\\s-]/g,' ').trim()+'))':'');const u=new URLSearchParams({q,fl:'identifier,title,creator,year,description,language,downloads',rows:'100',page:String(archivePage),output:'json','sort[]':'downloads desc'});jobs.push(fetch('https://archive.org/advancedsearch.php?'+u).then(r=>r.ok?r.json():Promise.reject()).then(d=>(d.response?.docs||[]).map(b=>({source:'archive',id:b.identifier,title:b.title||'Untitled book',author:Array.isArray(b.creator)?b.creator.join(', '):(b.creator||'Author not listed'),cover:'https://archive.org/services/img/'+encodeURIComponent(b.identifier),year:b.year||'',description:Array.isArray(b.description)?b.description[0]:(b.description||''),languages:Array.isArray(b.language)?b.language.join(', '):(b.language||''),downloads:b.downloads||0,raw:b}))));}
-   const batches=await Promise.allSettled(jobs),added=batches.filter(x=>x.status==='fulfilled').flatMap(x=>x.value).filter(b=>{const k=b.source+':'+b.id;if(!b.id||seen.has(k))return false;seen.add(k);return true;});joyBooks.push(...added);grid.insertAdjacentHTML('beforeend',added.map(b=>{const i=joyBooks.indexOf(b);return '<article class="jh-book-card"><button class="jh-book-cover" data-book-open="'+i+'" aria-label="Open '+shortEsc(b.title)+'">'+(b.cover?'<img loading="lazy" src="'+shortEsc(b.cover)+'" alt="Cover of '+shortEsc(b.title)+'" onerror="this.style.display=\'none\'">':'<span>▤</span>')+'<i>OPEN BOOK</i></button><div class="jh-book-card-info"><span class="jh-book-source">JOY HUB '+(b.source==='archive'?'COLLECTION':'CLASSICS')+'</span><h3>'+shortEsc(b.title)+'</h3><p>'+shortEsc(b.author||'Author not listed')+'</p><small>'+shortEsc(b.year||b.languages||'Classic reading')+'</small></div></article>';}).join(''));grid.querySelectorAll('[data-book-open]').forEach(btn=>btn.onclick=()=>openJoyBook(Number(btn.dataset.bookOpen)));if(!added.length||added.length<5){more.dataset.done='1';more.dataset.done='1';}else{more.disabled=false;more.textContent='Scroll for more books';}
-  }catch(e){more.disabled=false;more.innerHTML='↻';}finally{loading=false;}};
-  more.onclick=load;const scroll=()=>{if(more.dataset.done!=='1'&&more.getBoundingClientRect().top<window.innerHeight+700)load();};window.addEventListener('scroll',scroll,{passive:true});scroll();
+  const grid=main.querySelector('#joy-books-grid');if(!grid)return;
+  grid.dataset.endless='1';
+  let page=1,loading=false;const seen=new Set(joyBooks.map(b=>b.source+':'+b.id));
+  const more=document.createElement('div');more.className='jh-feed-more';more.setAttribute('aria-hidden','true');more.innerHTML='<span class="jh-loading-spinner"></span>';grid.insertAdjacentElement('afterend',more);
+  const load=async()=>{
+   if(loading||more.dataset.done==='1')return;loading=true;more.style.display='flex';
+   try{
+    page++;
+    const response=await fetch('/api/books?'+new URLSearchParams({q:query,source,page:String(page)}),{cache:'no-store'});
+    if(!response.ok)throw new Error('Book catalogue temporarily unavailable');
+    const data=await response.json(),batch=Array.isArray(data.books)?data.books:[];
+    const added=batch.filter(b=>{const key=b.source+':'+b.id;if(!b.id||seen.has(key))return false;seen.add(key);return true;});
+    joyBooks.push(...added);
+    grid.insertAdjacentHTML('beforeend',added.map(b=>{const i=joyBooks.indexOf(b);return '<article class="jh-book-card"><button class="jh-book-cover" data-book-open="'+i+'" aria-label="Open '+shortEsc(b.title)+'">'+(b.cover?'<img loading="lazy" src="'+shortEsc(b.cover)+'" alt="Cover of '+shortEsc(b.title)+'" onerror="this.style.display=\\'none\\'">':'<span>▤</span>')+'<i>OPEN BOOK</i></button><div class="jh-book-card-info"><span class="jh-book-source">JOY HUB '+(b.source==='archive'?'COLLECTION':'CLASSICS')+'</span><h3>'+shortEsc(b.title)+'</h3><p>'+shortEsc(b.author||'Author not listed')+'</p><small>'+shortEsc(b.year||b.languages||'Classic reading')+'</small></div></article>';}).join(''));
+    grid.querySelectorAll('[data-book-open]').forEach(btn=>btn.onclick=()=>openJoyBook(Number(btn.dataset.bookOpen)));
+    if(!data.hasMore||!added.length)more.dataset.done='1';
+   }catch(error){more.dataset.error='1';}
+   finally{loading=false;if(more.dataset.done==='1')more.remove();else more.style.display='flex';}
+  };
+  const observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))load();},{rootMargin:'900px 0px'});
+  observer.observe(more);
  };
-})();
-</script>
+})();</script>
 
 
 <script id="jh-final-account-and-channel-polish">
@@ -2422,4 +2433,25 @@ async function renderChannelsDirectory(){
 .short-post.short-fast-active .short-fast-forward-zone{background:linear-gradient(90deg,transparent,#ffffff0a)}
 </style>
 
+
+<style id="joyhub-ai-media-and-logo-fixes">
+/* Use the approved logo artwork without a square tile behind it. */
+.logo,.jh-ai-floating,.jh-ai-launcher .jh-menu-ico,.jh-ai-head .jh-ai-logo,.jh-auth-logo img,.joyhub-brand-logo{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;object-fit:contain!important}
+.jh-ai-floating{background:transparent!important;padding:0!important;box-shadow:none!important}
+.jh-ai-floating img,.jh-ai-launcher .jh-menu-ico img,.jh-ai-head .jh-ai-logo,.jh-auth-logo img{background:transparent!important;object-fit:contain!important;mix-blend-mode:normal!important}
+.jh-ai-floating span{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:5px 8px}
+.jh-ai-floating.jh-ai-hidden{display:none!important}
+.jh-loading-spinner{display:inline-block;width:22px;height:22px;border:2px solid #ffffff35;border-top-color:var(--purple);border-radius:50%;animation:jhSpin .75s linear infinite}
+@keyframes jhSpin{to{transform:rotate(360deg)}}
+.jh-feed-more{min-height:42px;align-items:center;justify-content:center}
+</style>
+<script id="joyhub-ai-activity-visibility">
+(()=>{const button=document.querySelector('.jh-ai-floating');if(!button)return;
+ const mediaBusy=()=>{const player=document.querySelector('.player-overlay.open,.music-player-screen,.short-feed-card video:playing');const playing=[...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended&&m.readyState>1);const speech=!!(window.speechSynthesis&&window.speechSynthesis.speaking);return !!player||playing||speech;};
+ const sync=()=>button.classList.toggle('jh-ai-hidden',mediaBusy());
+ document.addEventListener('play',sync,true);document.addEventListener('pause',sync,true);document.addEventListener('ended',sync,true);
+ document.addEventListener('visibilitychange',sync);new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
+ setInterval(sync,1200);sync();
+})();
+</script>
 </body></html>
