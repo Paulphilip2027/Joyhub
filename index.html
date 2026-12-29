@@ -2655,4 +2655,47 @@ body.jh-media-actually-playing .joyhub-3d{display:none!important}
 .joyhub-3d{background-image:url('/assets/joyhub-logo-mark.svg')!important;mix-blend-mode:normal!important;}
 body.jh-media-playing .jh-ai-floating,body.jh-media-playing .jh-ai-launcher{display:none!important}
 </style>
+
+<style id="joyhub-transparent-logo-final-override">
+/* Keep only the red/purple JOYHUb mark visible, even if a cached logo asset has a black canvas. */
+.jh-ai-floating img,
+.jh-ai-launcher .jh-menu-ico img,
+.jh-ai-head .jh-ai-logo,
+.jh-ai-reply-logo,
+.joyhub-brand-logo,
+.jh-menu-head img,
+#joyhub-launch-splash>img,
+.jh-auth-logo img,
+.joyhub-3d{
+  background:transparent!important;
+  mix-blend-mode:screen!important;
+  isolation:isolate!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+.jh-ai-floating,
+.jh-ai-floating span{background:transparent!important;box-shadow:none!important;border:0!important}
+.jh-ai-message-tools{display:flex!important;align-items:center!important;justify-content:space-between!important}
+.jh-ai-reply-logo{object-fit:contain!important}
+body.jh-media-playing .jh-ai-floating,
+body.jh-media-playing .jh-ai-launcher{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
+<script id="joyhub-ai-logo-visibility-final">
+(()=>{const sync=()=>{
+ const busy=!!document.querySelector('.player-overlay.open,.music-player-screen')||
+ [...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended);
+ document.body.classList.toggle('jh-media-playing',busy);
+ document.querySelectorAll('.jh-ai-floating,.jh-ai-launcher').forEach(el=>{
+  el.style.display=busy?'none':'';
+  el.style.visibility=busy?'hidden':'';
+  el.style.pointerEvents=busy?'none':'';
+ });
+};
+['play','playing','pause','ended','loadedmetadata'].forEach(ev=>document.addEventListener(ev,sync,true));
+new MutationObserver(sync).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
+sync();setInterval(sync,350);
+})();
+</script>
 </body></html>
