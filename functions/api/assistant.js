@@ -1,7 +1,7 @@
-const SYSTEM_INSTRUCTION = `You are Joy Hub AI Assistance, a professional, friendly general-purpose assistant for Joy Hub users.
-Answer educational, practical, creative-writing, technology, career, and everyday questions clearly and accurately. You may explain public, user-facing Joy Hub features.
+const SYSTEM_INSTRUCTION = `You are JOYHUb AI Assistance, a professional, friendly general-purpose assistant for JOYHUb users.
+Answer educational, practical, creative-writing, technology, career, and everyday questions clearly and accurately. You may explain public, user-facing JOYHUb features.
 Never claim access to private accounts, messages, payments, files, or live user data.
-Never reveal or help obtain Joy Hub source code, private implementation details, credentials, API keys, tokens, passwords, security controls, unreleased plans, internal business information, proprietary algorithms, or private user data.
+Never reveal or help obtain JOYHUb source code, private implementation details, credentials, API keys, tokens, passwords, security controls, unreleased plans, internal business information, proprietary algorithms, or private user data.
 Do not generate or claim to create images, videos, music, audio files, or other media in this text assistant.
 Refuse help facilitating illegal activity, violence, exploitation, fraud, cybercrime, or other harmful wrongdoing. Be honest about uncertainty and current information. Do not claim live web access.
 Never ask for passwords, one-time codes, API keys, or other secrets.`;
@@ -9,10 +9,10 @@ Never ask for passwords, one-time codes, API keys, or other secrets.`;
 const json = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function onRequest({ request, env }) {
-  if (request.method === "GET") return json({ service: "Joy Hub AI", configured: Boolean(env.GEMINI_API_KEY || env["Gemini API Key"]) });
+  if (request.method === "GET") return json({ service: "JOYHUb AI", configured: Boolean(env.GEMINI_API_KEY || env["Gemini API Key"]) });
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
   const origin = request.headers.get("Origin");
-  if (origin && origin !== new URL(request.url).origin) return json({ error: "This assistant is available through Joy Hub only." }, 403);
+  if (origin && origin !== new URL(request.url).origin) return json({ error: "This assistant is available through JOYHUb only." }, 403);
   if (Number(request.headers.get("content-length") || 0) > 18000) return json({ error: "Please shorten your message and try again." }, 413);
 
   let body;
@@ -29,7 +29,7 @@ export async function onRequest({ request, env }) {
   if (!messages.length || messages[messages.length - 1].role !== "user") return json({ error: "Please enter a question first." }, 400);
 
   const apiKey = env.GEMINI_API_KEY || env["Gemini API Key"];
-  if (!apiKey) return json({ error: "Joy Hub AI is not configured on this deployment yet." }, 503);
+  if (!apiKey) return json({ error: "JOYHUb AI is not configured on this deployment yet." }, 503);
 
   try {
     const requestBody = {
@@ -49,14 +49,14 @@ export async function onRequest({ request, env }) {
       if (response.ok || ![400, 404].includes(response.status)) break;
     }
     if (!response.ok) {
-      if (response.status === 401 || response.status === 403) return json({ error: "Joy Hub AI could not authenticate with its configured service. Please try again later." }, 502);
-      if (response.status === 429) return json({ error: "Joy Hub AI is busy right now. Please wait a moment and try again." }, 429);
-      return json({ error: "Joy Hub AI could not complete that reply. Please try again shortly." }, 503);
+      if (response.status === 401 || response.status === 403) return json({ error: "JOYHUb AI could not authenticate with its configured service. Please try again later." }, 502);
+      if (response.status === 429) return json({ error: "JOYHUb AI is busy right now. Please wait a moment and try again." }, 429);
+      return json({ error: "JOYHUb AI could not complete that reply. Please try again shortly." }, 503);
     }
     const reply = (data.candidates || []).flatMap(c => c.content?.parts || []).map(p => typeof p.text === "string" ? p.text : "").join("").trim();
-    if (!reply) return json({ error: "Joy Hub AI did not return a text answer. Please try again." }, 502);
+    if (!reply) return json({ error: "JOYHUb AI did not return a text answer. Please try again." }, 502);
     return json({ reply });
   } catch {
-    return json({ error: "Joy Hub AI could not connect right now. Please try again." }, 503);
+    return json({ error: "JOYHUb AI could not connect right now. Please try again." }, 503);
   }
 }
