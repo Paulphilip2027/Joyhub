@@ -902,21 +902,34 @@ function shortCard(x){
  const id=shortEsc(x.id),title=shortEsc(x.title),channel=shortEsc(x.channel),desc=shortEsc(x.description||'');
  const liked=shortStore('likes',[]).includes(x.id),followed=shortStore('follows',[]).includes(x.channel);
  const saved=shortStore('saved',[]).some(v=>v.id===x.id);
- return '<article class="short-post" data-short-post data-id="'+id+'" data-channel="'+channel+'" data-search="'+shortEsc((x.title+' '+x.channel+' '+x.description).toLowerCase())+'"><iframe title="'+title+'" data-short-youtube="'+id+'" src="https://www.youtube-nocookie.com/embed/'+id+'?enablejsapi=1&mute=1&playsinline=1&controls=1&rel=0&origin='+encodeURIComponent(location.origin)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe><button type="button" class="short-sound-enable" data-short-sound="'+id+'" aria-label="Turn video sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg><span>Enable sound</span></button><div class="short-post-actions"><div class="short-creator-avatar">'+(channel.charAt(0)||'J')+'</div><button class="short-follow-mini" data-short-follow="'+channel+'">'+(followed?'Following':'Follow')+'</button><button class="short-action '+(liked?'liked':'')+'" data-short-like="'+id+'"><span class="action-icon short-heart-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-8.2-4.9-8.2-11.1C3.8 6.6 6 4.5 8.8 4.5c1.4 0 2.6.7 3.2 1.8.7-1.1 1.9-1.8 3.3-1.8 2.8 0 4.9 2.1 4.9 5.4C20.2 16.1 12 21 12 21Z"/></svg></span><small>Like</small></button><button class="short-action" data-short-comment="'+id+'"><span class="action-icon"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg></span><small>Comment</small></button><button class="short-action short-gift-action" data-short-gift="'+id+'" aria-label="Gifts" title="Gifts"><span class="action-icon">🎁</span><small>Gifts</small></button><button class="short-action '+(saved?'saved':'')+'" data-short-save="'+id+'"><span class="action-icon">▣</span><small>Save</small></button><button class="short-action" data-short-share="'+id+'"><span class="action-icon"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg></span><small>Share</small></button></div><div class="short-post-caption"><strong>@'+channel+'</strong><p>'+title+(desc?' · '+desc:'')+'</p></div></article>';
+ return '<article class="short-post" data-short-post data-id="'+id+'" data-channel="'+channel+'" data-search="'+shortEsc((x.title+' '+x.channel+' '+x.description).toLowerCase())+'"><iframe title="'+title+'" data-short-youtube="'+id+'" src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&enablejsapi=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1&origin='+encodeURIComponent(location.origin)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="'+(index<2?'eager':'lazy')+'"></iframe><button type="button" class="short-sound-toggle" data-short-sound="'+id+'" aria-label="Turn sound on" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="speaker-shape" d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="speaker-wave" d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/><path class="speaker-slash" d="m4 4 16 16"/></svg><span class="short-sound-switch" aria-hidden="true"><i></i></span></button><div class="short-fast-forward-zone" data-short-fast-zone="'+id+'" aria-label="Hold to play at double speed" role="button" tabindex="0"></div><div class="short-fast-indicator" aria-hidden="true">2×</div><div class="short-post-actions"><div class="short-creator-avatar">'+(channel.charAt(0)||'J')+'</div><button class="short-follow-mini" data-short-follow="'+channel+'">'+(followed?'Following':'Follow')+'</button><button class="short-action '+(liked?'liked':'')+'" data-short-like="'+id+'"><span class="action-icon short-heart-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-8.2-4.9-8.2-11.1C3.8 6.6 6 4.5 8.8 4.5c1.4 0 2.6.7 3.2 1.8.7-1.1 1.9-1.8 3.3-1.8 2.8 0 4.9 2.1 4.9 5.4C20.2 16.1 12 21 12 21Z"/></svg></span><small>Like</small></button><button class="short-action" data-short-comment="'+id+'"><span class="action-icon"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg></span><small>Comment</small></button><button class="short-action short-gift-action" data-short-gift="'+id+'" aria-label="Gifts" title="Gifts"><span class="action-icon">🎁</span><small>Gifts</small></button><button class="short-action '+(saved?'saved':'')+'" data-short-save="'+id+'"><span class="action-icon">▣</span><small>Save</small></button><button class="short-action" data-short-share="'+id+'"><span class="action-icon"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg></span><small>Share</small></button></div><div class="short-post-caption"><strong>@'+channel+'</strong><p>'+title+(desc?' · '+desc:'')+'</p></div></article>';
 }
 let shortYoutubeApiLoading=false,shortYoutubePlayers=[],shortSoundEnabled=false;
+function shortPlayerFor(card){return shortYoutubePlayers.find(x=>x.card===card)}
+function shortSoundButton(card,enabled){
+ const button=card?.querySelector('[data-short-sound]');if(!button)return;
+ button.setAttribute('aria-pressed',enabled?'true':'false');
+ button.setAttribute('aria-label',enabled?'Turn sound off':'Turn sound on');
+ button.classList.toggle('is-on',enabled);
+}
 function shortInitYouTubePlayers(){
  const frames=[...document.querySelectorAll('#short-feed iframe[data-short-youtube]:not([data-player-ready])')];
  if(!frames.length)return;
  if(!window.YT||!window.YT.Player){
-  if(!shortYoutubeApiLoading){shortYoutubeApiLoading=true;const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';document.head.appendChild(script);window.onYouTubeIframeAPIReady=()=>{shortYoutubeApiLoading=false;shortInitYouTubePlayers()};}
+  if(!shortYoutubeApiLoading){
+   shortYoutubeApiLoading=true;
+   const previous=window.onYouTubeIframeAPIReady;
+   let script=document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+   if(!script){script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';document.head.appendChild(script)}
+   window.onYouTubeIframeAPIReady=()=>{shortYoutubeApiLoading=false;try{if(typeof previous==='function')previous()}catch(e){}shortInitYouTubePlayers()};
+  }
   return;
  }
  frames.forEach(frame=>{
   frame.dataset.playerReady='1';
   try{
    const player=new YT.Player(frame,{events:{
-    onReady:event=>{try{event.target.mute();event.target.playVideo();const card=event.target.getIframe()?.closest('[data-short-post]');const soundButton=card?.querySelector('[data-short-sound]');if(soundButton)soundButton.hidden=shortSoundEnabled;if(shortSoundEnabled){event.target.unMute();event.target.setVolume(100)}}catch(e){}},
+    onReady:event=>{try{event.target.mute();event.target.setVolume(100);event.target.playVideo();const card=event.target.getIframe()?.closest('[data-short-post]');shortSoundButton(card,false)}catch(e){}},
     onStateChange:event=>{if(event.data===YT.PlayerState.ENDED){const current=event.target.getIframe()?.closest('[data-short-post]');const next=current?.nextElementSibling;if(next?.matches('[data-short-post]'))next.scrollIntoView({behavior:'smooth',block:'start'});}},
     onError:event=>{const card=event.target.getIframe()?.closest('[data-short-post]');if(card&&!card.querySelector('.short-video-fallback')){const fallback=document.createElement('a');fallback.className='short-video-fallback';fallback.href='https://www.youtube.com/watch?v='+encodeURIComponent(card.dataset.id);fallback.target='_blank';fallback.rel='noopener';fallback.textContent='This video cannot play inside JoyHub. Tap to open it on YouTube.';card.appendChild(fallback);}}
    }});
@@ -924,7 +937,7 @@ function shortInitYouTubePlayers(){
    shortYoutubePlayers.push({player,card});
    if(card&&'IntersectionObserver'in window){
     const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{
-     if(entry.isIntersecting&&entry.intersectionRatio>=0.65){shortYoutubePlayers.forEach(item=>{try{if(item.card===card)item.player.playVideo();else item.player.pauseVideo()}catch(e){}})}
+     if(entry.isIntersecting&&entry.intersectionRatio>=0.65){shortYoutubePlayers.forEach(item=>{try{if(item.card===card){item.player.playVideo()}else{item.player.pauseVideo();item.player.mute();shortSoundButton(item.card,false)}}catch(e){}})}
      else{try{player.pauseVideo()}catch(e){}}
     })},{threshold:[0,0.65,1]});
     observer.observe(card);
@@ -932,10 +945,31 @@ function shortInitYouTubePlayers(){
   }catch(e){frame.dataset.playerReady='0'}
  });
 }
-document.addEventListener('click',event=>{const button=event.target.closest('[data-short-sound]');if(!button)return;shortSoundEnabled=true;const card=button.closest('[data-short-post]');const item=shortYoutubePlayers.find(x=>x.card===card);if(!item){shortToast('Video player is still loading. Tap again in a moment.');return}try{item.player.unMute();item.player.setVolume(100);item.player.playVideo();button.hidden=true;shortYoutubePlayers.forEach(other=>{if(other!==item){try{other.player.mute()}catch(e){}}})}catch(e){shortToast('Could not enable sound for this video.')}});
+function shortToggleSound(button){
+ const card=button.closest('[data-short-post]'),item=shortPlayerFor(card);
+ if(!item){shortToast('Video is still loading. Please tap again shortly.');return}
+ const enabled=button.getAttribute('aria-pressed')!=='true';
+ shortYoutubePlayers.forEach(other=>{try{if(other!==item){other.player.mute();shortSoundButton(other.card,false)}}catch(e){}});
+ try{if(enabled){item.player.unMute();item.player.setVolume(100);item.player.playVideo()}else{item.player.mute()}shortSoundButton(card,enabled);shortSoundEnabled=enabled}catch(e){shortToast('Sound could not be changed for this video.')}
+}
+document.addEventListener('click',event=>{const button=event.target.closest('[data-short-sound]');if(button){event.preventDefault();shortToggleSound(button)}});
+(()=>{let holdTimer=null,activeCard=null,activeItem=null,fastOn=false,fallbackTimer=null;
+ const finish=()=>{clearTimeout(holdTimer);clearInterval(fallbackTimer);if(fastOn&&activeItem){try{activeItem.player.setPlaybackRate(1)}catch(e){}}if(activeCard){activeCard.classList.remove('short-fast-active')}holdTimer=null;fallbackTimer=null;activeCard=null;activeItem=null;fastOn=false};
+ document.addEventListener('pointerdown',event=>{
+  const zone=event.target.closest('[data-short-fast-zone]');if(!zone)return;
+  event.preventDefault();activeCard=zone.closest('[data-short-post]');activeItem=shortPlayerFor(activeCard);if(!activeItem)return;
+  try{zone.setPointerCapture?.(event.pointerId)}catch(e){}
+  holdTimer=setTimeout(()=>{if(!activeItem)return;fastOn=true;activeCard.classList.add('short-fast-active');try{const rates=activeItem.player.getAvailablePlaybackRates?.()||[];activeItem.player.setPlaybackRate(rates.includes(2)?2:(rates.includes(1.5)?1.5:1.25))}catch(e){fallbackTimer=setInterval(()=>{try{const t=activeItem.player.getCurrentTime();activeItem.player.seekTo(t+3,true)}catch(e){}},650)}},260);
+ },{passive:false});
+ document.addEventListener('pointerup',finish,{passive:true});document.addEventListener('pointercancel',finish,{passive:true});document.addEventListener('lostpointercapture',finish,{passive:true});
+ document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-short-fast-zone]'))e.preventDefault()});
+})();
 function shortRenderItems(items,append=false){
  const feed=document.querySelector('#short-feed');if(!feed)return;
- if(!append)feed.innerHTML='';
+ if(!append){
+  shortYoutubePlayers=shortYoutubePlayers.filter(item=>{if(item.card?.isConnected)return true;try{item.player.destroy()}catch(e){}return false});
+  feed.innerHTML='';
+ }
  if(!items.length&&!append){feed.innerHTML='<div class="short-empty">No videos found right now. Try again shortly.</div>';return}
  feed.insertAdjacentHTML('beforeend',items.map(shortCard).join(''));shortInitYouTubePlayers();
 }
@@ -947,7 +981,8 @@ async function shortLoadPage(append=false){
   const r=await fetch('/api/youtube-shorts/?'+q.toString());const data=await r.json();if(!r.ok)throw new Error(data.error||'Video feed unavailable');if(token!==shortPageToken)return;
   const fresh=(data.items||[]).filter(x=>x.id&&!shortSeen.has(x.id));fresh.forEach(x=>shortSeen.add(x.id));shortItems=shortItems.concat(fresh);shortNextPage=data.nextPageToken||'';
   let visible=shortItems;if(shortCurrentTab==='Following'){const follows=shortStore('follows',[]);visible=shortItems.filter(x=>follows.includes(x.channel))}
-  shortRenderItems(visible,false);
+  const freshVisible=append?(shortCurrentTab==='Following'?fresh.filter(x=>shortStore('follows',[]).includes(x.channel)):fresh):visible;
+  shortRenderItems(freshVisible,append);
   if(!visible.length&&shortCurrentTab==='Following'){document.querySelector('#short-feed').innerHTML='<div class="short-empty">Follow creators to see their videos here. Your follows are saved on this device.</div>'}
  }catch(e){if(token===shortPageToken){const feed=document.querySelector('#short-feed');if(feed)feed.innerHTML='<div class="short-empty">SHORT videos could not load. '+shortEsc(e.message)+'<br><br><button class="locked" id="short-retry">Try again</button></div>';document.querySelector('#short-retry')?.addEventListener('click',()=>shortLoadPage(false))}}
  finally{shortLoading=false}
@@ -2401,5 +2436,21 @@ async function renderChannelsDirectory(){
  };
 })();
 </script>
+
+
+<style id="jh-shorts-playback-fix">
+.short-sound-enable{display:none!important}
+.short-sound-toggle{position:absolute;z-index:7;left:14px;bottom:88px;display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #ffffff38;border-radius:30px;background:#090b0dcc;color:#fff;backdrop-filter:blur(8px);box-shadow:0 4px 15px #0006}
+.short-sound-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.short-sound-toggle .speaker-slash{display:block}.short-sound-toggle.is-on .speaker-slash{display:none}
+.short-sound-switch{width:34px;height:19px;border-radius:20px;background:#555b62;display:block;position:relative;transition:background .18s ease}
+.short-sound-switch i{position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .18s ease}
+.short-sound-toggle.is-on .short-sound-switch{background:#20c968}
+.short-sound-toggle.is-on .short-sound-switch i{transform:translateX(15px)}
+.short-fast-forward-zone{position:absolute;z-index:5;right:0;top:0;width:29%;height:72%;background:transparent;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.short-fast-indicator{position:absolute;z-index:8;right:18%;top:42%;transform:translate(50%,-50%);padding:9px 13px;border-radius:24px;background:#0009;color:#fff;font-weight:850;font-size:16px;opacity:0;pointer-events:none;transition:opacity .12s}
+.short-post.short-fast-active .short-fast-indicator{opacity:1}
+.short-post.short-fast-active .short-fast-forward-zone{background:linear-gradient(90deg,transparent,#ffffff0a)}
+</style>
 
 </body></html>
