@@ -9,7 +9,7 @@ Never ask for passwords, one-time codes, API keys, or other secrets.`;
 const json = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function onRequest({ request, env }) {
-  if (request.method === "GET") return json({ service: "Joy Hub AI", provider: "Gemini", configured: Boolean(env.GEMINI_API_KEY || env["Gemini API Key"]) });
+  if (request.method === "GET") return json({ service: "Joy Hub AI", configured: Boolean(env.GEMINI_API_KEY || env["Joy Hub AI API Key"]) });
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
   const origin = request.headers.get("Origin");
   if (origin && origin !== new URL(request.url).origin) return json({ error: "This assistant is available through Joy Hub only." }, 403);
@@ -28,11 +28,11 @@ export async function onRequest({ request, env }) {
   }
   if (!messages.length || messages[messages.length - 1].role !== "user") return json({ error: "Please enter a question first." }, 400);
 
-  const apiKey = env.GEMINI_API_KEY || env["Gemini API Key"];
-  if (!apiKey) return json({ error: "Joy Hub AI is not configured yet. The Gemini server secret must be available to the production Pages Function." }, 503);
+  const apiKey = env.GEMINI_API_KEY || env["Joy Hub AI API Key"];
+  if (!apiKey) return json({ error: "Joy Hub AI is not configured yet. The Joy Hub AI service is not configured on this deployment yet." }, 503);
 
   try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
@@ -44,15 +44,15 @@ export async function onRequest({ request, env }) {
     let data = {};
     try { data = await response.json(); } catch {}
     if (!response.ok) {
-      if (response.status === 401 || response.status === 403) return json({ error: "Gemini rejected the configured server key. Check that the Gemini API is enabled and the key is permitted to use it." }, 502);
-      if (response.status === 429) return json({ error: "Joy Hub AI has reached the current Gemini usage limit. Please try again later." }, 429);
-      if (response.status === 404) return json({ error: "The configured Gemini model is not available to this API project. Check the model access for this key." }, 502);
-      return json({ error: "Gemini is temporarily unavailable or its model configuration needs attention." }, 503);
+      if (response.status === 401 || response.status === 403) return json({ error: "Joy Hub AI could not authenticate with its configured service. Please try again later." }, 502);
+      if (response.status === 429) return json({ error: "Joy Hub AI is receiving too many requests right now. Please try again shortly." }, 429);
+      if (response.status === 404) return json({ error: "Joy Hub AI is temporarily unavailable. Please try again shortly." }, 502);
+      return json({ error: "Joy Hub AI is temporarily unavailable. Please try again shortly." }, 503);
     }
     const reply = (data.candidates || []).flatMap(c => c.content?.parts || []).map(p => typeof p.text === "string" ? p.text : "").join("").trim();
-    if (!reply) return json({ error: "Gemini did not return a text answer. Please try again." }, 502);
+    if (!reply) return json({ error: "Joy Hub AI did not return a text answer. Please try again." }, 502);
     return json({ reply });
   } catch {
-    return json({ error: "Joy Hub could not reach Gemini. Please try again." }, 503);
+    return json({ error: "Joy Hub AI could not connect right now. Please try again." }, 503);
   }
 }
