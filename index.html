@@ -2184,7 +2184,7 @@ try{
  const close=()=>{host.classList.remove('open');host.setAttribute('aria-hidden','true');if('speechSynthesis'in window)window.speechSynthesis.cancel()};
  faq.forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.addEventListener('click',()=>{input.value=q;form.requestSubmit()});list.appendChild(b)});
  const launcher=document.createElement('button');launcher.type='button';launcher.className='jh-menu-link jh-ai-launcher';launcher.setAttribute('data-jh-ai-help','true');
- launcher.innerHTML='<span class="jh-menu-ico"><img src="/assets/joyhub-logo-transparent.png" alt=""></span><span class="jh-ai-label">AI Assistance</span>';
+ launcher.innerHTML='<span class="jh-menu-ico"><img src="/assets/joyhub-logo-transparent.png" alt=""></span><span class="jh-ai-label">JOYHUb AI</span>';
  const anchor=menu.querySelector('[data-jh-menu-page="Help"]');if(anchor)anchor.parentNode.insertBefore(launcher,anchor);else menu.querySelector('.jh-menu-list')?.appendChild(launcher);
  launcher.addEventListener('click',()=>{document.getElementById('joyhub-menu-backdrop')?.classList.remove('open');document.body.style.overflow='';open()});
  document.getElementById('jh-ai-close').addEventListener('click',close);
@@ -2200,7 +2200,7 @@ try{
    if(!response.ok)throw new Error(data.error||'The assistant is temporarily unavailable.');
    if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('No answer was returned. Please try again.');
    const reply=data.reply.trim();history.push({role:'assistant',content:reply});addMessage('assistant',reply);status.textContent='';
-  }catch(error){addMessage('error',error.message||'Connection failed. Please try again.');status.textContent='';}
+  }catch(error){const bubble=addMessage('error',error.message||'Connection failed. Please try again.');const retry=document.createElement('button');retry.type='button';retry.className='jh-ai-retry';retry.textContent='↻ Retry';retry.setAttribute('aria-label','Retry sending your message');retry.addEventListener('click',()=>{bubble.remove();if(history[history.length-1]?.role==='user')history.pop();send(question)});bubble.appendChild(retry);status.textContent='';}
   finally{sendBtn.disabled=false;mic.disabled=false;input.focus()}
  };
  form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
