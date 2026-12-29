@@ -9,7 +9,7 @@ Never ask for passwords, one-time codes, API keys, or other secrets.`;
 const json = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function onRequest({ request, env }) {
-  if (request.method === "GET") return json({ service: "Joy Hub AI", configured: Boolean(env.GEMINI_API_KEY || env["Joy Hub AI API Key"]) });
+  if (request.method === "GET") return json({ service: "Joy Hub AI", configured: Boolean(env.GEMINI_API_KEY || env["Gemini API Key"]) });
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
   const origin = request.headers.get("Origin");
   if (origin && origin !== new URL(request.url).origin) return json({ error: "This assistant is available through Joy Hub only." }, 403);
@@ -28,8 +28,8 @@ export async function onRequest({ request, env }) {
   }
   if (!messages.length || messages[messages.length - 1].role !== "user") return json({ error: "Please enter a question first." }, 400);
 
-  const apiKey = env.GEMINI_API_KEY || env["Joy Hub AI API Key"];
-  if (!apiKey) return json({ error: "Joy Hub AI is not configured yet. The Joy Hub AI service is not configured on this deployment yet." }, 503);
+  const apiKey = env.GEMINI_API_KEY || env["Gemini API Key"];
+  if (!apiKey) return json({ error: "Joy Hub AI is not configured on this deployment yet." }, 503);
 
   try {
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
