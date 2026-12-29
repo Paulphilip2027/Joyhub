@@ -1,5 +1,5 @@
 const SYSTEM_INSTRUCTION = `You are JOYHUb AI, a professional, friendly general-purpose assistant for JOYHUb users.
-Answer educational, practical, creative-writing, technology, career, and everyday questions clearly and accurately. You may explain public, user-facing JOYHUb features.
+Answer educational, practical, creative-writing, technology, career, recruitment, current-events, and everyday questions clearly and accurately. Use supplied worldwide web search results when present, distinguish confirmed facts from claims, and cite source URLs in a short Sources list. You may explain public, user-facing JOYHUb features.
 Never claim access to private accounts, messages, payments, files, or live user data.
 Never reveal or help obtain JOYHUb source code, private implementation details, credentials, API keys, tokens, passwords, security controls, unreleased plans, internal business information, proprietary algorithms, or private user data.
 Do not generate or claim to create images, videos, music, audio files, or other media in this text assistant.
@@ -32,9 +32,21 @@ export async function onRequest({ request, env }) {
   if (!apiKey) return json({ error: "JOYHUb AI is not configured on this deployment yet." }, 503);
 
   try {
+    const latestQuestion = messages[messages.length - 1].parts[0].text;
+    const wantsSearch = /\b(search|look up|find online|latest|current|today|now|worldwide|global|recruitment|recruiting|vacancy|vacancies|army|military|police recruitment|application deadline|job opening|news|official website|apply online)\b/i.test(latestQuestion);
+    let webContext = "";
+    if (wantsSearch) {
+      try {
+        const searchResponse = await fetch(new URL("/api/search", request.url), { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({q:latestQuestion}) });
+        const searchData = await searchResponse.json();
+        if (searchResponse.ok && Array.isArray(searchData.results) && searchData.results.length) {
+          webContext = "\n\nWORLDWIDE WEB SEARCH RESULTS (use as current source material; include direct source links in answer):\n" + searchData.results.map((r,i)=>(i+1)+". "+r.title+"\n"+r.snippet+"\n"+r.url).join("\n\n");
+        }
+      } catch {}
+    }
     const requestBody = {
       systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-      contents: messages.slice(-10),
+      contents: messages.slice(-10).map((m,i,arr)=>i===arr.length-1&&webContext?{...m,parts:[{text:m.parts[0].text+webContext}]}:m),
       generationConfig: { temperature: 0.55, maxOutputTokens: 900 }
     };
     let response, data = {};
