@@ -1595,6 +1595,28 @@ const switchButton = document.getElementById("jh-auth-switch");
 const googleButton = document.getElementById("jh-google-signin");
 let mode = "login", method = "email", phoneToken = null;
 function message(value, bad=true){status.textContent=value;status.style.color=bad?"#ffd59b":"#9af0b5";}
+async function ensureSocialSession(email,password,displayName){
+ try{await socialAccount.deleteSession("current");}catch{}
+ try{
+  await socialAccount.createEmailPasswordSession(email,password);
+  return true;
+ }catch(err){
+  if(err?.code===404||err?.type==="user_not_found"){
+   try{
+    await socialAccount.create({userId:ID.unique(),email,password,name:displayName||"JoyHub User"});
+    await socialAccount.createEmailPasswordSession(email,password);
+    return true;
+   }catch(createErr){
+    if(createErr?.code===409){
+     try{await socialAccount.createEmailPasswordSession(email,password);return true;}catch(loginErr){console.warn("Social account password needs recovery:",loginErr?.type||loginErr?.code);}
+    }else console.warn("Social account provisioning needs attention:",createErr?.type||createErr?.code);
+   }
+  }else if(err?.code===401||err?.type==="user_invalid_credentials"){
+   console.warn("Main Joy Hub login succeeded, but the separate social account password needs recovery.");
+  }else console.warn("Social session could not be synchronized:",err?.type||err?.code);
+  return false;
+ }
+}
 function refreshForm(){
  loginTab.classList.toggle("active",mode==="login");signupTab.classList.toggle("active",mode==="signup");
  emailMode.classList.toggle("active",method==="email");phoneMode.classList.toggle("active",method==="phone");
@@ -1649,6 +1671,7 @@ emailForm.addEventListener("submit",async e=>{
     }
    }
   }
+  await ensureSocialSession(email,password,displayName);
   const user=await account.get();
   localStorage.setItem("joyhub-auth-user",JSON.stringify({id:user.$id,name:user.name,email:user.email}));
   hideGate();message("Signed in",false);
