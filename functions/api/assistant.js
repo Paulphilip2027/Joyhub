@@ -14,7 +14,7 @@ export async function onRequest({ request, env }) {
     if (new URL(request.url).searchParams.get("probe") === "jh-ai-check-2026") {
       if (!apiKey) return json({ configured: false, probe: "missing_key" }, 503);
       try {
-        const probe = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+        const probe = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
           method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
           body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply with OK." }] }], generationConfig: { maxOutputTokens: 8 } }),
           signal: AbortSignal.timeout(18000)
@@ -54,7 +54,7 @@ export async function onRequest({ request, env }) {
     };
     let response, data = {};
     // Keep a compatible fallback in case the primary model is temporarily unavailable.
-    for (const model of ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"]) {
+    for (const model of ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]) {
       response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
