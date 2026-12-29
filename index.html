@@ -2552,7 +2552,8 @@ async function renderChannelsDirectory(){
 body.jh-media-playing .joyhub-brand-logo,
 body.jh-media-playing .jh-ai-floating,
 body.jh-media-playing .jh-ai-head .jh-ai-logo,
-body.jh-media-playing .jh-menu-head img{display:none!important}
+body.jh-media-playing .jh-menu-head img,
+body.jh-media-actually-playing .joyhub-3d{display:none!important}
 @media(max-width:480px){
  .joyhub-brand-logo{width:62px!important;height:62px!important;max-width:62px!important;max-height:62px!important;flex-basis:62px!important}
  .jh-ai-floating{width:86px!important;min-height:86px!important}
@@ -2561,12 +2562,13 @@ body.jh-media-playing .jh-menu-head img{display:none!important}
 </style>
 <script id="joyhub-logo-media-visibility">
 (()=> {
- const busy=()=>{
-  const activePlayer=!!document.querySelector('.player-overlay.open,.music-player-screen');
-  const activeMedia=[...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended&&m.readyState>1);
-  return activePlayer||activeMedia;
+ const activeMedia=()=>[...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended&&m.readyState>1);
+ const activePlayer=()=>!!document.querySelector('.player-overlay.open,.music-player-screen');
+ const sync=()=>{
+  const playing=activeMedia();
+  document.body.classList.toggle('jh-media-playing',activePlayer()||playing);
+  document.body.classList.toggle('jh-media-actually-playing',playing);
  };
- const sync=()=>document.body.classList.toggle('jh-media-playing',busy());
  document.addEventListener('play',sync,true);
  document.addEventListener('playing',sync,true);
  document.addEventListener('pause',sync,true);
