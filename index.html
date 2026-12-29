@@ -1639,7 +1639,8 @@ phoneMode.addEventListener("click",()=>{method="phone";phoneToken=null;message("
 emailForm.addEventListener("submit",async e=>{
  e.preventDefault();emailSubmit.disabled=true;message("Please wait…",false);
  try{
-  const email=emailInput.value.trim(),password=passwordInput.value;
+  const email=emailInput.value.trim().toLowerCase(),password=passwordInput.value;
+   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){message("Enter a valid email address, for example name@gmail.com.");emailInput.focus();return;}
   const displayName=nameInput.value.trim()||"JoyHub User";
   if(mode==="signup"){
    await account.create({userId:ID.unique(),email,password,name:displayName});
@@ -2100,8 +2101,8 @@ try{
   const first=make('Switch account','⇄',{'data-jh-extra':'switch'});
   const profile=make('Profile','◉',{'data-jh-extra':'profile'});
   const wallet=make('Wallet · J Coin','◈',{'data-jh-wallet-link':'true'});
-  const create=make('Create channel','＋',{'data-jh-extra':'channel'});
-  const group=make('Create group','♧',{'data-jh-extra':'group'});
+  const create=make('Create channel','<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',{'data-jh-extra':'channel'});
+  const group=make('Create group','<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5A4.5 4.5 0 0 1 8 13h2a4.5 4.5 0 0 1 4.5 4.5V19zM16 5.5a3 3 0 0 1 0 5.8M17 13.5a4 4 0 0 1 3.5 4V19"/></svg>',{'data-jh-extra':'group'});
   nav.prepend(group);nav.prepend(create);nav.prepend(wallet);nav.prepend(profile);nav.prepend(first);
  }
  const trigger=document.getElementById('joyhub-menu-trigger');
@@ -2251,6 +2252,7 @@ try{
  }
  const menu=document.getElementById('joyhub-menu-panel'),host=document.getElementById('jh-ai-help');
  if(!menu||!host)return;
+ menu.querySelector('[data-jh-ai-help]')?.remove();
  const launcher=document.createElement('button');
  launcher.type='button';launcher.className='jh-ai-floating';
  launcher.innerHTML='<img src="/assets/joyhub-logo-transparent.png" alt=""><span>AI Assistant</span>';
