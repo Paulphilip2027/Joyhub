@@ -51,9 +51,9 @@
       messages.forEach(m=>{const id=m.sender_id===user.$id?m.recipient_id:m.sender_id;if(!latest.has(id))latest.set(id,m)});
       const ordered=[...profiles].sort((a,z)=>String(latest.get(z.user_id)?.created_at||"").localeCompare(String(latest.get(a.user_id)?.created_at||"")));
       if(!quiet){
-        b.innerHTML='<div class="jhcb-tabs" role="tablist" aria-label="Chat filters"><button type="button" data-chat-tab="all" class="active">All</button><button type="button" data-chat-tab="unread">Unread</button><button type="button" data-chat-tab="groups">Groups</button><button type="button" data-chat-tab="calls">Calls</button></div><div class="jhcb-callbar"><button type="button" data-jhcb-call="voice">☎ Voice call</button><button type="button" data-jhcb-call="video">▣ Video call</button></div><input class="jhcb-search" id="jhcb-search" placeholder="Search JOYHUb members…"><div id="jhcb-people"></div>';
+        b.innerHTML='<div class="jhcb-tabs" role="tablist" aria-label="Chat filters"><button type="button" data-chat-tab="all" class="active">All</button><button type="button" data-chat-tab="unread">Unread</button><button type="button" data-chat-tab="groups">Groups</button><button type="button" data-chat-tab="calls">Calls</button><button type="button" data-chat-tab="updates">Updates</button></div><div class="jhcb-callbar"><button type="button" data-jhcb-call="voice">☎ Voice call</button><button type="button" data-jhcb-call="video">▣ Video call</button></div><input class="jhcb-search" id="jhcb-search" placeholder="Search JOYHUb members…"><div id="jhcb-people"></div>';
         b.querySelector("#jhcb-search").oninput=e=>renderPeople(e.target.value);
-        b.querySelectorAll("[data-chat-tab]").forEach(t=>t.onclick=()=>{chatTab=t.dataset.chatTab;b.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===t));renderPeople(b.querySelector("#jhcb-search").value)});
+        b.querySelectorAll("[data-chat-tab]").forEach(t=>t.onclick=()=>{chatTab=t.dataset.chatTab;b.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===t));if(chatTab==="updates"){kind="notifications";panel.querySelector("#jhcb-title").textContent="Updates";loadNotifications();}else{kind="chat";panel.querySelector("#jhcb-title").textContent="Chat";renderPeople(b.querySelector("#jhcb-search").value)}});
         b.querySelectorAll("[data-jhcb-call]").forEach(t=>t.onclick=()=>callNotice(t.dataset.jhcbCall));
       }
       renderPeople(b.querySelector("#jhcb-search")?.value||"");
@@ -62,7 +62,7 @@
         if(!list)return;
         let rows=ordered.filter(x=>String(x.display_name||"").toLowerCase().includes(q.toLowerCase()));
         if(chatTab==="unread")rows=rows.filter(x=>messages.some(m=>m.sender_id===x.user_id&&m.recipient_id===user.$id&&!m.read_at));
-        if(chatTab==="groups"||chatTab==="calls"){
+        if(chatTab==="updates"){return}if(chatTab==="groups"||chatTab==="calls"){
           list.innerHTML=chatTab==="groups"?'<div class="jhcb-empty">Group conversations are not connected yet.</div>':'<div class="jhcb-empty">Call history will appear here when live voice and video calling are connected.</div>';
           return;
         }
