@@ -1,0 +1,57 @@
+name: Make JOYHUb logo background transparent
+on:
+  push:
+    paths:
+      - ".github/workflows/transparent-logo.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  remove-background:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Remove only connected black background
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          from collections import deque
+          p = "assets/joyhub-logo-original.webp"
+          im = Image.open(p).convert("RGBA")
+          w,h = im.size
+          px = im.load()
+          seen = bytearray(w*h)
+          q = deque()
+          def is_bg(x,y):
+              r,g,b,a = px[x,y]
+              return a > 0 and max(r,g,b) < 48
+          for x in range(w):
+              if is_bg(x,0): q.append((x,0))
+              if is_bg(x,h-1): q.append((x,h-1))
+          for y in range(h):
+              if is_bg(0,y): q.append((0,y))
+              if is_bg(w-1,y): q.append((w-1,y))
+          while q:
+              x,y = q.popleft()
+              i = y*w+x
+              if seen[i]: continue
+              seen[i]=1
+              r,g,b,a=px[x,y]
+              px[x,y]=(r,g,b,0)
+              for nx,ny in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
+                  if 0<=nx<w and 0<=ny<h and not seen[ny*w+nx] and is_bg(nx,ny):
+                      q.append((nx,ny))
+          im.save(p, "WEBP", lossless=True, quality=100, method=6)
+          print("Updated", im.size)
+          PY
+      - name: Commit transparent asset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/joyhub-logo-original.webp
+          git commit -m "Make JOYHUb logo background transparent" || exit 0
+          git push
