@@ -1578,7 +1578,7 @@ loadYouTubeMovies('ALL');
   <form id="jh-email-form">
    <label for="jh-name" id="jh-name-label" hidden>Your name</label><input id="jh-name" autocomplete="name" placeholder="Your name" hidden>
    <label for="jh-email">Email address</label><input id="jh-email" type="email" autocomplete="email" placeholder="you@example.com" required>
-   <label for="jh-password">Password</label><input id="jh-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+   <label for="jh-password">Password</label><div class="jh-password-wrap" style="position:relative;width:100%;display:block"><input id="jh-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required style="width:100%;box-sizing:border-box;padding-right:58px"><button type="button" id="jh-password-toggle" aria-label="Show password" aria-pressed="false" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer"><svg id="jh-password-eye" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
    <button class="jh-auth-submit" type="submit" id="jh-email-submit">Log in</button>
   </form>
   <form id="jh-phone-form" hidden>
@@ -1765,6 +1765,18 @@ googleButton.addEventListener("click",()=>{
  const failureUrl=successUrl+(successUrl.includes("?")?"&":"?")+"google_signin=failed";
  try{account.createOAuth2Session("google",successUrl,failureUrl);}
  catch(err){googleButton.disabled=false;message(err?.message||"Google sign-in could not be started.");}
+});
+const jhPasswordInput=document.getElementById("jh-password");
+const jhPasswordToggle=document.getElementById("jh-password-toggle");
+const jhPasswordEye=document.getElementById("jh-password-eye");
+jhPasswordToggle?.addEventListener("click",()=>{
+ const show=jhPasswordInput.type==="password";
+ jhPasswordInput.type=show?"text":"password";
+ jhPasswordToggle.setAttribute("aria-label",show?"Hide password":"Show password");
+ jhPasswordToggle.setAttribute("aria-pressed",String(show));
+ jhPasswordEye.innerHTML=show
+  ?'<path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A11 11 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.8 10.8 0 0 0 4-.8"/>'
+  :'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
 });
 const jhRecoveryParams=new URLSearchParams(location.search);
 const jhRecoveryUserId=jhRecoveryParams.get("userId");
