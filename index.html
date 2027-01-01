@@ -1696,7 +1696,13 @@ emailForm.addEventListener("submit",async e=>{
      await account.createEmailPasswordSession(email,password);
     }catch(legacyErr){
      console.error("JOYHUb legacy sign-in failed", {mainCode:mainErr?.code,legacyCode:legacyErr?.code,mainType:mainErr?.type,legacyType:legacyErr?.type});
-     if(legacyErr?.code===409)throw new Error("Your JOYHUb account is already being linked. Please use Forgot password to reset your main JOYHUb password.");
+     if(legacyErr?.code===409){
+      let recoverySent=false;
+      try{await account.createRecovery({email,url:location.origin+location.pathname});recoverySent=true;}
+      catch(recoveryError){console.warn("Main JOYHUb password recovery could not be sent:",recoveryError?.type||recoveryError?.code);}
+      if(recoverySent)throw new Error("Your main JOYHUb account already exists. We have sent a password reset link to this email. Open it to set your password, then log in again.");
+      throw new Error("Your main JOYHUb account already exists, but we could not send the reset email. Tap Forgot password and try again.");
+     }
      if(legacyErr?.code===401||legacyErr?.type==="user_invalid_credentials")throw new Error("The password was not accepted by your existing JOYHUb account. Use Forgot password below; we will send the reset link to this email.");
      if(legacyErr?.code===404)throw new Error("We could not reach the older JOYHUb account service. Please try again later.");
      throw new Error(legacyErr?.message||mainErr?.message||"JOYHUb could not verify this account. Please use Forgot password.");
@@ -1760,6 +1766,35 @@ googleButton.addEventListener("click",()=>{
  try{account.createOAuth2Session("google",successUrl,failureUrl);}
  catch(err){googleButton.disabled=false;message(err?.message||"Google sign-in could not be started.");}
 });
+const jhRecoveryParams=new URLSearchParams(location.search);
+const jhRecoveryUserId=jhRecoveryParams.get("userId");
+const jhRecoverySecret=jhRecoveryParams.get("secret");
+if(jhRecoveryUserId&&jhRecoverySecret){
+ const recoveryPanel=document.createElement("form");
+ recoveryPanel.id="jh-password-recovery-panel";
+ recoveryPanel.style.cssText="display:flex;flex-direction:column;gap:12px;margin:18px 0;text-align:left";
+ recoveryPanel.innerHTML='<h2 style="margin:0 0 6px;color:#fff">Reset your JOYHUb password</h2><p style="margin:0 0 8px;color:#d9c9e3">Choose a new password to finish recovering your account.</p><label for="jh-new-password">New password</label><input id="jh-new-password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"><label for="jh-confirm-password">Confirm new password</label><input id="jh-confirm-password" type="password" minlength="8" autocomplete="new-password" required placeholder="Enter it again"><button class="jh-auth-submit" type="submit">Save new password</button><div id="jh-recovery-status" role="status" style="color:#ffd59b"></div>';
+ emailForm.parentElement.insertBefore(recoveryPanel,emailForm);
+ emailForm.hidden=true;phoneForm.hidden=true;switchButton.hidden=true;googleButton.hidden=true;
+ loginTab.hidden=true;signupTab.hidden=true;emailMode.hidden=true;phoneMode.hidden=true;
+ recoveryPanel.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const nextPassword=document.getElementById("jh-new-password").value;
+  const confirmPassword=document.getElementById("jh-confirm-password").value;
+  const recoveryStatus=document.getElementById("jh-recovery-status");
+  if(nextPassword.length<8){recoveryStatus.textContent="Use at least 8 characters.";return;}
+  if(nextPassword!==confirmPassword){recoveryStatus.textContent="The passwords do not match.";return;}
+  const submit=recoveryPanel.querySelector("button[type=submit]");submit.disabled=true;recoveryStatus.textContent="Saving your new password…";
+  try{
+   await account.updateRecovery(jhRecoveryUserId,jhRecoverySecret,nextPassword,confirmPassword);
+   recoveryStatus.textContent="Password updated successfully. Return to JOYHUb and log in with your new password.";
+   const done=document.createElement("button");done.type="button";done.className="jh-auth-submit";done.textContent="Return to login";
+   done.addEventListener("click",()=>{history.replaceState({},document.title,location.pathname);location.reload();});
+   recoveryPanel.appendChild(done);
+  }catch(recoveryError){recoveryStatus.textContent=recoveryError?.message||"Password reset failed. Request a new reset link.";}
+  finally{submit.disabled=false;}
+ });
+}
 refreshForm();
 try{
  const user=await account.get();
