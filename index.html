@@ -1698,7 +1698,7 @@ emailForm.addEventListener("submit",async e=>{
      console.error("JOYHUb legacy sign-in failed", {mainCode:mainErr?.code,legacyCode:legacyErr?.code,mainType:mainErr?.type,legacyType:legacyErr?.type});
      if(legacyErr?.code===409){
       let recoverySent=false;
-      try{await account.createRecovery({email,url:location.origin+location.pathname});recoverySent=true;}
+      try{await account.createRecovery({email,url:"https://joyhub-entertainment.pages.dev/"});recoverySent=true;}
       catch(recoveryError){console.warn("Main JOYHUb password recovery could not be sent:",recoveryError?.type||recoveryError?.code);}
       if(recoverySent)throw new Error("Your main JOYHUb account already exists. We have sent a password reset link to this email. Open it to set your password, then log in again.");
       throw new Error("Your main JOYHUb account already exists, but we could not send the reset email. Tap Forgot password and try again.");
@@ -1749,7 +1749,7 @@ phoneForm.addEventListener("submit",async e=>{
 switchButton.addEventListener("click",async()=>{
  const email=emailInput.value.trim();if(!email){message("Enter your email address first.");return;}
  try{
-  const url=location.origin+location.pathname;
+  const url="https://joyhub-entertainment.pages.dev/";
   try{await account.createRecovery({email,url});}
   catch(mainErr){
    // Existing accounts may still live only in the legacy social project.
