@@ -36,14 +36,14 @@
     if(!pinHash&&!skipped){
       const b=panel.querySelector("#jhcb-body");
       b.innerHTML='<div class="jhcb-empty"><div style="font-size:34px">🔒</div><b>Protect your private chats</b><p>Create a 6-digit Chat PIN to add a privacy check before opening your chats on this JOYHUb account. You can also skip and use Chat without a PIN.</p><input id="jhcb-pin-new" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Create 6-digit PIN" style="display:block;width:100%;max-width:260px;margin:16px auto;padding:14px;border-radius:12px;border:1px solid var(--line,#444);background:var(--surface,#17181d);color:inherit;text-align:center;font-size:22px;letter-spacing:8px"><input id="jhcb-pin-confirm" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Confirm PIN" style="display:block;width:100%;max-width:260px;margin:10px auto;padding:14px;border-radius:12px;border:1px solid var(--line,#444);background:var(--surface,#17181d);color:inherit;text-align:center;font-size:22px;letter-spacing:8px"><p id="jhcb-pin-error" role="alert"></p><button class="jhcb-primary" id="jhcb-pin-save" style="padding:13px 22px">Set Chat PIN</button> <button id="jhcb-pin-skip" style="padding:12px;border:1px solid var(--line,#444);border-radius:12px;background:transparent;color:inherit">Skip for now</button></div>';
-      b.querySelector("#jhcb-pin-save").onclick=async()=>{const p=b.querySelector("#jhcb-pin-new").value.trim(),q=b.querySelector("#jhcb-pin-confirm").value.trim(),err=b.querySelector("#jhcb-pin-error");if(!/^\\d{6}$/.test(p)){err.textContent="Enter exactly 6 digits.";return}if(p!==q){err.textContent="The PINs do not match.";return}const saltBytes=new Uint8Array(16);crypto.getRandomValues(saltBytes);const s=[...saltBytes].map(x=>x.toString(16).padStart(2,"0")).join("");try{const h=await digestPin(p,s);await savePinState({...prefs,joyhub_chat_pin_hash:h,joyhub_chat_pin_salt:s,joyhub_chat_pin_skipped:false});await continueAfterPrivacy()}catch(e){err.textContent="Could not save your PIN. Please try again.";console.error(e)}};
+      b.querySelector("#jhcb-pin-save").onclick=async()=>{const p=b.querySelector("#jhcb-pin-new").value.trim(),q=b.querySelector("#jhcb-pin-confirm").value.trim(),err=b.querySelector("#jhcb-pin-error");if(!/^\d{6}$/.test(p)){err.textContent="Enter exactly 6 digits.";return}if(p!==q){err.textContent="The PINs do not match.";return}const saltBytes=new Uint8Array(16);crypto.getRandomValues(saltBytes);const s=[...saltBytes].map(x=>x.toString(16).padStart(2,"0")).join("");try{const h=await digestPin(p,s);await savePinState({...prefs,joyhub_chat_pin_hash:h,joyhub_chat_pin_salt:s,joyhub_chat_pin_skipped:false});await continueAfterPrivacy()}catch(e){err.textContent="Could not save your PIN. Please try again.";console.error(e)}};
       b.querySelector("#jhcb-pin-skip").onclick=async()=>{try{await savePinState({...prefs,joyhub_chat_pin_skipped:true});await continueAfterPrivacy()}catch(e){b.querySelector("#jhcb-pin-error").textContent="Could not save this choice. Please try again."}};
       return false;
     }
     if(pinHash){
       const b=panel.querySelector("#jhcb-body");
       b.innerHTML='<div class="jhcb-empty"><div style="font-size:34px">🔐</div><b>Enter your Chat PIN</b><p>Your JOYHUb account is already signed in. This PIN only protects access to your private chats.</p><input id="jhcb-pin-entry" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="6-digit Chat PIN" style="display:block;width:100%;max-width:260px;margin:16px auto;padding:14px;border-radius:12px;border:1px solid var(--line,#444);background:var(--surface,#17181d);color:inherit;text-align:center;font-size:22px;letter-spacing:8px"><p id="jhcb-pin-error" role="alert"></p><button class="jhcb-primary" id="jhcb-pin-unlock" style="padding:13px 22px">Unlock Chat</button></div>';
-      const unlock=async()=>{const p=b.querySelector("#jhcb-pin-entry").value.trim(),err=b.querySelector("#jhcb-pin-error");if(!/^\\d{6}$/.test(p)){err.textContent="Enter your 6-digit PIN.";return}try{if(await digestPin(p,salt)!==pinHash){err.textContent="That PIN is incorrect. Try again.";return}await continueAfterPrivacy()}catch(e){err.textContent="Could not verify PIN. Please try again."}};
+      const unlock=async()=>{const p=b.querySelector("#jhcb-pin-entry").value.trim(),err=b.querySelector("#jhcb-pin-error");if(!/^\d{6}$/.test(p)){err.textContent="Enter your 6-digit PIN.";return}try{if(await digestPin(p,salt)!==pinHash){err.textContent="That PIN is incorrect. Try again.";return}await continueAfterPrivacy()}catch(e){err.textContent="Could not verify PIN. Please try again."}};
       b.querySelector("#jhcb-pin-unlock").onclick=unlock;b.querySelector("#jhcb-pin-entry").onkeydown=e=>{if(e.key==="Enter")unlock()};return false;
     }
     return true;
@@ -74,9 +74,9 @@
       messages.forEach(m=>{const id=m.sender_id===user.$id?m.recipient_id:m.sender_id;if(!latest.has(id))latest.set(id,m)});
       const ordered=[...profiles].sort((a,z)=>String(latest.get(z.user_id)?.created_at||"").localeCompare(String(latest.get(a.user_id)?.created_at||"")));
       if(!quiet){
-        b.innerHTML='<div class="jhcb-tabs" role="tablist" aria-label="Chat filters"><button type="button" data-chat-tab="all" class="active">All</button><button type="button" data-chat-tab="unread">Unread</button><button type="button" data-chat-tab="groups">Groups</button><button type="button" data-chat-tab="calls">Calls</button><button type="button" data-chat-tab="updates">Updates</button></div><div class="jhcb-callbar"><button type="button" data-jhcb-call="voice">☎ Voice call</button><button type="button" data-jhcb-call="video">▣ Video call</button></div><input class="jhcb-search" id="jhcb-search" placeholder="Search JOYHUb members…"><div id="jhcb-people"></div>';
+        b.innerHTML='<div class="jhcb-tabs" role="tablist" aria-label="Chat filters"><button type="button" data-chat-tab="all" class="active">All</button><button type="button" data-chat-tab="unread">Unread</button><button type="button" data-chat-tab="groups">Groups</button><button type="button" data-chat-tab="calls">Calls</button><button type="button" data-chat-tab="updates">Updates</button><button type="button" data-chat-tab="friends">Friends</button></div><div class="jhcb-callbar"><button type="button" data-jhcb-call="voice">☎ Voice call</button><button type="button" data-jhcb-call="video">▣ Video call</button></div><input class="jhcb-search" id="jhcb-search" placeholder="Search JOYHUb members…"><div id="jhcb-people"></div>';
         b.querySelector("#jhcb-search").oninput=e=>renderPeople(e.target.value);
-        b.querySelectorAll("[data-chat-tab]").forEach(t=>t.onclick=()=>{chatTab=t.dataset.chatTab;b.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===t));if(chatTab==="updates"){kind="notifications";panel.querySelector("#jhcb-title").textContent="Updates";loadNotifications();}else{kind="chat";panel.querySelector("#jhcb-title").textContent="Chat";renderPeople(b.querySelector("#jhcb-search").value)}});
+        b.querySelectorAll("[data-chat-tab]").forEach(t=>t.onclick=()=>{chatTab=t.dataset.chatTab;b.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===t));if(chatTab==="updates"){kind="notifications";panel.querySelector("#jhcb-title").textContent="Updates";loadNotifications();}else if(chatTab==="friends"){kind="friends";panel.querySelector("#jhcb-title").textContent="Friends";loadFriends();}else{kind="chat";panel.querySelector("#jhcb-title").textContent="Chat";renderPeople(b.querySelector("#jhcb-search").value)}});
         b.querySelectorAll("[data-jhcb-call]").forEach(t=>t.onclick=()=>callNotice(t.dataset.jhcbCall));
       }
       renderPeople(b.querySelector("#jhcb-search")?.value||"");
@@ -85,7 +85,7 @@
         if(!list)return;
         let rows=ordered.filter(x=>String(x.display_name||"").toLowerCase().includes(q.toLowerCase()));
         if(chatTab==="unread")rows=rows.filter(x=>messages.some(m=>m.sender_id===x.user_id&&m.recipient_id===user.$id&&!m.read_at));
-        if(chatTab==="updates"){return}if(chatTab==="groups"||chatTab==="calls"){
+        if(chatTab==="updates"||chatTab==="friends"){return}if(chatTab==="groups"||chatTab==="calls"){
           list.innerHTML=chatTab==="groups"?'<div class="jhcb-empty">Group conversations are not connected yet.</div>':'<div class="jhcb-empty">Call history will appear here when live voice and video calling are connected.</div>';
           return;
         }
@@ -110,6 +110,44 @@
       b.querySelector("#jhcb-updates-back").onclick=()=>{kind="chat";chatTab="all";loadContacts()};
       for(const n of rows){if(!n.is_read)tables.updateRow({databaseId:DB,tableId:"joyhub_notifications",rowId:n.$id,data:{is_read:true}}).catch(()=>{})}
     }catch(e){b.innerHTML='<div class="jhcb-empty">Updates could not load: '+esc(e.message||"Please try again.")+'</div>'}
+  }
+
+  async function loadFriends(){
+    const b=panel?.querySelector("#jhcb-body");if(!b)return;
+    b.innerHTML='<div class="jhcb-empty">Loading friend requests…</div>';
+    try{
+      const [incoming,sent,friendRows]=await Promise.all([
+        tables.listRows({databaseId:DB,tableId:"joyhub_friend_requests",queries:[sdk.Query.equal("recipient_id",user.$id),sdk.Query.equal("status","pending"),sdk.Query.orderDesc("created_at"),sdk.Query.limit(100)]}),
+        tables.listRows({databaseId:DB,tableId:"joyhub_friend_requests",queries:[sdk.Query.equal("sender_id",user.$id),sdk.Query.equal("status","pending"),sdk.Query.limit(100)]}),
+        tables.listRows({databaseId:DB,tableId:"joyhub_friendships",queries:[sdk.Query.equal("user_id",user.$id),sdk.Query.limit(200)]})
+      ]);
+      const pending=incoming.rows||[],outgoing=sent.rows||[],friends=friendRows.rows||[],known=new Set(friends.map(x=>x.friend_user_id));
+      const profile=id=>profiles.find(x=>x.user_id===id)||{user_id:id,display_name:"JOYHUb member"};
+      const card=(id,action,caption)=>{const p=profile(id);return '<div class="jhcb-row"><span class="jhcb-avatar">'+esc((p.display_name||"J").slice(0,1).toUpperCase())+'</span><span class="jhcb-copy"><b>'+esc(p.display_name||"JOYHUb member")+'</b><small>'+esc(caption)+'</small></span>'+action+'</div>'};
+      b.innerHTML='<input class="jhcb-search" id="jhcb-friend-search" placeholder="Search people on JOYHUb…"><h3 style="font-size:15px">Friend requests <span class="jhcb-unread">'+pending.length+'</span></h3><div id="jhcb-incoming"></div><h3 style="font-size:15px;margin-top:20px">People you may know</h3><div id="jhcb-suggestions"></div><h3 style="font-size:15px;margin-top:20px">Your friends</h3><div id="jhcb-friend-list"></div>';
+      b.querySelector("#jhcb-incoming").innerHTML=pending.length?pending.map(x=>card(x.sender_id,'<button class="jhcb-primary" data-accept="'+esc(x.$id)+'" style="padding:9px 12px">Accept</button> <button data-decline="'+esc(x.$id)+'" style="padding:9px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit">Ignore</button>','Wants to be your friend')).join(""):'<div class="jhcb-empty">No new friend requests.</div>';
+      b.querySelector("#jhcb-friend-list").innerHTML=friends.length?friends.map(x=>card(x.friend_user_id,'<button class="jhcb-primary" data-message="'+esc(x.friend_user_id)+'" style="padding:9px 12px">Message</button>','Friend')).join(""):'<div class="jhcb-empty">Friends you accept will appear here.</div>';
+      const draw=q=>{const list=b.querySelector("#jhcb-suggestions");const rows=profiles.filter(x=>!known.has(x.user_id)&&!pending.some(r=>r.sender_id===x.user_id)&&!outgoing.some(r=>r.recipient_id===x.user_id)&&String(x.display_name||"").toLowerCase().includes(q.toLowerCase())).slice(0,80);list.innerHTML=rows.length?rows.map(x=>card(x.user_id,'<button class="jhcb-primary" data-add="'+esc(x.user_id)+'" style="padding:9px 12px">Add friend</button>','Suggested for you')).join(""):'<div class="jhcb-empty">No matching people found.</div>';list.querySelectorAll("[data-add]").forEach(x=>x.onclick=()=>sendFriendRequest(x.dataset.add,x))};
+      draw("");b.querySelector("#jhcb-friend-search").oninput=e=>draw(e.target.value);
+      b.querySelectorAll("[data-accept]").forEach(x=>x.onclick=()=>respondFriendRequest(x.dataset.accept,true,x));
+      b.querySelectorAll("[data-decline]").forEach(x=>x.onclick=()=>respondFriendRequest(x.dataset.decline,false,x));
+      b.querySelectorAll("[data-message]").forEach(x=>x.onclick=()=>{selected=x.dataset.message;kind="chat";loadConversation()});
+    }catch(e){b.innerHTML='<div class="jhcb-empty">Friends could not load: '+esc(e.message||"Please try again.")+'</div>'}
+  }
+  async function sendFriendRequest(recipient,button){
+    button.disabled=true;try{const now=new Date().toISOString();
+      await tables.createRow({databaseId:DB,tableId:"joyhub_friend_requests",rowId:sdk.ID.unique(),data:{sender_id:user.$id,recipient_id:recipient,status:"pending",created_at:now},permissions:[sdk.Permission.read(sdk.Role.user(user.$id)),sdk.Permission.update(sdk.Role.user(user.$id)),sdk.Permission.read(sdk.Role.user(recipient)),sdk.Permission.update(sdk.Role.user(recipient))]});
+      try{await tables.createRow({databaseId:DB,tableId:"joyhub_notifications",rowId:sdk.ID.unique(),data:{recipient_user_id:recipient,actor_user_id:user.$id,type:"friend_request",title:"New friend request",body:(user.name||"A JOYHUb member")+" sent you a friend request.",reference_id:user.$id,dedupe_key:"friend-"+user.$id+"-"+recipient,is_read:false,created_at:now},permissions:[sdk.Permission.read(sdk.Role.user(recipient)),sdk.Permission.update(sdk.Role.user(recipient))]})}catch{}
+      await loadFriends();
+    }catch(e){button.disabled=false;window.shortToast?.("Friend request could not be sent: "+(e.message||"Please try again."))}
+  }
+  async function respondFriendRequest(id,accept,button){
+    button.disabled=true;try{const row=await tables.getRow({databaseId:DB,tableId:"joyhub_friend_requests",rowId:id}),now=new Date().toISOString();
+      await tables.updateRow({databaseId:DB,tableId:"joyhub_friend_requests",rowId:id,data:{status:accept?"accepted":"declined",responded_at:now}});
+      if(accept){for(const [a,z] of [[user.$id,row.sender_id],[row.sender_id,user.$id]])await tables.createRow({databaseId:DB,tableId:"joyhub_friendships",rowId:sdk.ID.unique(),data:{user_id:a,friend_user_id:z,created_at:now},permissions:[sdk.Permission.read(sdk.Role.user(a)),sdk.Permission.update(sdk.Role.user(a)),sdk.Permission.read(sdk.Role.user(z))]});
+        try{await tables.createRow({databaseId:DB,tableId:"joyhub_notifications",rowId:sdk.ID.unique(),data:{recipient_user_id:row.sender_id,actor_user_id:user.$id,type:"friend_accepted",title:"Friend request accepted",body:(user.name||"A JOYHUb member")+" accepted your friend request.",reference_id:user.$id,dedupe_key:"accepted-"+id,is_read:false,created_at:now},permissions:[sdk.Permission.read(sdk.Role.user(row.sender_id)),sdk.Permission.update(sdk.Role.user(row.sender_id))]})}catch{}
+      }await loadFriends();
+    }catch(e){button.disabled=false;window.shortToast?.("Could not update request: "+(e.message||"Please try again."))}
   }
   window.joyhubOpenChat=open;
   document.addEventListener("click",e=>{const c=e.target.closest("#top-inbox,#short-inbox,#short-chat");const n=e.target.closest("#top-notifications,#short-notifications");if(c||n){e.preventDefault();e.stopImmediatePropagation();open(n?"notifications":"chat")}},true);
