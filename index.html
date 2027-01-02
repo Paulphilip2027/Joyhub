@@ -1572,7 +1572,7 @@ loadYouTubeMovies('ALL');
   <div class="jh-auth-logo"><img src="/assets/joyhub-logo-mark.svg" alt="JOYHUb logo"></div>
   <div class="jh-auth-sub">Sign in or create your account to continue. Your account gives you access to Shorts, Music, E-books, channels and messages.</div>
   <div class="jh-auth-tabs"><button type="button" class="active" id="jh-login-tab">Log in</button><button type="button" id="jh-signup-tab">Create account</button></div>
-  <button class="jh-google-signin" type="button" id="jh-google-signin"><span class="jh-google-g" aria-hidden="true">G</span><span>Continue with Google</span></button>
+  <button class="jh-google-signin" type="button" id="jh-google-signin"><svg class="jh-google-icon" viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.9 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5Z"/></svg><span>Continue with Google</span><span class="jh-google-arrow" aria-hidden="true">→</span></button>
   <div class="jh-auth-divider"><span>OR CONTINUE WITH EMAIL OR PHONE</span></div>
   <div class="jh-auth-mode"><button type="button" class="active" id="jh-email-mode">Email</button><button type="button" id="jh-phone-mode">Phone</button></div>
   <form id="jh-email-form">
@@ -1818,9 +1818,13 @@ try{
 <style id="joyhub-premium-theme-final">
 /* Apply the red + purple brand consistently, including sign-in and SHORT */
 #joyhub-auth-gate{background:radial-gradient(ellipse at 20% 0%,#54213f 0%,#21132b 48%,#0a0710 100%)!important;color:#faf5ff!important}
-.jh-google-signin{width:100%;min-height:54px;margin:18px 0 10px;border:1px solid #80668b;border-radius:14px;background:#fff;color:#24202a;display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:800;box-shadow:0 4px 14px #0002}
-.jh-google-signin:disabled{opacity:.65;cursor:wait}
-.jh-google-g{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;font:900 20px Arial,sans-serif;color:#4285f4}
+.jh-google-signin{position:relative;width:100%;min-height:56px;margin:18px 0 10px;padding:0 18px;border:1px solid #ded9e4;border-radius:16px;background:linear-gradient(180deg,#fff 0%,#f8f7fa 100%);color:#24202a;display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:700;letter-spacing:.1px;box-shadow:0 5px 18px #0002,inset 0 1px 0 #fff;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.jh-google-signin:hover{border-color:#b9a8c8;box-shadow:0 8px 22px #0003;transform:translateY(-1px)}
+.jh-google-signin:active{transform:translateY(0);box-shadow:0 3px 10px #0002}
+.jh-google-signin:focus-visible{outline:3px solid #b78bea;outline-offset:3px}
+.jh-google-signin:disabled{opacity:.65;cursor:wait;transform:none}
+.jh-google-icon{flex:0 0 22px;display:block}
+.jh-google-arrow{position:absolute;right:18px;color:#807587;font-size:19px;font-weight:500}
 .jh-auth-divider{display:flex;align-items:center;gap:10px;margin:5px 0 13px;color:#bdaac9;font-size:9px;font-weight:800;letter-spacing:.7px;text-align:center}
 .jh-auth-divider:before,.jh-auth-divider:after{content:"";height:1px;background:#62496b;flex:1}
 .jh-auth-card{background:#1b1024f5!important;border-color:#74406f!important}
