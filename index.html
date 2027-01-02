@@ -2614,7 +2614,7 @@ async function renderChannelsDirectory(){
 #joyhub-launch-splash>img,
 .jh-auth-logo img{
   background:transparent!important;
-  mix-blend-mode:normal!important
+  mix-blend-mode:normal!important;
   object-fit:contain!important;
   border:0!important;
   border-radius:0!important;
@@ -2692,7 +2692,7 @@ body.jh-media-actually-playing .joyhub-3d{display:none!important}
 #top-inbox svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script id="joyhub-inbox-icon-polish">
-(()=>{const b=document.getElementById('top-inbox');if(b){b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 7l8 6 8-6"/></svg>';b.setAttribute('aria-label','Open chats');b.title='Chats';}})();
+(()=>{const b=document.getElementById('top-inbox');if(b){b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-3.5 2v-6A7.5 7.5 0 1 1 20.5 11.5Z"/><path d="M8 11h8M8 14h5"/></svg>';b.setAttribute('aria-label','Open chats');b.title='Chats';}})();
 </script>
 
 
@@ -2772,3 +2772,14 @@ sync();setInterval(sync,350);
 })();
 </script>
 </body></html>
+<style id="joyhub-chat-experience-polish">
+.joy-inbox{background:radial-gradient(ellipse at 8% 0%,rgba(126,52,145,.19),transparent 42%),radial-gradient(ellipse at 100% 85%,rgba(207,45,94,.12),transparent 38%),var(--bg)!important;color:var(--ink)!important}
+.joy-inbox-header{background:linear-gradient(110deg,rgba(103,45,126,.16),rgba(205,50,91,.09))!important;border-bottom:1px solid var(--line)!important;backdrop-filter:blur(14px)}
+.joy-chat-row{background:rgba(255,255,255,.035)!important;border:1px solid var(--line)!important;border-radius:15px!important;margin:7px 12px!important;padding:13px!important}
+.joy-chat-avatar{background:linear-gradient(145deg,#a52c69,#6539a4)!important;color:#fff!important}
+.joy-chat-empty{background:radial-gradient(circle at center,rgba(125,67,157,.12),transparent 66%)}
+.joy-chat-empty-icon{background:linear-gradient(145deg,#8b326f,#533a9e)!important;color:#fff!important;box-shadow:0 10px 30px #54235b55}
+.joy-chat-messages{background-image:radial-gradient(rgba(150,100,170,.10) .8px,transparent .8px)!important;background-size:18px 18px!important}
+.joy-chat-compose{background:var(--surface)!important;border-top:1px solid var(--line)!important}
+#top-inbox svg{width:23px!important;height:23px!important}
+</style>
